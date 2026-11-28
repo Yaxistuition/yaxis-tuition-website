@@ -1852,6 +1852,7 @@ async function tchRep(){
  <p class="mut">✎ ${T('Owner: tap a teacher’s name or any day to see full details, salary, classes and to correct attendance (status, in & out time).','உரிமையாளர்: ஆசிரியர் பெயர் அல்லது நாளைத் தொட்டால் முழு விவரம், சம்பளம், வகுப்புகள் தெரியும்; வருகையையும் (நிலை, வருகை/புறப்பாடு நேரம்) திருத்தலாம்.')}</p></div>`;
  setTimeout(()=>{const g=document.querySelector('.ag');if(g&&m===cur)g.scrollLeft=Math.max(0,(+td.slice(8)-8)*28)},50);
 }
+window.togAbs=togAbs;
 const _a26=V.att;
 V.att=async()=>{if(ME.role==='owner'&&ATAB==='t')return tchRep();return _a26()};
 const _sh=sheet;
