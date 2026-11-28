@@ -570,7 +570,7 @@ let MON='',PAYS=[],PAYP=[],UPI='',NOT=[];
 const rs=n=>'₹'+(Number(n)||0);
 async function loadUpi(){try{const d=await getDoc(doc(fs,'meta','pay'));UPI=d.exists()?(d.data().upi||''):''}catch(e){UPI=''}}
 async function loadPar(){await loadUpi();PAYP=[];try{const q=await getDocs(query(collection(fs,'pay'),where('parentPhone','==',ME.phone)));q.forEach(d=>PAYP.push(d.data()))}catch(e){}}
-const feeHtml=s=>{
+const feeHtml=s=>{return '';
  const fee=Number(s.fee)||0,mon=today().slice(0,7);if(!fee&&!PAYP.some(p=>p.sid===s.id))return '';
  const mine=PAYP.filter(p=>p.sid===s.id),paid=mine.filter(p=>p.month===mon).reduce((a,p)=>a+p.amount,0),bal=Math.max(0,fee-paid);
  const upi=UPI&&bal>0?`<a class="btn" style="display:block;text-align:center;text-decoration:none" href="upi://pay?pa=${encodeURIComponent(UPI)}&pn=${encodeURIComponent('Y Axis Tuition')}&am=${bal}&cu=INR&tn=${encodeURIComponent('Fees '+s.name)}">${T('Pay via UPI','UPI மூலம் செலுத்து')} ${rs(bal)}</a><p class="mut">${T('After paying, the centre will mark it as paid.','செலுத்திய பிறகு மையம் அதைப் பதிவு செய்யும்.')}</p>`:'';
@@ -850,7 +850,7 @@ async function parAlerts(){
  await loadStu();await loadPar();let h='';const mon=today().slice(0,7);
  try{const q=await getDocs(query(collection(fs,'att'),where('parentPhone','==',ME.phone)));const all=[];q.forEach(d=>all.push(d.data()));
   STU.forEach(s=>{const r=all.find(x=>x.sid===s.id&&x.date===today());if(r&&r.st==='A')h+=alc('⚠️',`${esc(s.name)} ${T('is absent today.','இன்று வரவில்லை.')}`)})}catch(e){}
- STU.forEach(s=>{const fee=Number(s.fee)||0,paid=PAYP.filter(p=>p.sid===s.id&&p.month===mon).reduce((a,p)=>a+p.amount,0);if(fee-paid>0)h+=alc('💰',`${esc(s.name)}: ${T('fee balance','கட்டண நிலுவை')} ${rs(fee-paid)}`)});
+ STU.forEach(s=>{const fee=0,paid=PAYP.filter(p=>p.sid===s.id&&p.month===mon).reduce((a,p)=>a+p.amount,0);if(fee-paid>0)h+=alc('💰',`${esc(s.name)}: ${T('fee balance','கட்டண நிலுவை')} ${rs(fee-paid)}`)});
  try{const q=await getDocs(query(collection(fs,'marks'),where('parentPhone','==',ME.phone),where('pub','==',true)));const mk=[];q.forEach(d=>mk.push(d.data()));mk.sort((a,b)=>(a.date||'')<(b.date||'')?1:-1);
   if(mk.length)h+=`<div class="card"><h2>📝 ${T('Latest results','சமீபத்திய முடிவுகள்')}</h2>${mk.slice(0,6).map(x=>{const s=STU.find(z=>z.id===x.sid);return `<div class="row"><b>${esc(s?s.name:'')}<br><span class="mut">${esc(x.exam||'')} · ${esc(x.subject||'')}</span></b><span class="tag ok">${x.ab?'A':esc(x.m)+'/'+esc(x.max)}</span></div>`}).join('')}</div>`}catch(e){}
  await loadNot();
@@ -876,7 +876,7 @@ async function backup(){
  try{const m=today().slice(0,7),s=await repData(m);
   const us=await getDocs(collection(fs,'users')),u=[['Name','Role','Mobile','Active']];us.forEach(d=>{const x=d.data();u.push([x.name||'',x.role||'',x.phone||'',x.active===false?'No':'Yes'])});
   const ps=await getDocs(collection(fs,'pay')),p=[['Student','Class','Month','Amount','Date']];ps.forEach(d=>{const x=d.data();p.push([x.name||'',x.cls||'',x.month||'',x.amount||0,x.date||''])});
-  const st=[['Student','Class','Parent','Parent mobile','Monthly fee','Active']];STU.forEach(x=>st.push([x.name,x.cls,x.parentName||'',x.parentPhone||'',x.fee||'',x.active===false?'No':'Yes']));
+  const st=[['Student','Class','Parent','Parent mobile','Monthly fee','Active']];STU.forEach(x=>st.push([x.name,x.cls,x.parentName||'',x.parentPhone||'',(window.FEEF?window.FEEF(x.cls):''),x.active===false?'No':'Yes']));
   await dlX([{name:'Accounts',rows:u},{name:'Students',rows:st},{name:'Fee payments',rows:p}].concat(s),'YAxis_Backup_'+today())}catch(e){alert(errText(e))}
 }
 /* ---- stage 10: prototype look for all pages ---- */
@@ -2002,6 +2002,37 @@ setTimeout(()=>{
     Object.assign(ME,upd);await V.prof();pm('✔ '+T('Saved.','சேமிக்கப்பட்டது.'),true)}catch(e){pm(esc(errText(e)))}}
  });
 },130);
+}
+/* ===== Stage 30: class-based fees (owner only) ===== */
+{
+const FEE=c=>{c=+c;return c>=1&&c<=5?500:c>=6&&c<=9?800:c===10?1000:c===11?1100:c===12?1200:0};
+window.FEEF=FEE;let FF='all';
+const _td=tabDet;
+tabDet=function(s){let h=_td(s);if(ME&&ME.role==='owner'){const f=FEE(s.cls);h=h.replace('</table>',`<tr><th>${T('Monthly fee','மாத கட்டணம்')}</th><td><b>${f?rs(f):'—'}</b></td></tr></table>`)}return h};
+V.fee=async()=>{
+ if(!ME||ME.role!=='owner'){$('v').innerHTML='';return}
+ if(!MON)MON=today().slice(0,7);
+ await loadStu();await loadPay();
+ const act=STU.filter(s=>s.active!==false),pd=s=>PAYS.filter(p=>p.sid===s.id).reduce((a,p)=>a+p.amount,0);
+ const rows=act.map(s=>{const f=FEE(s.cls),p=pd(s);return{s,f,p,ok:f>0&&p>=f,bal:Math.max(0,f-p)}});
+ const exp=rows.reduce((a,x)=>a+x.f,0),got=rows.reduce((a,x)=>a+Math.min(x.p,x.f||x.p),0),pend=rows.reduce((a,x)=>a+x.bal,0);
+ const np=rows.filter(x=>x.ok).length,nu=rows.length-np;
+ const list=rows.filter(x=>FF==='all'||(FF==='paid'?x.ok:!x.ok));
+ $('v').innerHTML=`<div class="card"><h2>${T('Fees','கட்டணம்')}</h2><label>${T('Month','மாதம்')}</label><input type="month" value="${MON}" onchange="window.YX.monCh(this.value)">
+ <div class="stats" style="margin-top:10px"><div><b>${rows.length}</b><span>${T('Students','மாணவர்கள்')}</span></div><div><b>${rs(got)}</b><span>${T('Received','பெறப்பட்டது')}</span></div><div><b>${rs(pend)}</b><span>${T('Not received','பெறவில்லை')}</span></div></div>
+ <div class="stats" style="margin-top:8px"><div><b>${np}</b><span>${T('Paid','செலுத்தியவர்')}</span></div><div><b>${nu}</b><span>${T('Not paid','செலுத்தாதவர்')}</span></div><div><b>${rs(exp)}</b><span>${T('Total fees','மொத்த கட்டணம்')}</span></div></div><div id="m2"></div>
+ <p class="mut" style="margin-top:8px">${T('Fee by class: 1–5 ₹500 · 6–9 ₹800 · 10 ₹1000 · 11 ₹1100 · 12 ₹1200 (monthly, automatic).','வகுப்பு கட்டணம்: 1–5 ₹500 · 6–9 ₹800 · 10 ₹1000 · 11 ₹1100 · 12 ₹1200 (மாதம், தானியங்கி).')}</p></div>
+ <div class="tabs">${[['all',T('All','அனைவரும்')],['paid',T('Paid','செலுத்தியவர்')],['unp',T('Not paid','செலுத்தாதவர்')]].map(x=>`<button class="${FF===x[0]?'on':''}" onclick="window.YX.feeFlt('${x[0]}')">${x[1]}</button>`).join('')}</div>
+ <div class="card"><h2>${T('Students','மாணவர்கள்')} (${list.length})</h2>${list.map(x=>`<div class="arow"><div class="an"><b>${esc(x.s.name)}</b> <span class="tag ${x.ok?'ok':'off'}">${x.ok?T('Paid','செலுத்தியது'):T('Not paid','செலுத்தவில்லை')}</span><div class="mut">${T('Class','வகுப்பு')} ${esc(x.s.cls)} · ${T('Fee','கட்டணம்')} ${rs(x.f)} · ${T('Paid','செலுத்தியது')} ${rs(x.p)}${x.bal?' · <b>'+T('Balance','நிலுவை')+' '+rs(x.bal)+'</b>':''}</div></div>
+ <div class="ab">${x.ok?'':`<button class="btn sm" onclick="window.YX.feeFull('${x.s.id}')">${T('Mark paid','செலுத்தியது')} ${rs(x.bal)}</button>`}<input id="pa_${x.s.id}" inputmode="numeric" maxlength="6" placeholder="${T('Amount','தொகை')}" style="width:80px"><button class="btn sm gr" onclick="window.YX.recPay('${x.s.id}')">${T('Part payment','பகுதி பணம்')}</button></div></div>`).join('')||`<p class="mut">-</p>`}</div>
+ <div class="card"><h2>${T('Payments','பணம் செலுத்தல்கள்')} · ${MON}</h2>${PAYS.slice().sort((a,b)=>a.date<b.date?1:-1).map(p=>`<div class="row"><b>${esc(p.name)}<br><span class="mut">${fmtD(p.date)}</span></b><span class="tag ok">${rs(p.amount)}</span><button class="btn sm gr" onclick="window.YX.delPay('${p.id}')">${T('Remove','நீக்கு')}</button></div>`).join('')||`<p class="mut">-</p>`}</div>`;
+};
+async function feeFull(id){
+ const s=STU.find(x=>x.id===id);if(!s||ME.role!=='owner')return;
+ const f=FEE(s.cls),p=PAYS.filter(x=>x.sid===id).reduce((a,x)=>a+x.amount,0),n=f-p;if(!(n>0))return;
+ try{await setDoc(doc(collection(fs,'pay')),{sid:id,parentPhone:s.parentPhone,name:s.name,cls:s.cls,month:MON,amount:n,date:today(),by:ME.name,at:serverTimestamp()});await V.fee();m2(T('Payment recorded.','பதிவு செய்யப்பட்டது.'),true)}catch(e){m2(errText(e))}
+}
+setTimeout(()=>{window.YX.feeFull=feeFull;window.YX.feeFlt=k=>{FF=k;V.fee()}},140);
 }
 /* ===== Stage 22: push notifications ===== */
 {
