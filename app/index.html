@@ -1864,7 +1864,7 @@ sheet=async function(){
  let u={};try{u=(await getDoc(doc(fs,'users',t.uid))).data()||{}}catch(e){}
  const opt=v=>'<option value="">–</option>'+CLASSES.map(c=>`<option value="${c}"${c===v?' selected':''}>${c}</option>`).join('');
  const li=(a,b)=>b?`<div class="mut">${a}: ${esc(b)}</div>`:'';
- const card=`<div class="card"><div style="display:flex;gap:12px;align-items:center">${av(u.photo,t.name,56)}<div><b style="font-size:17px">${esc(t.name)}</b><div class="mut">📞 ${esc(t.phone)}${u.alt?' · '+esc(u.alt):''}</div></div></div><div style="margin-top:8px">${li(T('Qualification','கல்வித் தகுதி'),u.qual)}${li(T('Subjects','பாடங்கள்'),u.subj)}${li(T('Joined','சேர்ந்த தேதி'),u.doj)}${li(T('Address','முகவரி'),u.addr)}${li(T('Classes taught','எடுக்கும் வகுப்புகள்'),u.cf?(u.ct&&u.ct!==u.cf?u.cf+' – '+u.ct:u.cf):'')}</div>
+ const card=`<div class="card"><div style="display:flex;gap:12px;align-items:center"><span onclick="window.YX.tchPhoto()" style="cursor:pointer;position:relative;display:inline-block">${av(u.photo,t.name,84)}<span class="cam">📷</span></span><div><b style="font-size:17px">${esc(t.name)}</b><div class="mut">📞 ${esc(t.phone)}${u.alt?' · '+esc(u.alt):''}</div></div></div><div style="margin-top:8px">${li(T('Qualification','கல்வித் தகுதி'),u.qual)}${li(T('Subjects','பாடங்கள்'),u.subj)}${li(T('Joined','சேர்ந்த தேதி'),u.doj)}${li(T('Address','முகவரி'),u.addr)}${li(T('Classes taught','எடுக்கும் வகுப்புகள்'),u.cf?(u.ct&&u.ct!==u.cf?u.cf+' – '+u.ct:u.cf):'')}</div>
  <label>${T('Classes taught — from class','எடுக்கும் வகுப்புகள் — எந்த வகுப்பிலிருந்து')}</label><select id="tcf">${opt(u.cf)}</select><label>${T('to class','எந்த வகுப்பு வரை')}</label><select id="tct">${opt(u.ct)}</select><div id="tcm"></div><button class="btn sm" style="margin-top:8px" onclick="window.YX.tchCls()">${T('Save classes','வகுப்புகளைச் சேமி')}</button></div>`;
  const f=$('v').querySelector('.card');if(f)f.insertAdjacentHTML('afterend',card);
 };
@@ -1920,6 +1920,33 @@ setTimeout(()=>Object.assign(window.YX,{
   location.href=k==='g'?(ios?'gpay://upi/pay?'+q:'intent://upi/pay?'+q+'#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end'):(ios?'paytmmp://upi/pay?'+q:'intent://upi/pay?'+q+'#Intent;scheme=upi;package=net.one97.paytm;end')},
  tchPaid:async f=>{const m=SHEET.m;try{const pd=await getPaid(m);if(f)pd[SHEET.uid]={d:today(),amt:SHEET.amt||0};else delete pd[SHEET.uid];await setDoc(ppath(m),{paid:pd,at:serverTimestamp()});await V.pay()}catch(er){alert(errText(er))}}
 }),110);
+}
+/* ===== Stage 28: new-PIN popup with WhatsApp, big profile photo circles ===== */
+{
+window.readPh=window.readPh||(f=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(f)}));
+document.head.insertAdjacentHTML('beforeend','<style>.hero2{padding-right:128px!important}.hero2 .hav{width:92px!important;height:92px!important;font-size:38px!important;cursor:pointer;overflow:visible!important}.hero2 .hav img{width:100%;height:100%;border-radius:50%;object-fit:cover}.cam{position:absolute;right:-2px;bottom:-2px;background:#fff;color:#12306b;border-radius:50%;width:28px;height:28px;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px rgba(0,0,0,.35)}.pps{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:flex-end;justify-content:center}.pps>div{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px 26px;text-align:center;animation:ppu .25s ease-out}.pps .pn{font-size:44px;font-weight:800;letter-spacing:8px;color:#12306b;margin:10px 0}@keyframes ppu{from{transform:translateY(60px);opacity:0}}</style>');
+const pick=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{await cb(await window.readPh(f))}catch(e){alert(errText(e))}};i.click()};
+const ownPh=()=>pick(async p=>{try{await updateDoc(doc(fs,'users',auth.currentUser.uid),{photo:p});ME.photo=p;viewHome()}catch(err){alert(T('Could not save the photo here. Please ask the owner to add it from Accounts → Profiles (📷).','புகைப்படத்தைச் சேமிக்க முடியவில்லை. உரிமையாளரிடம் கணக்குகள் → சுயவிவரங்கள் (📷) மூலம் சேர்க்கச் சொல்லுங்கள்.'))}});
+const deco=()=>{document.querySelectorAll('.hero2 .hav:not([data-ph])').forEach(h=>{h.dataset.ph='1';if(ME&&ME.photo)h.innerHTML='<img src="'+ME.photo+'" alt="">';h.insertAdjacentHTML('beforeend','<span class="cam">📷</span>');h.title=T('Tap to change photo','புகைப்படத்தை மாற்ற தொடவும்');h.onclick=e=>{e.stopPropagation();ownPh()}})};
+const ap=document.getElementById('app');if(ap)new MutationObserver(deco).observe(ap,{childList:true,subtree:true});
+const showPin=(u,pin)=>{const old=document.getElementById('pps');if(old)old.remove();
+ const msg=T('Y Axis Tuition app: yaxistuition.com/app  Mobile: '+u.phone+'  PIN: '+pin,'Y Axis Tuition ஆப்: yaxistuition.com/app  மொபைல்: '+u.phone+'  PIN: '+pin);window.__msg=msg;
+ const d=document.createElement('div');d.className='pps';d.id='pps';
+ d.innerHTML=`<div><b style="font-size:17px">🔑 ${T('New PIN for','புதிய PIN:')} ${esc(u.name||'')}</b><div class="mut">${esc(u.phone)}</div><div class="pn">${esc(pin)}</div><div class="mut">${T('Shown only once — share it now.','ஒருமுறை மட்டுமே காட்டப்படும் — இப்போதே பகிரவும்.')}</div>
+ <a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:14px;background:#1fa855" target="_blank" rel="noopener" href="https://wa.me/91${esc(u.phone)}?text=${encodeURIComponent(msg)}">💬 ${T('Share via WhatsApp','WhatsApp மூலம் பகிர்')}</a>
+ <button class="btn gr" style="margin-top:8px" id="ppc">📋 ${T('Copy message','செய்தியை நகலெடு')}</button><button class="btn sm" style="margin-top:8px;background:transparent;color:#667394;box-shadow:none" id="ppx">${T('Close','மூடு')}</button></div>`;
+ document.body.appendChild(d);
+ document.getElementById('ppc').onclick=()=>{try{navigator.clipboard.writeText(msg).then(()=>{document.getElementById('ppc').textContent='✔ '+T('Copied','நகலெடுக்கப்பட்டது')})}catch(e){}};
+ document.getElementById('ppx').onclick=()=>d.remove()};
+const reset28=async id=>{
+ const u=(window.__users||[]).find(x=>x.id===id);if(!u)return;
+ if(!confirm(T('Create a new PIN for ','புதிய PIN உருவாக்கவா: ')+u.name+'? '+T('The old PIN stops working.','பழைய PIN வேலை செய்யாது.')))return;
+ try{const v=(u.v||1)+1;if(v>5)return alert(T('Too many resets for this number.','இந்த எண்ணுக்கு அதிக முறை மாற்றப்பட்டுவிட்டது.'));
+  const pin=await mkUser(u.phone,u.name,u.role,v);await updateDoc(doc(fs,'users',id),{active:false});
+  try{const od=(await getDoc(doc(fs,'users',id))).data()||{},nq=await getDocs(query(collection(fs,'users'),where('phone','==',u.phone)));let nid=null;nq.forEach(d=>{if(d.id!==id&&d.data().active!==false)nid=d.id});
+   if(nid){const e={};for(const k of ['alt','addr','qual','subj','doj','cf','ct','dob','upi','photo'])if(od[k])e[k]=od[k];if(Object.keys(e).length)await updateDoc(doc(fs,'users',nid),e);const sd=await getDoc(doc(fs,'sal',id));if(sd.exists())await setDoc(doc(fs,'sal',nid),sd.data())}}catch(e){}
+  listUsers();showPin(u,pin)}catch(e){alert(errText(e))}};
+setTimeout(()=>Object.assign(window.YX,{reset:reset28,tchPhoto:()=>pick(async p=>{await updateDoc(doc(fs,'users',SHEET.uid),{photo:p});await V.pay()})}),120);
 }
 /* ===== Stage 22: push notifications ===== */
 {
