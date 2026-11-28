@@ -2128,6 +2128,36 @@ async function acPrint(){
 }
 setTimeout(()=>{Object.assign(window.YX,{acSave,acAdd,acDel,acPrint,acMon:v=>{if(/^\d{4}-\d{2}$/.test(v)){AM=v;V.acct()}}})},160);
 }
+/* ===== Stage 36: consistent PDF (all devices) ===== */
+{
+const isMob=()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||navigator.standalone===true;
+const CSS=`.pdfc{background:#fff;color:#000;font-family:Inter,"Noto Sans Tamil",system-ui,sans-serif;box-sizing:border-box}.pdfc *{box-sizing:border-box;overflow:visible!important}.pdfc .ph{display:flex;gap:12px;align-items:center;border-bottom:2px solid #1a3a8f;padding-bottom:8px;margin-bottom:10px}.pdfc .ph img{width:76px;flex:none}.pdfc .ph>div{min-width:0;flex:1}.pdfc .pn{font-size:20px;font-weight:800;color:#1a3a8f}.pdfc .pl{color:#1B8F1E;font-weight:700}.pdfc .pa{font-size:11px;color:#555;white-space:normal;overflow-wrap:break-word}.pdfc h2{font-size:16px;margin:8px 0 4px}.pdfc h3{font-size:14px;margin:12px 0 4px}.pdfc table{width:100%;border-collapse:collapse;table-layout:auto;margin:0}.pdfc th,.pdfc td{white-space:normal;overflow-wrap:break-word;padding:3px 5px;border-bottom:1px solid #e3e8f2;text-align:left;vertical-align:top}.pdfc th{color:#1a3a8f}.pdfc tr{page-break-inside:avoid}.pdfc thead{display:table-header-group}.pdfc .card{border:1px solid #dde3ef;border-radius:12px;padding:8px;margin:6px 0;break-inside:avoid;box-shadow:none}`;
+const layout=c=>{
+ for(const [W,o] of [[794,'portrait'],[1123,'landscape']]){
+  const m=c.cloneNode(true);m.style.cssText=`display:block;position:absolute;left:-99999px;top:0;width:${W}px;visibility:hidden`;document.body.appendChild(m);
+  let fs=0;for(const f of [12,11,10,9,8]){m.querySelectorAll('th,td').forEach(x=>x.style.fontSize=f+'px');if([...m.querySelectorAll('table')].every(t=>t.scrollWidth<=W+1)){fs=f;break}}
+  m.remove();if(fs)return{W,o,fs};if(W===1123)return{W,o,fs:8}
+ }};
+
+pdfShare=function(p){
+ const t=document.createElement('div');t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0d1f4e;color:#fff;padding:10px 16px;border-radius:10px;z-index:99999;font-size:14px';t.textContent=T('Preparing PDF…','PDF தயாராகிறது…');document.body.appendChild(t);
+ const ld=()=>window.html2pdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+ let c;const ttl=((p.querySelector('h2')||{}).textContent||'Report').replace(/[^\w஀-௿\- ]+/g,'').trim().replace(/\s+/g,'-').slice(0,60)||'Report';
+ return ld().then(()=>{
+  c=p.cloneNode(true);c.removeAttribute('id');c.className='pdfc';const sp=[...c.querySelectorAll('.pf span')].map(x=>x.textContent);c.querySelectorAll('.pf').forEach(x=>x.remove());
+  const st=document.createElement('style');st.textContent=CSS;c.prepend(st);
+  c.style.cssText='display:block';
+  const L=layout(c);c.style.cssText=`display:block;width:${L.W}px;padding:0;margin:0`;c.querySelectorAll('th,td').forEach(x=>x.style.fontSize=L.fs+'px');
+  const wmm=L.o==='landscape'?297:210,cw=wmm-20,SC=2*L.W/1588;
+  const cv=document.createElement('canvas');cv.width=1588;cv.height=60;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1588,60);x.fillStyle='#999';x.fillRect(0,2,1588,2);x.fillStyle='#333';x.font='20px Inter,"Noto Sans Tamil",system-ui,sans-serif';x.textBaseline='middle';x.textAlign='left';x.fillText(sp[0]||'',6,34);x.textAlign='center';x.fillText(sp[1]||'',794,34);x.textAlign='right';x.fillText(sp[2]||'',1582,34);const fi=cv.toDataURL('image/png');
+  return html2pdf().set({margin:[10,10,16,10],image:{type:'jpeg',quality:.95},html2canvas:{scale:window.__PDFSCALE||2,useCORS:true,scrollX:0,scrollY:0,windowWidth:L.W},jsPDF:{unit:'mm',format:'a4',orientation:L.o},pagebreak:{mode:['css','legacy'],avoid:['tr','h3']}}).from(c).toPdf().get('pdf').then(pdf=>{const n=pdf.internal.getNumberOfPages(),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight();for(let i=1;i<=n;i++){pdf.setPage(i);pdf.addImage(fi,'PNG',10,H-14,W-20,(W-20)*60/1588)}window.__pdfInfo={n,W,H,o:L.o,fs:L.fs}}).outputPdf('blob')})
+ .then(bl=>{t.remove();window.__pdfBlob=bl;const f=new File([bl],ttl+'.pdf',{type:'application/pdf'});
+  if(isMob()&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:'Y Axis Tuition'}).catch(e=>{if(e&&e.name!=='AbortError')throw e});
+  const u=URL.createObjectURL(bl),w=window.open(u,'_blank');if(!w){const a=document.createElement('a');a.href=u;a.download=ttl+'.pdf';document.body.appendChild(a);a.click();a.remove()}})
+ .catch(()=>{try{t.remove()}catch(_){}window.print()});
+};
+prGo=function(p){p.querySelectorAll('.pf').forEach(x=>x.remove());const pf=document.createElement('div');pf.className='pf';const nw=new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});pf.innerHTML=`<span>${T('Printed by','அச்சிட்டவர்')}: ${esc((ME&&ME.name)||'')} (${esc(roleName(ME&&ME.role))})</span><span>${T('Printed on','அச்சிட்ட தேதி/நேரம்')}: ${esc(nw)}</span><span>Y Axis Tuition Centre · Melur · +91 78455 92859</span>`;p.appendChild(pf);const im=p.querySelector('img'),go=()=>setTimeout(()=>pdfShare(p),120);if(!im||im.complete)go();else{im.onload=im.onerror=go}};
+}
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
