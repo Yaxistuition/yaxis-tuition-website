@@ -134,14 +134,29 @@ details.acd{background:#fff;border:1px solid #e6eaf3;border-radius:16px;margin:1
 .mrow{display:flex;align-items:center;justify-content:space-between;border:1px solid #e1e6f0;border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer;background:#fff}.mrow.on{border:2px solid #2a5bd7}.mrow b{display:block;color:var(--pri)}
 .srch{position:fixed;inset:0;background:rgba(15,25,50,.45);z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:60px 12px}.srch .sbx{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:14px;max-height:80vh;overflow:auto}
 #prt .ph{display:flex;gap:12px;align-items:center;border-bottom:2px solid var(--pri);padding-bottom:8px;margin-bottom:10px}#prt .ph img{width:76px}#prt .pn{font-size:20px;font-weight:800;color:var(--pri)}#prt .pl{color:#1B8F1E;font-weight:700}#prt .pa{font-size:11px;color:#555}#prt,#prt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#prt .card{break-inside:avoid;box-shadow:none;border:1px solid #dde3ef;margin:8px 0;padding:10px;border-radius:12px}
-</style></head><body><div id="app"><p class="c mut">…</p></div>
+.spl{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.rng{position:relative;width:116px;height:116px;display:flex;align-items:center;justify-content:center}
+.rng:before,.rng:after{content:"";position:absolute;inset:0;border-radius:50%;border:5px solid transparent;border-top-color:#1d4a9a;border-right-color:#1d4a9a;animation:yxs 1s linear infinite}
+.rng:after{inset:12px;border-top-color:#f59e0b;border-right-color:transparent;border-left-color:#f59e0b;animation-duration:1.4s;animation-direction:reverse}
+.rng img{width:58px;height:58px;object-fit:contain;animation:yxp 1.6s ease-in-out infinite}
+.lt{font-size:26px;font-weight:800;letter-spacing:3px;display:flex;flex-wrap:wrap;justify-content:center;gap:0 1px}
+.lt span{opacity:0;animation:yxl 2.2s ease-in-out infinite;color:#1d4a9a}
+.lt span:nth-child(n+7){color:#f59e0b}
+.lt s{width:12px}
+.ldr{display:flex;flex-direction:column;align-items:center;gap:14px;padding:60px 0}
+.ldr i{width:64px;height:64px;border-radius:50%;border:6px solid #e5e7eb;border-top-color:#1d4a9a;border-right-color:#f59e0b;animation:yxs .9s linear infinite}
+.ldr b{letter-spacing:4px;font-size:15px;opacity:.7;animation:yxp 1.4s ease-in-out infinite}
+@keyframes yxs{to{transform:rotate(360deg)}}
+@keyframes yxp{50%{transform:scale(1.12);opacity:.75}}
+@keyframes yxl{0%{opacity:0;transform:translateY(14px)}25%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+</style></head><body><div id="app"><div class="spl"><div class="rng"><img src="/assets/images/logo.png" alt=""></div><div class="lt"><span style="animation-delay:0.00s">Y</span><span style="animation-delay:0.12s">-</span><span style="animation-delay:0.24s">A</span><span style="animation-delay:0.36s">X</span><span style="animation-delay:0.48s">I</span><span style="animation-delay:0.60s">S</span><s></s><span style="animation-delay:0.84s">T</span><span style="animation-delay:0.96s">U</span><span style="animation-delay:1.08s">I</span><span style="animation-delay:1.20s">T</span><span style="animation-delay:1.32s">I</span><span style="animation-delay:1.44s">O</span><span style="animation-delay:1.56s">N</span></div></div></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,doc,getDoc as _getDoc,setDoc as _setDoc,collection,getDocs as _getDocs,updateDoc as _updateDoc,deleteDoc as _deleteDoc,writeBatch as _writeBatch,serverTimestamp,query,where,queryEqual} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,initializeFirestore,doc,getDoc as _getDoc,setDoc as _setDoc,collection,getDocs as _getDocs,updateDoc as _updateDoc,deleteDoc as _deleteDoc,writeBatch as _writeBatch,serverTimestamp,query,where,queryEqual} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const cfg={apiKey:"AIzaSyBbXwXd4lZh4iRUH2UGYWVpunrGOEt89JA",authDomain:"yaxis-tuition-ac94f.firebaseapp.com",projectId:"yaxis-tuition-ac94f",storageBucket:"yaxis-tuition-ac94f.firebasestorage.app",messagingSenderId:"1005729199924",appId:"1:1005729199924:web:16a9ea9403fa30fe649761"};
-const app=initializeApp(cfg),auth=getAuth(app),fs=getFirestore(app);
+const app=initializeApp(cfg),auth=getAuth(app),fs=initializeFirestore(app,{experimentalAutoDetectLongPolling:true,useFetchStreams:false});
 /* Stage 19: short in-memory read cache (30s). Any write by this device clears it. */
 const _TTL=30000;let _qc=[],_dc=new Map();
 const CK=()=>{_qc=[];_dc.clear()};
@@ -250,7 +265,7 @@ const V={};
 V.more=async()=>{const mk=mainKeys();$('v').innerHTML=`<div class="tiles">${navItems().filter(x=>!mk.includes(x[0])).map(x=>`<button class="tile" onclick="window.YX.tab('${x[0]}')"><div class="ic">${x[1]}</div>${x[2]}</button>`).join('')}</div>`};
 async function viewHome(){
  const it=navItems(),cur=it.find(x=>x[0]===TAB);
- $('app').innerHTML=`<div class="shell">${side()}<div class="content"><header><img class="hl" src="/assets/images/logo.png" alt="Y Axis"><div class="ttl">${cur?cur[2]:(TAB==='more'?T('More','மேலும்'):'Y Axis Tuition')}</div>${ME.role!=='teacher'?`<button onclick="window.YX.tab('alerts')" title="${T('Alerts','அறிவிப்புகள்')}">🔔</button>`:''}<button onclick="window.YX.lang()">${L==='ta'?'EN':'தமிழ்'}</button><span class="av"><i>${esc((ME.name||'?').trim().charAt(0).toUpperCase())}</i>${roleName(ME.role)}</span><button id="so" title="${T('Sign out','வெளியேறு')}">⎋ ${T('Logout','வெளியேறு')}</button></header><main><div id="v"><p class="mut c">…</p></div></main></div></div>${bnav()}`;
+ $('app').innerHTML=`<div class="shell">${side()}<div class="content"><header><img class="hl" src="/assets/images/logo.png" alt="Y Axis"><div class="ttl">${cur?cur[2]:(TAB==='more'?T('More','மேலும்'):'Y Axis Tuition')}</div>${ME.role!=='teacher'?`<button onclick="window.YX.tab('alerts')" title="${T('Alerts','அறிவிப்புகள்')}">🔔</button>`:''}<button onclick="window.YX.lang()">${L==='ta'?'EN':'தமிழ்'}</button><span class="av"><i>${esc((ME.name||'?').trim().charAt(0).toUpperCase())}</i>${roleName(ME.role)}</span><button id="so" title="${T('Sign out','வெளியேறு')}">⎋ ${T('Logout','வெளியேறு')}</button></header><main><div id="v"><div class="ldr"><i></i><b>Y-AXIS</b></div></div></main></div></div>${bnav()}`;
  $('so').onclick=()=>signOut(auth);
  try{await V[TAB]()}catch(e){$('v').innerHTML=`<div class="msg err">${esc(errText(e))}</div>`}
 }
