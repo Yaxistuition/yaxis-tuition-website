@@ -2034,6 +2034,42 @@ async function feeFull(id){
 }
 setTimeout(()=>{window.YX.feeFull=feeFull;window.YX.feeFlt=k=>{FF=k;V.fee()}},140);
 }
+/* ===== Stage 32: fees overview donut, colours, print ===== */
+{
+let FF2='all';
+const calc=()=>{const FEE=window.FEEF,act=STU.filter(s=>s.active!==false).sort((a,b)=>(+a.cls||0)-(+b.cls||0)||String(a.name).localeCompare(b.name));
+ const rows=act.map(s=>{const f=FEE(s.cls),p=PAYS.filter(x=>x.sid===s.id).reduce((a,x)=>a+x.amount,0);return{s,f,p,ok:f>0&&p>=f,bal:Math.max(0,f-p)}});
+ const exp=rows.reduce((a,x)=>a+x.f,0),got=rows.reduce((a,x)=>a+Math.min(x.p,x.f),0),pend=rows.reduce((a,x)=>a+x.bal,0);
+ return{rows,exp,got,pend,np:rows.filter(x=>x.ok).length,pct:exp?Math.round(got*100/exp):0}};
+const pick=(rows)=>rows.filter(x=>FF2==='all'||(FF2==='paid'?x.ok:!x.ok));
+V.fee=async()=>{
+ if(!ME||ME.role!=='owner'){$('v').innerHTML='';return}
+ if(!MON)MON=today().slice(0,7);
+ await loadStu();await loadPay();
+ const d=calc(),C=2*Math.PI*54,arc=C*d.pct/100,nu=d.rows.length-d.np,list=pick(d.rows);
+ $('v').innerHTML=`<div class="card"><h2>${T('Fees','கட்டணம்')}</h2><label>${T('Month','மாதம்')}</label><input type="month" value="${MON}" onchange="window.YX.monCh(this.value)">
+ <div style="display:flex;align-items:center;gap:16px;margin-top:14px;flex-wrap:wrap;justify-content:center">
+  <svg width="150" height="150" viewBox="0 0 150 150" style="flex:none"><circle cx="75" cy="75" r="54" fill="none" stroke="#f3c4c4" stroke-width="18"/><circle cx="75" cy="75" r="54" fill="none" stroke="#1f9d55" stroke-width="18" stroke-linecap="butt" stroke-dasharray="${arc.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 75 75)"/><text x="75" y="72" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor">${d.pct}%</text><text x="75" y="92" text-anchor="middle" font-size="11" fill="#7a869f">${T('received','பெறப்பட்டது')}</text></svg>
+  <div style="flex:1;min-width:170px;font-size:14px;line-height:1.9">
+   <div>${T('Total fees','மொத்த கட்டணம்')}: <b>${rs(d.exp)}</b> <span class="mut">(100%)</span></div>
+   <div style="color:#1f9d55">● ${T('Received','பெறப்பட்டது')}: <b>${rs(d.got)}</b> <span class="mut">(${d.pct}%)</span></div>
+   <div style="color:#d64545">● ${T('Not received','பெறவில்லை')}: <b>${rs(d.pend)}</b> <span class="mut">(${d.exp?100-d.pct:0}%)</span></div>
+   <div class="mut">${T('Students','மாணவர்கள்')} ${d.rows.length} · ${T('Paid','செலுத்தியவர்')} ${d.np} · ${T('Not paid','செலுத்தாதவர்')} ${nu}</div></div></div><div id="m2"></div>
+ <p class="mut" style="margin-top:10px">${T('Fee by class: 1–5 ₹500 · 6–9 ₹800 · 10 ₹1000 · 11 ₹1100 · 12 ₹1200 (monthly, automatic).','வகுப்பு கட்டணம்: 1–5 ₹500 · 6–9 ₹800 · 10 ₹1000 · 11 ₹1100 · 12 ₹1200 (மாதம், தானியங்கி).')}</p></div>
+ <div class="tabs">${[['all',T('All','அனைவரும்')+' ('+d.rows.length+')'],['paid',T('Paid','செலுத்தியவர்')+' ('+d.np+')'],['unp',T('Not paid','செலுத்தாதவர்')+' ('+nu+')']].map(x=>`<button class="${FF2===x[0]?'on':''}" onclick="window.YX.feeFlt('${x[0]}')">${x[1]}</button>`).join('')}</div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">${T('Students','மாணவர்கள்')} (${list.length})</h2><button class="btn sm" onclick="window.YX.feePrint()">🖨 ${T('Print / PDF','அச்சு / PDF')}</button></div>
+ ${list.map(x=>`<div class="arow" style="margin-top:8px;border-radius:12px;padding:10px;background:${x.ok?'rgba(31,157,85,.12)':'rgba(214,69,69,.12)'};border-left:5px solid ${x.ok?'#1f9d55':'#d64545'}"><div class="an"><b>${esc(x.s.name)}</b> <span class="tag ${x.ok?'ok':'off'}">${x.ok?T('Paid','செலுத்தியது'):T('Not paid','செலுத்தவில்லை')}</span><div class="mut">${T('Class','வகுப்பு')} ${esc(x.s.cls)} · ${T('Fee','கட்டணம்')} ${rs(x.f)} · ${T('Paid','செலுத்தியது')} ${rs(x.p)}${x.bal?' · <b style="color:#d64545">'+T('Balance','நிலுவை')+' '+rs(x.bal)+'</b>':''}<br>📞 ${esc(x.s.parentPhone||'—')}</div></div>
+ <div class="ab">${x.ok?'':`<button class="btn sm" onclick="window.YX.feeFull('${x.s.id}')">${T('Mark paid','செலுத்தியது')} ${rs(x.bal)}</button>`}<input id="pa_${x.s.id}" inputmode="numeric" maxlength="6" placeholder="${T('Amount','தொகை')}" style="width:80px"><button class="btn sm gr" onclick="window.YX.recPay('${x.s.id}')">${T('Part payment','பகுதி பணம்')}</button></div></div>`).join('')||`<p class="mut">-</p>`}</div>
+ <div class="card"><h2>${T('Payments','பணம் செலுத்தல்கள்')} · ${MON}</h2>${PAYS.slice().sort((a,b)=>a.date<b.date?1:-1).map(p=>`<div class="row"><b>${esc(p.name)}<br><span class="mut">${fmtD(p.date)}</span></b><span class="tag ok">${rs(p.amount)}</span><button class="btn sm gr" onclick="window.YX.delPay('${p.id}')">${T('Remove','நீக்கு')}</button></div>`).join('')||`<p class="mut">-</p>`}</div>`;
+};
+function feePrint(){
+ const d=calc(),list=pick(d.rows),ttl=T('Fee report','கட்டண அறிக்கை')+' · '+MON+' · '+(FF2==='paid'?T('Paid','செலுத்தியவர்'):FF2==='unp'?T('Not paid','செலுத்தாதவர்'):T('All students','அனைத்து மாணவர்கள்'));
+ const th='padding:5px 6px;border:1px solid #999;text-align:left;font-size:12px',td='padding:5px 6px;border:1px solid #bbb;font-size:12px';
+ const h=`<p style="font-size:12px;margin:4px 0">${T('Total fees','மொத்த கட்டணம்')} ${rs(d.exp)} · ${T('Received','பெறப்பட்டது')} ${rs(d.got)} (${d.pct}%) · ${T('Not received','பெறவில்லை')} ${rs(d.pend)}</p><table style="border-collapse:collapse;width:100%"><thead><tr style="background:#eef2fa">${['#',T('Student','மாணவர்'),T('Class','வகுப்பு'),T('Fee','கட்டணம்'),T('Paid','செலுத்தியது'),T('Balance','நிலுவை'),T('Status','நிலை'),T('Parent phone','பெற்றோர் தொலைபேசி')].map(x=>`<th style="${th}">${x}</th>`).join('')}</tr></thead><tbody>${list.map((x,i)=>`<tr style="background:${x.ok?'#e8f6ee':'#fdeaea'}"><td style="${td}">${i+1}</td><td style="${td}">${esc(x.s.name)}</td><td style="${td}">${esc(x.s.cls)}</td><td style="${td}">${rs(x.f)}</td><td style="${td}">${rs(x.p)}</td><td style="${td}">${rs(x.bal)}</td><td style="${td}">${x.ok?T('Paid','செலுத்தியது'):T('Not paid','செலுத்தவில்லை')}</td><td style="${td}">${esc(x.s.parentPhone||'')}</td></tr>`).join('')}</tbody></table>`;
+ prHtml(ttl,h);
+}
+setTimeout(()=>{window.YX.feeFlt=k=>{FF2=k;V.fee()};window.YX.feePrint=feePrint},150);
+}
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
