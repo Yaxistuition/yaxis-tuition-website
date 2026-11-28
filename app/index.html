@@ -1793,5 +1793,70 @@ setTimeout(()=>{const Y=window.YX,sk=new Set(['lang','route','setup','idPick','n
   Y[k]=function(){if(RS)return f.apply(this,arguments);const s=snap(),r=f.apply(this,arguments);if(snap()!==s){H.push(s);if(H.length>40)H.shift();F=[];nvBtn();try{history.pushState({yx:H.length},'')}catch(e){}}return r}}
  Y.back=nvBack;Y.fwd=nvFwd;Y.xId=xIdView;Y.xPh=xPh;Y.phPick=async i=>{const f=i.files[0];ACPH='';const p=$('php');if(p)p.innerHTML='';if(!f)return;try{ACPH=await readPh(f);if(p)p.innerHTML=`<img src="${ACPH}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin-top:6px">`}catch(e){}};Y.mkAcc=mkAcc},80);
 }
+/* ===== Stage 22: push notifications ===== */
+{
+const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
+const u8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const can=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const gv=i=>{const e=$(i);return e?e.value.trim():''};
+const post=async(p,b)=>{const t=await auth.currentUser.getIdToken();const r=await fetch('/push/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t,...b})});return r.json()};
+const pushSub=async ask=>{
+ if(!can())return 'unsupported';
+ if(Notification.permission==='denied')return 'denied';
+ if(Notification.permission!=='granted'){if(!ask)return 'need';const p=await Notification.requestPermission();if(p!=='granted')return p}
+ const reg=await navigator.serviceWorker.register('/app/sw.js',{scope:'/app/'});await navigator.serviceWorker.ready;
+ let s=await reg.pushManager.getSubscription();
+ if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(PUB)});
+ const r=await post('sub',{sub:s.toJSON()});
+ return r.ok?'ok':'err:'+(r.error||'');
+};
+const notify=async(ph,title,body)=>{try{ph=[...new Set((ph||[]).filter(Boolean))].filter(p=>p!==ME.phone);if(ph.length)await post('send',{to:ph,title,body})}catch(e){}};
+const bar=()=>{
+ const old=$('pnb');if(old)old.remove();
+ const m=document.querySelector('#app .content main');if(!m||!ME)return;
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),st=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+ let h='';
+ if(!can()){if(ios&&!st)h='<span>'+T('iPhone: tap Share → Add to Home Screen, then open the app from the home screen to get alerts.','iPhone: Share → "Add to Home Screen" செய்து, ஹோம் ஸ்க்ரீனில் உள்ள ஆப்பைத் திறந்தால் மட்டுமே அறிவிப்புகள் வரும்.')+'</span>'}
+ else if(Notification.permission==='denied')h='<span>'+T('Notifications are blocked. Allow them in the phone Settings.','அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. போன் Settings-ல் அனுமதிக்கவும்.')+'</span>';
+ else if(Notification.permission==='granted'){let t=0;try{t=Number(localStorage.getItem('yx_pushT'))||0}catch(e){}
+  if(Date.now()-t>6048e5)pushSub(false).then(r=>{if(r==='ok')try{localStorage.setItem('yx_pushT',String(Date.now()))}catch(e){}}).catch(()=>{});return}
+ else h='<button class="btn sm acc" onclick="window.YX.pushOn()">🔔 '+T('Enable notifications','அறிவிப்புகளை இயக்கு')+'</button>';
+ if(h)m.insertAdjacentHTML('beforebegin','<div id="pnb" style="padding:8px 12px;background:#fff8e1;border-bottom:1px solid #f0d98c;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+h+'</div>');
+};
+const _vh2=viewHome;
+viewHome=function(){const p=_vh2();bar();return p};
+const grp=async(arr)=>{for(let i=0;i<arr.length;i+=8)await Promise.all(arr.slice(i,i+8).map(f=>f()))};
+const _stM=stMark;
+stMark=async function(sid,kind){const s=STU.find(x=>x.id===sid),b=JSON.stringify(ATT[sid]||null);await _stM.apply(this,arguments);
+ try{const a=ATT[sid];if(!s||!a||JSON.stringify(a)===b)return;
+  const m=a.st==='A'?s.name+' — இன்று வரவில்லை (Absent)':kind==='out'?s.name+' — '+a.out+' மணிக்கு வெளியேறினார்':s.name+' — '+a.in+' மணிக்கு வந்தார் ✔';
+  notify([s.parentPhone],'Y Axis – வருகை',m)}catch(e){}};
+const _so2=stOut2;
+stOut2=async function(list){const b={};list.forEach(s=>{b[s.id]=JSON.stringify(ATT[s.id]||null)});await _so2.apply(this,arguments);
+ try{grp(list.filter(s=>s.active!==false&&ATT[s.id]&&JSON.stringify(ATT[s.id])!==b[s.id]).map(s=>()=>{const a=ATT[s.id];return notify([s.parentPhone],'Y Axis – வருகை',a.st==='A'?s.name+' — இன்று வரவில்லை (Absent)':s.name+' — '+a.out+' மணிக்கு வெளியேறினார்')}))}catch(e){}};
+const _mp=mpub;
+mpub=async function(){const a=(MGV[MGK[MCUR]]||[]).slice();await _mp.apply(this,arguments);
+ try{if(TAB!=='home'||!a.length)return;const seen=new Set(),L=[];for(const x of a){const s=STU.find(z=>z.id===x.sid);if(!s||seen.has(s.id))continue;seen.add(s.id);L.push(()=>notify([x.parentPhone||s.parentPhone],'Y Axis – மதிப்பெண்கள்',s.name+' — புதிய மதிப்பெண் அறிக்கை வெளியிடப்பட்டது. ஆப்பில் பார்க்கவும்.'))}grp(L)}catch(e){}};
+const _pst=pgSaveTests;
+pgSaveTests=async function(){const sn=(STU.find(x=>x.id===PG.sid)||{}).name||'';await _pst.apply(this,arguments);
+ try{const e=$('m2');if(ME.role==='teacher'&&!(e&&e.textContent.trim()))notify([OWNER_PHONE],'Y Axis – ஒப்புதல்',ME.name+' — '+sn+' மதிப்பெண்களைச் சேமித்தார். ஒப்புதலுக்குப் பார்க்கவும்.')}catch(e){}};
+const _rl=reqLeave;
+reqLeave=async function(){const n=LV.length,d=gv('lv_d');await _rl.apply(this,arguments);try{if(LV.length>n)notify([OWNER_PHONE],'Y Axis – விடுப்பு',ME.name+' விடுப்புக் கோரிக்கை — '+d)}catch(e){}};
+const _la=lvAct2;
+lvAct2=async function(id,st){const l=LV.find(x=>x.id===id),o=l&&l.status;await _la.apply(this,arguments);
+ try{const l2=LV.find(x=>x.id===id);if(l&&l2&&l2.status===st&&o!==st){const d=await getDoc(doc(fs,'users',l.uid));if(d.exists())notify([d.data().phone],'Y Axis – விடுப்பு','உங்கள் விடுப்பு ('+l.date+') '+(st==='approved'?'ஒப்புதல் அளிக்கப்பட்டது ✔':'நிராகரிக்கப்பட்டது'))}}catch(e){}};
+const _ep=ensureParentReq;
+ensureParentReq=async function(pp,pn,sn){await _ep.apply(this,arguments);try{if(ME.role==='teacher')notify([OWNER_PHONE],'Y Axis – புதிய மாணவர்',ME.name+' — '+sn+' மாணவரைச் சேர்த்தார். பெற்றோர் உள்நுழைவு உருவாக்கவும்.')}catch(e){}};
+const _an=addNt;
+addNt=async function(){const t=gv('nt');await _an.apply(this,arguments);
+ try{const e=$('m2');if(!t||(e&&e.textContent.trim()))return;const s=await getDocs(collection(fs,'users')),ph=[];s.forEach(d=>{const u=d.data();if(u.active!==false&&(u.role==='parent'||u.role==='teacher'))ph.push(u.phone)});notify(ph,'Y Axis – அறிவிப்பு',t)}catch(e){}};
+setTimeout(()=>{window.YX.pushOn=async()=>{const b=document.querySelector('#pnb button');if(b)b.disabled=true;let r;try{r=await pushSub(true)}catch(e){r='err:'+(e&&e.message||e)}
+ const p=$('pnb');
+ if(r==='ok'){try{localStorage.setItem('yx_pushT',String(Date.now()))}catch(e){}
+  if(p)p.innerHTML='<span>✔ '+T('Notifications are on. A test alert is on its way.','அறிவிப்புகள் இயக்கப்பட்டன. சோதனை அறிவிப்பு வருகிறது.')+'</span>';
+  try{await post('send',{to:[ME.phone],title:'Y Axis Tuition',body:'அறிவிப்புகள் இயக்கப்பட்டன ✔'})}catch(e){}
+  setTimeout(()=>{const q=$('pnb');if(q)q.remove()},6000)}
+ else if(p)p.innerHTML='<span>'+(r==='denied'||r==='default'?T('Permission was not given. Allow notifications in phone Settings, then try again.','அனுமதி கிடைக்கவில்லை. போன் Settings-ல் அறிவிப்புகளை அனுமதித்து மீண்டும் முயலவும்.'):T('Could not enable: ','இயக்க முடியவில்லை: ')+esc(r))+'</span><button class="btn sm acc" onclick="window.YX.pushOn()">'+T('Try again','மீண்டும்')+'</button>'}},90);
+}
 onAuthStateChanged(auth,async u=>{CK();if(busy)return;ME=null;route()});
 </script></body></html>
