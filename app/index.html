@@ -1754,7 +1754,7 @@ window.addEventListener('popstate',e=>{const t=e.state&&typeof e.state.yx==='num
 /* ---- extra account details ---- */
 const xv=i=>{const e=$(i);return e?e.value.trim():''};
 let ACPH='';
-const readPh=f=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,240/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(f)});
+const readPh=f=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(f)});
 const rowPhotos=async()=>{const o=[];for(const b of document.querySelectorAll('#stb .stbk')){const n=b.querySelector('.sn').value.trim(),f=b.querySelector('.sph');let p='';if(n&&f&&f.files[0]){try{p=await readPh(f.files[0])}catch(e){}}o.push({n,p})}return o};
 const avh=(p,n)=>p?`<img src="${p}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none">`:`<span class="av2">${esc((n||'?').trim().charAt(0).toUpperCase())}</span>`;
 const _avt=avt;
@@ -1766,14 +1766,14 @@ const xId=()=>`<label>${T('ID proof photo (Aadhaar / any ID) — optional','அ�
 const _acF=acForm;
 acForm=function(){_acF();const np=$('np');if(!np)return;const lb=np.previousElementSibling;
  if(ACAT==='t'){if(lb)lb.textContent=T('Teacher login mobile number','ஆசிரியர் உள்நுழைவு மொபைல் எண்');
-  np.insertAdjacentHTML('afterend',xT()+`<label>${T('Qualification','கல்வித் தகுதி')}</label><input id="xq"><label>${T('Subjects','பாடங்கள்')}</label><input id="xsb"><label>${T('Date of joining','சேர்ந்த தேதி')}</label><input id="xdj" type="date"><label>${T('Monthly salary (₹)','மாத சம்பளம் (₹)')}</label><input id="xsal" inputmode="numeric" maxlength="7"><label>${T('Classes taught — from class','எடுக்கும் வகுப்புகள் — எந்த வகுப்பிலிருந்து')}</label><select id="xcf"><option value="">–</option>${CLASSES.map(c=>`<option>${c}</option>`).join('')}</select><label>${T('to class','எந்த வகுப்பு வரை')}</label><select id="xct"><option value="">–</option>${CLASSES.map(c=>`<option>${c}</option>`).join('')}</select>`+xAd()+xPhF()+xId())}
+  np.insertAdjacentHTML('afterend',xT()+`<label>${T('Qualification','கல்வித் தகுதி')}</label><input id="xq"><label>${T('Subjects','பாடங்கள்')}</label><input id="xsb"><label>${T('Date of joining','சேர்ந்த தேதி')}</label><input id="xdj" type="date"><label>${T('Monthly salary (₹)','மாத சம்பளம் (₹)')}</label><input id="xsal" inputmode="numeric" maxlength="7"><label>${T('Classes taught — from class','எடுக்கும் வகுப்புகள் — எந்த வகுப்பிலிருந்து')}</label><select id="xcf"><option value="">–</option>${CLASSES.map(c=>`<option>${c}</option>`).join('')}</select><label>${T('to class','எந்த வகுப்பு வரை')}</label><select id="xct"><option value="">–</option>${CLASSES.map(c=>`<option>${c}</option>`).join('')}</select><label>${T('Date of birth','பிறந்த தேதி')}</label><input id="xdob" type="date"><label>${T('UPI ID (GPay / Paytm)','UPI ஐடி (GPay / Paytm)')}</label><input id="xupi" placeholder="name@bank">`+xAd()+xPhF()+xId())}
  else{if(lb)lb.textContent=T('Parent login mobile number','பெற்றோர் உள்நுழைவு மொபைல் எண்');
   np.insertAdjacentHTML('afterend',xT()+xAd()+xId())}ACPH=''};
 const xApply=async(ph,role,name,x,sp)=>{const er=[];sp=(sp||[]).filter(z=>z.p);
  try{
   if(ME.role==='owner'){
    const us=await getDocs(query(collection(fs,'users'),where('phone','==',ph)));let uid=null;us.forEach(d=>{const u=d.data();if(u.role===role&&u.active!==false)uid=d.id});
-   const e={};for(const k of ['alt','addr','qual','subj','doj','cf','ct','photo'])if(x[k])e[k]=x[k];
+   const e={};for(const k of ['alt','addr','qual','subj','doj','cf','ct','dob','upi','photo'])if(x[k])e[k]=x[k];
    if(uid&&Object.keys(e).length)await updateDoc(doc(fs,'users',uid),e);
    if(uid&&role==='teacher'&&x.sal>0)await setDoc(doc(fs,'sal',uid),{salary:x.sal,at:serverTimestamp()});
   }
@@ -1782,14 +1782,14 @@ const xApply=async(ph,role,name,x,sp)=>{const er=[];sp=(sp||[]).filter(z=>z.p);
  }catch(e){er.push(errText(e))}
  if(x.img){try{await setDoc(doc(fs,'idproof',ph),{phone:ph,name,role,img:x.img,at:serverTimestamp()})}catch(e){er.push(T('ID photo not saved: ','ID புகைப்படம் சேமிக்கப்படவில்லை: ')+errText(e))}}
  return er};
-const xRead=()=>({alt:xv('xalt'),addr:xv('xad'),qual:xv('xq'),subj:xv('xsb'),doj:xv('xdj'),sal:Number(xv('xsal'))||0,cf:xv('xcf'),ct:xv('xct'),img:ACIMG,photo:ACPH});
+const xRead=()=>({alt:xv('xalt'),addr:xv('xad'),qual:xv('xq'),subj:xv('xsb'),doj:xv('xdj'),sal:Number(xv('xsal'))||0,cf:xv('xcf'),ct:xv('xct'),dob:xv('xdob'),upi:xv('xupi'),img:ACIMG,photo:ACPH});
 const xShow=(id,er)=>{const o=$(id);if(o)o.insertAdjacentHTML('beforeend',er.length?`<div class="msg err">${esc(er.join(' | '))}</div>`:`<div class="mut">✔ ${T('Extra details saved.','கூடுதல் விவரங்கள் சேமிக்கப்பட்டன.')}</div>`)};
 const _mk=mkAcc;
 mkAcc=async function(){const ph=xv('np'),x=xRead(),role=ACAT==='t'?'teacher':'parent',name=ACAT==='t'?xv('nn'):(xv('spn')||T('Parent','பெற்றோர்'));
  if(x.alt&&!okPhone(x.alt))return m2(T('Enter a valid alternative mobile number.','சரியான மாற்று மொபைல் எண்ணை உள்ளிடவும்.'));
- if(x.sal&&!(x.sal>0&&x.sal<=1000000))return m2(T('Enter a valid salary.','சரியான சம்பளத்தை உள்ளிடவும்.'));
+ if(x.upi&&!/^[\w.\-]{2,}@[\w.\-]{2,}$/.test(x.upi))return m2(T('Enter a valid UPI id like name@bank.','name@bank போன்ற சரியான UPI ஐடியை உள்ளிடவும்.'));if(x.sal&&!(x.sal>0&&x.sal<=1000000))return m2(T('Enter a valid salary.','சரியான சம்பளத்தை உள்ளிடவும்.'));
  const sp=await rowPhotos();const o=$('out');if(o)o.innerHTML='';await _mk();
- if(o&&o.querySelector('.okm')){const hasAny=x.alt||x.addr||x.qual||x.subj||x.doj||x.cf||x.sal||x.img||x.photo||sp.some(z=>z.p);if(hasAny)xShow('out',await xApply(ph,role,name,x,sp));ACIMG='';ACPH=''}};
+ if(o&&o.querySelector('.okm')){const hasAny=x.alt||x.addr||x.qual||x.subj||x.doj||x.cf||x.dob||x.upi||x.sal||x.img||x.photo||sp.some(z=>z.p);if(hasAny)xShow('out',await xApply(ph,role,name,x,sp));ACIMG='';ACPH=''}};
 const xList=async()=>{const b=$('il2');if(!b)return;
  try{const s=await getDocs(collection(fs,'users')),r=[];s.forEach(d=>{const u=d.data();if(u.role==='teacher'||u.role==='parent')r.push({id:d.id,...u})});r.sort((a,b)=>(a.role>b.role?1:-1)||(a.name||'').localeCompare(b.name||''));
   const q=await getDocs(collection(fs,'students')),st=[];q.forEach(d=>st.push({id:d.id,...d.data()}));st.sort((a,b)=>CLASSES.indexOf(a.cls)-CLASSES.indexOf(b.cls)||(a.name||'').localeCompare(b.name||''));
@@ -1812,7 +1812,7 @@ setTimeout(()=>{const Y=window.YX,sk=new Set(['lang','route','setup','idPick','n
 {
 const mm=s=>Math.floor(s/60)+'h '+pad(s%60)+'m';
 const mins=(i,o)=>{if(!i||!o)return 0;const a=i.split(':'),b=o.split(':'),v=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);return v>0?v:0};
-let TV='m',TD='',TGR=null;
+let TV='m',TD='',TGR=null,TDR=null;
 const av=(p,n,s)=>p?`<img src="${p}" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover;flex:none">`:`<span class="av2" style="width:${s}px;height:${s}px;flex:none">${esc((n||'?').trim().charAt(0).toUpperCase())}</span>`;
 document.head.insertAdjacentHTML('beforeend','<style>.ag td.PL{color:#b86a10;background:#fff1d6;font-weight:700}.ag td.UL{color:#555;background:#e6e6ea;font-weight:700}.ag td.s{padding:3px 8px;white-space:nowrap}.ag th.s{padding:3px 8px;white-space:nowrap}.ag td.nl{text-align:left;position:sticky;left:0;background:#fff;min-width:110px;white-space:nowrap;font-weight:700;color:var(--pri);cursor:pointer}</style>');
 const stN=s=>({P:['Present','வந்தார்','ok'],PL:['Paid leave','ஊதிய விடுப்பு','ok'],UL:['Unpaid leave','ஊதியமற்ற விடுப்பு','off'],A:['Absent','வரவில்லை','off'],H:['Holiday','விடுமுறை','']})[s];
@@ -1829,9 +1829,12 @@ async function tchRep(){
   const D=TD||td;let R=[];try{const q=await getDocs(query(collection(fs,'satt'),where('date','==',D)));q.forEach(d=>R.push(d.data()))}catch(e){}
   const ho=HOL.find(x=>x.date===D);
   $('v').innerHTML=top+`<div class="card"><label>${T('Date','தேதி')}</label><input type="date" value="${D}" max="${td}" onchange="window.YX.tchD(this.value)">${ho?`<p class="mut">🎉 ${esc(ho.name)}</p>`:''}
-  ${TCH.map(t=>{const r=R.find(x=>x.uid===t.uid),l=LV.find(x=>x.uid===t.uid&&x.date===D&&x.status==='approved');
-   const st=r?'P':l?(l.type==='paid'?'PL':'UL'):ho?'H':D>td?'':'A';
-   return `<div class="row" onclick="window.YX.tchOpen('${t.uid}')" style="cursor:pointer">${av(t.photo,t.name,36)}<b>${esc(t.name)}</b>${st?`<span class="tag ${stN(st)[2]}">${T(stN(st)[0],stN(st)[1])}</span>`:''}${r?`<span class="tag ok">${r.in||''}${r.out?' → '+r.out:''}</span>`:''}<button class="btn sm gr">✎</button></div>`}).join('')||`<p class="mut">${T('No teachers yet. Create them in Manage Accounts.','ஆசிரியர் இல்லை. கணக்குகளில் உருவாக்கவும்.')}</p>`}</div>`;
+  <h3 style="margin:12px 0 6px">${fmtD(D)}</h3>
+  <div style="overflow-x:auto"><table class="xt" style="width:100%"><tr><th>${T('Teacher','ஆசிரியர்')}</th><th>${T('Status','நிலை')}</th><th>${T('In','வருகை')}</th><th>${T('Out','புறப்பாடு')}</th><th>${T('Hours','மணி')}</th></tr>${(()=>{const dr=[['Teacher','Status','In','Out','Hours']];const h=TCH.map(t=>{const r=R.find(x=>x.uid===t.uid),l=LV.find(x=>x.uid===t.uid&&x.date===D&&x.status==='approved');
+   const st=r?'P':l?(l.type==='paid'?'PL':'UL'):ho?'H':D>td?'':'A',sn=st?T(stN(st)[0],stN(st)[1]):'–',hh=r&&r.in&&r.out?mm(mins(r.in,r.out)):'–';dr.push([t.name,sn,r&&r.in||'–',r&&r.out||'–',hh]);
+   return `<tr onclick="window.YX.tchOpen('${t.uid}')" style="cursor:pointer"><td style="text-align:left"><span style="display:inline-flex;align-items:center;gap:6px">${av(t.photo,t.name,24)}${esc(t.name)}</span></td><td>${st?`<span class="tag ${stN(st)[2]}">${sn}</span>`:'–'}</td><td>${r&&r.in||'–'}</td><td>${r&&r.out||'–'}</td><td>${hh}</td></tr>`}).join('');TDR={D,rows:dr};return h||`<tr><td colspan="5" class="mut">${T('No teachers yet. Create them in Manage Accounts.','ஆசிரியர் இல்லை. கணக்குகளில் உருவாக்கவும்.')}</td></tr>`})()}</table></div>
+  <p class="mut">✎ ${T('Owner: tap any day / row to correct attendance (status, in & out time).','உரிமையாளர்: எந்த நாளையும் / வரிசையையும் தொட்டு வருகையைத் திருத்தலாம் (நிலை, வருகை & புறப்பாடு நேரம்).')}</p>
+  <div class="ab"><button class="btn sm gr" onclick="window.YX.tchDP()">📄 ${T('Export PDF','PDF ஏற்றுமதி')}</button></div></div>`;
   return}
  const n=dim(m),hs=new Set(HOL.map(x=>x.date)),P={},LM={};
  SATM.forEach(x=>P[x.uid+'|'+x.date]=x);LV.filter(l=>l.status==='approved').forEach(l=>LM[l.uid+'|'+l.date]=l.type);
@@ -1871,10 +1874,52 @@ setTimeout(()=>{const ob=window.YX.sheetBack;Object.assign(window.YX,{
  sheetBack:()=>{if(SHEET&&SHEET.from==='att'){SHEET=null;TAB='att';ATAB='t';return viewHome()}return ob()},
  tchX:()=>dlX([{name:'Teacher attendance',rows:TGR.rows}],'YAxis_Teacher_Attendance_'+TGR.m),
  tchP:()=>printRep(T('Teacher attendance — ','ஆசிரியர் வருகை — ')+mLab(TGR.m),[{name:T('Teacher attendance','ஆசிரியர் வருகை'),rows:TGR.rows}]),
+ tchDP:()=>printRep(T('Teacher daily attendance — ','ஆசிரியர் நாள் வருகை — ')+fmtD(TDR.D),[{name:T('Teacher daily attendance','ஆசிரியர் நாள் வருகை'),rows:TDR.rows}]),
  tchCls:async()=>{const cf=$('tcf').value,ct=$('tct').value,o=$('tcm');
   if(cf&&ct&&CLASSES.indexOf(+ct>0?ct:ct)<CLASSES.indexOf(cf)){o.innerHTML=`<div class="msg err">${T('“To” class must not be smaller than “From”.','“வரை” வகுப்பு “முதல்” வகுப்பை விடச் சிறியதாக இருக்கக்கூடாது.')}</div>`;return}
   try{await updateDoc(doc(fs,'users',SHEET.uid),{cf,ct});o.innerHTML=`<div class="mut">✔ ${T('Saved.','சேமிக்கப்பட்டது.')}</div>`}catch(e){o.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`}}
 })},100);
+}
+/* ===== Stage 27: own photo, teacher DOB/UPI, pay via GPay/Paytm, paid status ===== */
+{
+const mmk=s=>Math.floor(s/60)+'h '+pad(s%60)+'m';
+const upiOk=u=>/^[\w.\-]{2,}@[\w.\-]{2,}$/.test(u);
+const ppath=m=>doc(fs,'payroll','paid_'+m);
+const getPaid=async m=>{try{const d=await getDoc(ppath(m));return d.exists()?(d.data().paid||{}):{}}catch(e){return {}}};
+document.head.insertAdjacentHTML('beforeend','<style>header .av{cursor:pointer}.pb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pb button{flex:1;min-width:120px}.pdt{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px}.pdt.ok{background:#e3f6e4;color:#1B8F1E}.pdt.no{background:#fff1d6;color:#b86a10}</style>');
+const pickPh=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{cb(await readPh(f))}catch(e){alert(errText(e))}};i.click()};
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#app header .av');if(!a||!ME)return;e.stopPropagation();
+ pickPh(async p=>{try{await updateDoc(doc(fs,'users',auth.currentUser.uid),{photo:p});ME.photo=p;viewHome()}catch(err){alert(T('Could not save the photo here. Please ask the owner to add it from Accounts → Profiles (📷).','புகைப்படத்தைச் சேமிக்க முடியவில்லை. உரிமையாளரிடம் கணக்குகள் → சுயவிவரங்கள் (📷) மூலம் சேர்க்கச் சொல்லுங்கள்.'))}})},true);
+const _s27=sheet;
+sheet=async function(){
+ await _s27();if(!SHEET)return;const t=TCH.find(x=>x.uid===SHEET.uid);if(!t)return;
+ const m=SHEET.m;let u={};try{u=(await getDoc(doc(fs,'users',t.uid))).data()||{}}catch(e){}
+ const p=await loadPR(m),live=payCalc(t,m),R=p.locked&&p.snap&&p.snap[t.uid]?{...live,...p.snap[t.uid]}:live,paid=(await getPaid(m))[t.uid];
+ const info=`<div class="card"><b>${T('Personal & payment details','தனிப்பட்ட & பணம் செலுத்தும் விவரங்கள்')}</b>
+ <label>${T('Date of birth','பிறந்த தேதி')}</label><input id="tdob" type="date" value="${esc(u.dob||'')}">
+ <label>${T('Address','முகவரி')}</label><input id="tadr" value="${esc(u.addr||'')}">
+ <label>${T('UPI ID (GPay / Paytm)','UPI ஐடி (GPay / Paytm)')}</label><input id="tupi" placeholder="name@bank" value="${esc(u.upi||'')}"><div id="tim"></div>
+ <button class="btn sm" style="margin-top:8px" onclick="window.YX.tchInfo()">${T('Save details','விவரங்களைச் சேமி')}</button></div>`;
+ const pay=`<div class="card"><b>💸 ${T('Pay salary','சம்பளம் செலுத்து')} · ${mLab(m)}</b><span class="pdt ${paid?'ok':'no'}">${paid?'✔ '+T('Paid','செலுத்தப்பட்டது')+' · '+esc(paid.d||''):T('Pending','நிலுவை')}</span>
+ <div style="font-size:22px;font-weight:800;margin:6px 0">${rs(R.pay)}</div>
+ ${u.upi?`<div class="mut">UPI: ${esc(u.upi)}</div><div class="pb"><button class="btn sm" onclick="window.YX.upiPay('g')">🟢 Google Pay</button><button class="btn sm gr" onclick="window.YX.upiPay('p')">🔵 Paytm</button></div>`:`<p class="mut">${T('Save the teacher’s UPI ID above to pay directly from here.','நேரடியாகச் செலுத்த மேலே ஆசிரியரின் UPI ஐடியைச் சேமிக்கவும்.')}</p>`}
+ <div class="pb">${paid?`<button class="btn sm bad" onclick="window.YX.tchPaid(0)">↩ ${T('Undo paid','செலுத்தியதை நீக்கு')}</button>`:`<button class="btn sm acc" onclick="window.YX.tchPaid(1)">✔ ${T('I paid','நான் செலுத்தினேன்')}</button>`}</div>
+ <p class="mut">${T('After paying in the UPI app, come back and tap “I paid”.','UPI ஆப்பில் செலுத்திய பின் திரும்பி வந்து “நான் செலுத்தினேன்” என்பதைத் தொடவும்.')}</p></div>`;
+ const cs=$('v').querySelectorAll('.card');const a=cs[1]||cs[0];if(a)a.insertAdjacentHTML('afterend',info+pay);
+ SHEET.amt=R.pay;SHEET.upi=u.upi||'';
+};
+const _p27=V.pay;
+V.pay=async()=>{await _p27();if(SHEET)return;const m=PM||pKeys()[0];const pd=await getPaid(m);
+ document.querySelectorAll('#v tr[onclick*="sheetOpen"]').forEach(tr=>{const mt=/sheetOpen\('([^']+)'\)/.exec(tr.getAttribute('onclick')||'');if(!mt)return;const td=tr.querySelector('td');if(td)td.insertAdjacentHTML('beforeend',`<span class="pdt ${pd[mt[1]]?'ok':'no'}">${pd[mt[1]]?'✔ '+T('Paid','செலுத்தியது'):T('Pending','நிலுவை')}</span>`)})};
+setTimeout(()=>Object.assign(window.YX,{
+ tchInfo:async()=>{const o=$('tim'),dob=$('tdob').value,addr=$('tadr').value.trim(),upi=$('tupi').value.trim();
+  if(upi&&!upiOk(upi)){o.innerHTML=`<div class="msg err">${T('Enter a valid UPI id like name@bank.','name@bank போன்ற சரியான UPI ஐடியை உள்ளிடவும்.')}</div>`;return}
+  try{await updateDoc(doc(fs,'users',SHEET.uid),{dob,addr,upi});await V.pay();const o2=$('tim');if(o2)o2.innerHTML=`<div class="mut">✔ ${T('Saved.','சேமிக்கப்பட்டது.')}</div>`}catch(e){o.innerHTML=`<div class="msg err">${esc(errText(e))}</div>`}},
+ upiPay:k=>{const t=TCH.find(x=>x.uid===SHEET.uid);if(!t||!SHEET.upi||!(SHEET.amt>0)){alert(T('UPI ID or amount missing.','UPI ஐடி அல்லது தொகை இல்லை.'));return}
+  const q='pa='+encodeURIComponent(SHEET.upi)+'&pn='+encodeURIComponent(t.name)+'&am='+Number(SHEET.amt).toFixed(2)+'&cu=INR&tn='+encodeURIComponent('Salary '+mLab(SHEET.m)),ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  location.href=k==='g'?(ios?'gpay://upi/pay?'+q:'intent://upi/pay?'+q+'#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end'):(ios?'paytmmp://upi/pay?'+q:'intent://upi/pay?'+q+'#Intent;scheme=upi;package=net.one97.paytm;end')},
+ tchPaid:async f=>{const m=SHEET.m;try{const pd=await getPaid(m);if(f)pd[SHEET.uid]={d:today(),amt:SHEET.amt||0};else delete pd[SHEET.uid];await setDoc(ppath(m),{paid:pd,at:serverTimestamp()});await V.pay()}catch(er){alert(errText(er))}}
+}),110);
 }
 /* ===== Stage 22: push notifications ===== */
 {
