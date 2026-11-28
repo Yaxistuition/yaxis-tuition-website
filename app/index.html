@@ -850,7 +850,7 @@ async function parAlerts(){
  await loadStu();await loadPar();let h='';const mon=today().slice(0,7);
  try{const q=await getDocs(query(collection(fs,'att'),where('parentPhone','==',ME.phone)));const all=[];q.forEach(d=>all.push(d.data()));
   STU.forEach(s=>{const r=all.find(x=>x.sid===s.id&&x.date===today());if(r&&r.st==='A')h+=alc('⚠️',`${esc(s.name)} ${T('is absent today.','இன்று வரவில்லை.')}`)})}catch(e){}
- STU.forEach(s=>{const fee=0,paid=PAYP.filter(p=>p.sid===s.id&&p.month===mon).reduce((a,p)=>a+p.amount,0);if(fee-paid>0)h+=alc('💰',`${esc(s.name)}: ${T('fee balance','கட்டண நிலுவை')} ${rs(fee-paid)}`)});
+ STU.forEach(s=>{const fee=window.FEEF?window.FEEF(s.cls):0,jm=String(joinD(s)).slice(0,7),paid=PAYP.filter(p=>p.sid===s.id&&p.month===mon).reduce((a,p)=>a+p.amount,0);if(fee>0&&paid<fee&&mon>jm&&today().slice(8,10)>='03')h+=alc('💰',`${esc(s.name)}: ${T('This month tuition fee is still not paid. Please pay at the centre.','இந்த மாத டியூஷன் கட்டணம் இன்னும் செலுத்தப்படவில்லை. தயவுசெய்து செலுத்தவும்.')}`)});
  try{const q=await getDocs(query(collection(fs,'marks'),where('parentPhone','==',ME.phone),where('pub','==',true)));const mk=[];q.forEach(d=>mk.push(d.data()));mk.sort((a,b)=>(a.date||'')<(b.date||'')?1:-1);
   if(mk.length)h+=`<div class="card"><h2>📝 ${T('Latest results','சமீபத்திய முடிவுகள்')}</h2>${mk.slice(0,6).map(x=>{const s=STU.find(z=>z.id===x.sid);return `<div class="row"><b>${esc(s?s.name:'')}<br><span class="mut">${esc(x.exam||'')} · ${esc(x.subject||'')}</span></b><span class="tag ok">${x.ab?'A':esc(x.m)+'/'+esc(x.max)}</span></div>`}).join('')}</div>`}catch(e){}
  await loadNot();
