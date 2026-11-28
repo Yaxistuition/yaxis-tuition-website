@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ta" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate">
+<html lang="ta" translate="no"><head><meta charset="utf-8"><link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://identitytoolkit.googleapis.com"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12306B">
 <title>Y Axis Tuition – App</title>
@@ -145,8 +145,8 @@ const app=initializeApp(cfg),auth=getAuth(app),fs=getFirestore(app);
 /* Stage 19: short in-memory read cache (30s). Any write by this device clears it. */
 const _TTL=30000;let _qc=[],_dc=new Map();
 const CK=()=>{_qc=[];_dc.clear()};
-const getDocs=async q=>{const n=Date.now();_qc=_qc.filter(e=>n-e.t<_TTL);for(const e of _qc){try{if(queryEqual(e.q,q))return e.s}catch(_){}}const s=await _getDocs(q);_qc.push({q,s,t:Date.now()});return s};
-const getDoc=async r=>{const k=r.path,n=Date.now(),e=_dc.get(k);if(e&&n-e.t<_TTL)return e.s;const s=await _getDoc(r);_dc.set(k,{s,t:Date.now()});return s};
+const getDocs=q=>{const n=Date.now();_qc=_qc.filter(e=>n-e.t<_TTL);for(const e of _qc){try{if(queryEqual(e.q,q))return e.p}catch(_){}}const p=_getDocs(q),e={q,p,t:n};_qc.push(e);p.catch(()=>{_qc=_qc.filter(x=>x!==e)});return p};
+const getDoc=r=>{const k=r.path,n=Date.now(),e=_dc.get(k);if(e&&n-e.t<_TTL)return e.p;const p=_getDoc(r),z={p,t:n};_dc.set(k,z);p.catch(()=>{if(_dc.get(k)===z)_dc.delete(k)});return p};
 const _w=f=>async(...a)=>{CK();try{return await f(...a)}finally{CK()}};
 const setDoc=_w(_setDoc),updateDoc=_w(_updateDoc),deleteDoc=_w(_deleteDoc);
 const writeBatch=d=>{const x=_writeBatch(d),c=x.commit.bind(x);x.commit=async()=>{CK();try{return await c()}finally{CK()}};return x};
@@ -1825,7 +1825,9 @@ const bar=()=>{
  if(h)m.insertAdjacentHTML('beforebegin','<div id="pnb" style="padding:8px 12px;background:#fff8e1;border-bottom:1px solid #f0d98c;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+h+'</div>');
 };
 const _vh2=viewHome;
-viewHome=function(){const p=_vh2();bar();return p};
+const warm=()=>{try{if(!ME)return;const td=today(),m=td.slice(0,7);const L=ME.role==='owner'?[loadStu(),loadAtt(td),loadHol(),loadSet(),loadTch(),loadLv(),loadSatM(m),loadPR(m),getDocs(collection(fs,'parentReq')),getDocs(collection(fs,'users'))]:ME.role==='teacher'?[loadStu(),loadAtt(td),loadHol(),loadSet(),loadLv()]:[];L.forEach(p=>{try{p.catch(()=>{})}catch(e){}})}catch(e){}};
+document.head.insertAdjacentHTML('beforeend','<style>.nvb{padding:0 3px!important;font-size:24px!important}header{flex-wrap:wrap;row-gap:4px}html,body{overflow-x:hidden}</style>');
+viewHome=function(){warm();const p=_vh2();bar();return p};
 const grp=async(arr)=>{for(let i=0;i<arr.length;i+=8)await Promise.all(arr.slice(i,i+8).map(f=>f()))};
 const _stM=stMark;
 stMark=async function(sid,kind){const s=STU.find(x=>x.id===sid),b=JSON.stringify(ATT[sid]||null);await _stM.apply(this,arguments);
