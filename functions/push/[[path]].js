@@ -69,9 +69,8 @@ export async function onRequest(ctx){
         await env.SUBS.put('s:'+me,JSON.stringify(list));return J({ok:true});
       }
       if(url.pathname.endsWith('/send')){
-        const role=await roleOf(b.token,pl.sub);
-        if(role!=='owner'&&role!=='teacher')return J({error:'role'},403);
         const to=[...new Set((b.to||[]).map(String).filter(x=>/^\d{10}$/.test(x)))].slice(0,150);
+        if(!(to.length===1&&to[0]===me)){const role=await roleOf(b.token,pl.sub);if(role!=='owner'&&role!=='teacher')return J({error:'role'},403)}
         const msg={title:String(b.title||'Y Axis Tuition').slice(0,80),body:String(b.body||'').slice(0,200),url:'/app/'};
         let sent=0,failed=0;
         await Promise.all(to.map(async ph=>{
