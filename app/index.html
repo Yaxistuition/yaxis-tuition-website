@@ -1148,7 +1148,7 @@ mkAcc=async function(){
  if(ACAT==='t'){name=$('nn').value.trim();if(!name)return m2(T('Enter the name.','பெயரை உள்ளிடவும்.'))}
  else{name=$('spn').value.trim()||T('Parent','பெற்றோர்');
   rows=[...document.querySelectorAll('#stb .stbk')].map(b=>({name:b.querySelector('.sn').value.trim(),cls:b.querySelector('.sc').value,school:b.querySelector('.ss').value.trim()})).filter(x=>x.name);
-  if(!rows.length&&!ACCUR)return m2(T('Enter at least one student name.','குறைந்தது ஒரு மாணவர் பெயரை உள்ளிடவும்.'))}
+  }
  $('mk').disabled=true;
  try{
   let pin=null,exists=false;
@@ -1888,7 +1888,7 @@ const ppath=m=>doc(fs,'payroll','paid_'+m);
 const getPaid=async m=>{try{const d=await getDoc(ppath(m));return d.exists()?(d.data().paid||{}):{}}catch(e){return {}}};
 document.head.insertAdjacentHTML('beforeend','<style>header .av{cursor:pointer}.pb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pb button{flex:1;min-width:120px}.pdt{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px}.pdt.ok{background:#e3f6e4;color:#1B8F1E}.pdt.no{background:#fff1d6;color:#b86a10}</style>');
 const pickPh=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{cb(await readPh(f))}catch(e){alert(errText(e))}};i.click()};
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#app header .av');if(!a||!ME)return;e.stopPropagation();
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#app header .av');if(!a||!ME)return;e.stopPropagation();if(ME.role!=='owner'){window.YX.tab('prof');return}
  pickPh(async p=>{try{await updateDoc(doc(fs,'users',auth.currentUser.uid),{photo:p});ME.photo=p;viewHome()}catch(err){alert(T('Could not save the photo here. Please ask the owner to add it from Accounts → Profiles (📷).','புகைப்படத்தைச் சேமிக்க முடியவில்லை. உரிமையாளரிடம் கணக்குகள் → சுயவிவரங்கள் (📷) மூலம் சேர்க்கச் சொல்லுங்கள்.'))}})},true);
 const _s27=sheet;
 sheet=async function(){
@@ -1927,7 +1927,7 @@ window.readPh=window.readPh||(f=>new Promise((res,rej)=>{const fr=new FileReader
 document.head.insertAdjacentHTML('beforeend','<style>.hero2{padding-right:128px!important}.hero2 .hav{width:92px!important;height:92px!important;font-size:38px!important;cursor:pointer;overflow:visible!important}.hero2 .hav img{width:100%;height:100%;border-radius:50%;object-fit:cover}.cam{position:absolute;right:-2px;bottom:-2px;background:#fff;color:#12306b;border-radius:50%;width:28px;height:28px;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px rgba(0,0,0,.35)}.pps{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:flex-end;justify-content:center}.pps>div{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px 26px;text-align:center;animation:ppu .25s ease-out}.pps .pn{font-size:44px;font-weight:800;letter-spacing:8px;color:#12306b;margin:10px 0}@keyframes ppu{from{transform:translateY(60px);opacity:0}}</style>');
 const pick=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{await cb(await window.readPh(f))}catch(e){alert(errText(e))}};i.click()};
 const ownPh=()=>pick(async p=>{try{await updateDoc(doc(fs,'users',auth.currentUser.uid),{photo:p});ME.photo=p;viewHome()}catch(err){alert(T('Could not save the photo here. Please ask the owner to add it from Accounts → Profiles (📷).','புகைப்படத்தைச் சேமிக்க முடியவில்லை. உரிமையாளரிடம் கணக்குகள் → சுயவிவரங்கள் (📷) மூலம் சேர்க்கச் சொல்லுங்கள்.'))}});
-const deco=()=>{document.querySelectorAll('.hero2 .hav:not([data-ph])').forEach(h=>{h.dataset.ph='1';if(ME&&ME.photo)h.innerHTML='<img src="'+ME.photo+'" alt="">';h.insertAdjacentHTML('beforeend','<span class="cam">📷</span>');h.title=T('Tap to change photo','புகைப்படத்தை மாற்ற தொடவும்');h.onclick=e=>{e.stopPropagation();ownPh()}})};
+const deco=()=>{document.querySelectorAll('.hero2 .hav:not([data-ph])').forEach(h=>{h.dataset.ph='1';if(ME&&ME.photo)h.innerHTML='<img src="'+ME.photo+'" alt="">';h.insertAdjacentHTML('beforeend','<span class="cam">📷</span>');h.title=T('Tap to change photo','புகைப்படத்தை மாற்ற தொடவும்');h.onclick=e=>{e.stopPropagation();if(ME&&ME.role!=='owner')window.YX.tab('prof');else ownPh()}})};
 const ap=document.getElementById('app');if(ap)new MutationObserver(deco).observe(ap,{childList:true,subtree:true});
 const showPin=(u,pin)=>{const old=document.getElementById('pps');if(old)old.remove();
  const msg=T('Y Axis Tuition app: yaxistuition.com/app  Mobile: '+u.phone+'  PIN: '+pin,'Y Axis Tuition ஆப்: yaxistuition.com/app  மொபைல்: '+u.phone+'  PIN: '+pin);window.__msg=msg;
@@ -1947,6 +1947,61 @@ const reset28=async id=>{
    if(nid){const e={};for(const k of ['alt','addr','qual','subj','doj','cf','ct','dob','upi','photo'])if(od[k])e[k]=od[k];if(Object.keys(e).length)await updateDoc(doc(fs,'users',nid),e);const sd=await getDoc(doc(fs,'sal',id));if(sd.exists())await setDoc(doc(fs,'sal',nid),sd.data())}}catch(e){}
   listUsers();showPin(u,pin)}catch(e){alert(errText(e))}};
 setTimeout(()=>Object.assign(window.YX,{reset:reset28,tchPhoto:()=>pick(async p=>{await updateDoc(doc(fs,'users',SHEET.uid),{photo:p});await V.pay()})}),120);
+}
+/* ===== Stage 29: required marks on create-account, self-profile for teacher/parent, pending banner ===== */
+{
+const avc=(p,n,s)=>p?`<img src="${p}" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover">`:`<span style="width:${s}px;height:${s}px;border-radius:50%;background:#2a5bd7;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:${Math.round(s/2.4)}px;font-weight:800">${esc((n||'?').trim().charAt(0).toUpperCase())}</span>`;
+const upiOk2=u=>/^[\w.\-]{2,}@[\w.\-]{2,}$/.test(u);
+document.head.insertAdjacentHTML('beforeend','<style>input.bad,select.bad{border:2px solid #d64545!important;background:#fff5f5!important}.rq{color:#d64545;font-weight:800}.pfc{position:relative;display:inline-block;cursor:pointer}</style>');
+const REQ=()=>ACAT==='t'?['nn','np','xdj','xsal']:['spn','np'];
+const mark=()=>{const c=$('cform');if(!c)return;REQ().forEach(id=>{const e=$(id);if(!e||!c.contains(e))return;const lb=e.previousElementSibling;if(lb&&lb.tagName==='LABEL'&&!lb.querySelector('.rq'))lb.insertAdjacentHTML('beforeend',' <span class="rq">*</span>');if(!e.dataset.rq){e.dataset.rq='1';e.addEventListener('input',()=>e.classList.remove('bad'));e.addEventListener('change',()=>e.classList.remove('bad'))}})};
+const ap=document.getElementById('app');if(ap)new MutationObserver(mark).observe(ap,{childList:true,subtree:true});
+const miss=(u,role)=>{const m=[];if(!u.photo)m.push(T('Photo','புகைப்படம்'));if(!u.idd)m.push(T('ID proof','அடையாளச் சான்று'));if(!u.addr)m.push(T('Address','முகவரி'));
+ if(role==='teacher'){if(!u.dob)m.push(T('Date of birth','பிறந்த தேதி'));if(!u.cf)m.push(T('Classes taught','எடுக்கும் வகுப்புகள்'));if(!u.qual)m.push(T('Qualification','கல்வித் தகுதி'));if(!u.subj)m.push(T('Subjects','பாடங்கள்'));if(!u.upi)m.push(T('UPI ID','UPI ஐடி'))}return m};
+const _h29=V.home;
+V.home=async()=>{await _h29();if(!ME||ME.role==='owner')return;const m=miss(ME,ME.role);if(!m.length)return;const v=$('v');if(!v)return;
+ v.insertAdjacentHTML('afterbegin',`<div class="card" style="border:2px solid #d64545;background:#fff5f5"><b style="color:#d64545">⚠ ${T('Please complete your profile','உங்கள் சுயவிவரத்தை நிறைவு செய்யவும்')}</b><div class="mut" style="margin:6px 0">${T('Pending: ','நிலுவை: ')}${m.map(esc).join(', ')}</div><button class="btn sm" onclick="window.YX.tab('prof')">👤 ${T('Open my profile','என் சுயவிவரம்')}</button></div>`)};
+V.prof=async()=>{
+ const uid=auth.currentUser.uid,t=ME.role==='teacher';let u=ME;try{u=(await getDoc(doc(fs,'users',uid))).data()||ME}catch(e){}
+ const bad=v=>v?'':' class="bad"',val=v=>esc(v||''),m=miss(u,ME.role);
+ const opt=v=>'<option value="">–</option>'+CLASSES.map(c=>`<option value="${c}"${c===v?' selected':''}>${c}</option>`).join('');
+ $('v').innerHTML=`<h1 class="pgt">👤 ${T('My profile','என் சுயவிவரம்')}</h1>
+ <div class="card" style="text-align:center"><span class="pfc" onclick="window.YX.profPh()">${avc(u.photo,u.name,120)}<span class="cam" style="width:34px;height:34px;font-size:18px">📷</span></span>
+ <div style="margin-top:8px"><b style="font-size:18px">${esc(u.name||'')}</b></div><div class="mut">${roleName(ME.role)} · ${esc(u.phone||'')}${t&&u.doj?' · '+T('Joined','சேர்ந்த தேதி')+' '+esc(u.doj):''}</div></div>
+ ${m.length?`<div class="card" style="border:2px solid #d64545;background:#fff5f5"><b style="color:#d64545">⚠ ${T('Pending: ','நிலுவை: ')}</b>${m.map(esc).join(', ')}</div>`:`<div class="card" style="border:2px solid #1B8F1E"><b style="color:#1B8F1E">✔ ${T('Profile complete','சுயவிவரம் முழுமை')}</b></div>`}
+ <div class="card"><label>${T('Alternative mobile number','மாற்று மொபைல் எண்')}</label><input id="pf_alt" inputmode="numeric" maxlength="10" value="${val(u.alt)}">
+ <label>${T('Address','முகவரி')}</label><input id="pf_addr"${bad(u.addr)} value="${val(u.addr)}">
+ ${t?`<label>${T('Date of birth','பிறந்த தேதி')}</label><input id="pf_dob" type="date"${bad(u.dob)} value="${val(u.dob)}">
+ <label>${T('Qualification','கல்வித் தகுதி')}</label><input id="pf_qual"${bad(u.qual)} value="${val(u.qual)}">
+ <label>${T('Subjects','பாடங்கள்')}</label><input id="pf_subj"${bad(u.subj)} value="${val(u.subj)}">
+ <label>${T('Classes taught — from class','எடுக்கும் வகுப்புகள் — எந்த வகுப்பிலிருந்து')}</label><select id="pf_cf"${bad(u.cf)}>${opt(u.cf)}</select>
+ <label>${T('to class','எந்த வகுப்பு வரை')}</label><select id="pf_ct"${bad(u.cf)}>${opt(u.ct)}</select>
+ <label>${T('UPI ID (GPay / Paytm)','UPI ஐடி (GPay / Paytm)')}</label><input id="pf_upi"${bad(u.upi)} placeholder="name@bank" value="${val(u.upi)}">`:''}
+ <label>${T('ID proof photo (Aadhaar / any ID)','அடையாளச் சான்று புகைப்படம் (ஆதார் / ஏதேனும் ஒன்று)')} ${u.idd?'<span style="color:#1B8F1E">✔ '+T('uploaded','பதிவேற்றப்பட்டது')+'</span>':'<span class="rq">'+T('pending','நிலுவை')+'</span>'}</label><input id="pf_id" type="file" accept="image/*">
+ <div id="pf_m"></div><button class="btn" style="margin-top:10px" onclick="window.YX.profSave()">${T('Save profile','சுயவிவரத்தைச் சேமி')}</button></div>`;
+};
+const pm=(h,ok)=>{const o=$('pf_m');if(o)o.innerHTML=`<div class="msg ${ok?'okm':'err'}">${h}</div>`};
+setTimeout(()=>{
+ const base=window.YX.mkAcc;
+ Object.assign(window.YX,{
+  mkAcc:async function(){
+   const empty=REQ().filter(id=>{const e=$(id);return e&&!e.value.trim()});
+   if(empty.length){empty.forEach(id=>$(id).classList.add('bad'));const f=$(empty[0]);if(f)f.scrollIntoView({behavior:'smooth',block:'center'});return m2(T('Fields marked in red are required.','சிவப்பில் குறிக்கப்பட்ட புலங்கள் கட்டாயம்.'))}
+   return base.apply(this,arguments)},
+  profPh:()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const p=await window.readPh(f);await updateDoc(doc(fs,'users',auth.currentUser.uid),{photo:p});ME.photo=p;await V.prof()}catch(e){pm(esc(errText(e)))}};i.click()},
+  profSave:async()=>{
+   const g=i=>$(i)?$(i).value.trim():'',t=ME.role==='teacher',v={alt:g('pf_alt'),addr:g('pf_addr')};
+   if(t){v.dob=g('pf_dob');v.qual=g('pf_qual');v.subj=g('pf_subj');v.cf=g('pf_cf');v.ct=g('pf_ct');v.upi=g('pf_upi')}
+   if(v.alt&&!okPhone(v.alt))return pm(T('Enter a valid alternative mobile number.','சரியான மாற்று மொபைல் எண்ணை உள்ளிடவும்.'));
+   if(v.upi&&!upiOk2(v.upi))return pm(T('Enter a valid UPI id like name@bank.','name@bank போன்ற சரியான UPI ஐடியை உள்ளிடவும்.'));
+   if(v.cf&&v.ct&&CLASSES.indexOf(v.ct)<CLASSES.indexOf(v.cf))return pm(T('“To” class must not be smaller than “From”.','“வரை” வகுப்பு “முதல்” வகுப்பை விடச் சிறியதாக இருக்கக்கூடாது.'));
+   const upd={};for(const k in v)if(v[k])upd[k]=v[k];
+   try{const f=$('pf_id')&&$('pf_id').files[0];
+    if(f){const img=await readImg(f);await setDoc(doc(fs,'idproof',ME.phone),{phone:ME.phone,name:ME.name||'',role:ME.role,img,at:serverTimestamp()});upd.idd=true}
+    if(Object.keys(upd).length)await updateDoc(doc(fs,'users',auth.currentUser.uid),upd);
+    Object.assign(ME,upd);await V.prof();pm('✔ '+T('Saved.','சேமிக்கப்பட்டது.'),true)}catch(e){pm(esc(errText(e)))}}
+ });
+},130);
 }
 /* ===== Stage 22: push notifications ===== */
 {
