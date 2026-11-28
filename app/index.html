@@ -1827,7 +1827,8 @@ const bar=()=>{
 const _vh2=viewHome;
 const warm=()=>{try{if(!ME)return;const td=today(),m=td.slice(0,7);const L=ME.role==='owner'?[loadStu(),loadAtt(td),loadHol(),loadSet(),loadTch(),loadLv(),loadSatM(m),loadPR(m),getDocs(collection(fs,'parentReq')),getDocs(collection(fs,'users'))]:ME.role==='teacher'?[loadStu(),loadAtt(td),loadHol(),loadSet(),loadLv()]:[];L.forEach(p=>{try{p.catch(()=>{})}catch(e){}})}catch(e){}};
 document.head.insertAdjacentHTML('beforeend','<style>.nvb{padding:0 3px!important;font-size:24px!important}header{flex-wrap:wrap;row-gap:4px}html,body{overflow-x:hidden}</style>');
-viewHome=function(){warm();const p=_vh2();bar();return p};
+const dom=()=>{try{if(!ME||ME.role!=='owner')return;const left=Math.ceil((new Date('2027-11-24T00:00:00+05:30')-Date.now())/864e5);if(left>90)return;const m=document.querySelector('#app .content main');if(!m||$('dnb'))return;m.insertAdjacentHTML('beforebegin','<div id="dnb" style="padding:8px 12px;background:#fdecea;border-bottom:1px solid #f1b0a8;font-size:13px">🌐 '+(left>0?'yaxistuition.com '+left+' நாட்களில் காலாவதியாகும் (24-11-2027). GoDaddy-ல் புதுப்பிக்கவும்.':'yaxistuition.com காலாவதியாகிவிட்டது! GoDaddy-ல் உடனே புதுப்பிக்கவும்.')+'</div>')}catch(e){}};
+viewHome=function(){warm();const p=_vh2();bar();dom();return p};
 const grp=async(arr)=>{for(let i=0;i<arr.length;i+=8)await Promise.all(arr.slice(i,i+8).map(f=>f()))};
 const _stM=stMark;
 stMark=async function(sid,kind){const s=STU.find(x=>x.id===sid),b=JSON.stringify(ATT[sid]||null);await _stM.apply(this,arguments);
