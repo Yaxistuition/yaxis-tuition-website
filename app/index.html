@@ -1943,7 +1943,7 @@ const reset28=async id=>{
  if(!confirm(T('Create a new PIN for ','புதிய PIN உருவாக்கவா: ')+u.name+'? '+T('The old PIN stops working.','பழைய PIN வேலை செய்யாது.')))return;
  try{const v=(u.v||1)+1;if(v>5)return alert(T('Too many resets for this number.','இந்த எண்ணுக்கு அதிக முறை மாற்றப்பட்டுவிட்டது.'));
   const pin=await mkUser(u.phone,u.name,u.role,v);await updateDoc(doc(fs,'users',id),{active:false});
-  try{const od=(await getDoc(doc(fs,'users',id))).data()||{},nq=await getDocs(query(collection(fs,'users'),where('phone','==',u.phone)));let nid=null;nq.forEach(d=>{if(d.id!==id&&d.data().active!==false)nid=d.id});
+  CK();try{const od=(await getDoc(doc(fs,'users',id))).data()||{},nq=await getDocs(query(collection(fs,'users'),where('phone','==',u.phone)));let nid=null;nq.forEach(d=>{if(d.id!==id&&d.data().active!==false)nid=d.id});
    if(nid){const e={};for(const k of ['alt','addr','qual','subj','doj','cf','ct','dob','upi','photo'])if(od[k])e[k]=od[k];if(Object.keys(e).length)await updateDoc(doc(fs,'users',nid),e);const sd=await getDoc(doc(fs,'sal',id));if(sd.exists())await setDoc(doc(fs,'sal',nid),sd.data())}}catch(e){}
   listUsers();showPin(u,pin)}catch(e){alert(errText(e))}};
 setTimeout(()=>Object.assign(window.YX,{reset:reset28,tchPhoto:()=>pick(async p=>{await updateDoc(doc(fs,'users',SHEET.uid),{photo:p});await V.pay()})}),120);
