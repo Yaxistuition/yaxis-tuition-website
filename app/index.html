@@ -2147,7 +2147,7 @@ pdfShare=function(p){
   c=p.cloneNode(true);c.removeAttribute('id');c.className='pdfc';const sp=[...c.querySelectorAll('.pf span')].map(x=>x.textContent);c.querySelectorAll('.pf').forEach(x=>x.remove());
   const st=document.createElement('style');st.textContent=CSS;c.prepend(st);
   c.style.cssText='display:block';
-  const L=layout(c);c.style.cssText=`display:block;width:${L.W}px;padding:0;margin:0`;c.querySelectorAll('th,td').forEach(x=>x.style.fontSize=L.fs+'px');
+  const L=layout(c);c.style.cssText=`display:block;width:${L.W}px;padding:0 8px;margin:0`;c.querySelectorAll('th,td').forEach(x=>x.style.fontSize=L.fs+'px');
   const wmm=L.o==='landscape'?297:210,cw=wmm-20,SC=2*L.W/1588;
   const cv=document.createElement('canvas');cv.width=1588;cv.height=60;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1588,60);x.fillStyle='#999';x.fillRect(0,2,1588,2);x.fillStyle='#333';x.font='20px Inter,"Noto Sans Tamil",system-ui,sans-serif';x.textBaseline='middle';x.textAlign='left';x.fillText(sp[0]||'',6,34);x.textAlign='center';x.fillText(sp[1]||'',794,34);x.textAlign='right';x.fillText(sp[2]||'',1582,34);const fi=cv.toDataURL('image/png');
   return html2pdf().set({margin:[10,10,16,10],image:{type:'jpeg',quality:.95},html2canvas:{scale:window.__PDFSCALE||2,useCORS:true,scrollX:0,scrollY:0,windowWidth:L.W},jsPDF:{unit:'mm',format:'a4',orientation:L.o},pagebreak:{mode:['css','legacy'],avoid:['tr','h3']}}).from(c).toPdf().get('pdf').then(pdf=>{const n=pdf.internal.getNumberOfPages(),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight();for(let i=1;i<=n;i++){pdf.setPage(i);pdf.addImage(fi,'PNG',10,H-14,W-20,(W-20)*60/1588)}window.__pdfInfo={n,W,H,o:L.o,fs:L.fs}}).outputPdf('blob')})
