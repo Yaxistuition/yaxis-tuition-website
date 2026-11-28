@@ -138,10 +138,18 @@ details.acd{background:#fff;border:1px solid #e6eaf3;border-radius:16px;margin:1
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,collection,getDocs,updateDoc,deleteDoc,writeBatch,serverTimestamp,query,where} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,doc,getDoc as _getDoc,setDoc as _setDoc,collection,getDocs as _getDocs,updateDoc as _updateDoc,deleteDoc as _deleteDoc,writeBatch as _writeBatch,serverTimestamp,query,where,queryEqual} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const cfg={apiKey:"AIzaSyBbXwXd4lZh4iRUH2UGYWVpunrGOEt89JA",authDomain:"yaxis-tuition-ac94f.firebaseapp.com",projectId:"yaxis-tuition-ac94f",storageBucket:"yaxis-tuition-ac94f.firebasestorage.app",messagingSenderId:"1005729199924",appId:"1:1005729199924:web:16a9ea9403fa30fe649761"};
 const app=initializeApp(cfg),auth=getAuth(app),fs=getFirestore(app);
+/* Stage 19: short in-memory read cache (30s). Any write by this device clears it. */
+const _TTL=30000;let _qc=[],_dc=new Map();
+const CK=()=>{_qc=[];_dc.clear()};
+const getDocs=async q=>{const n=Date.now();_qc=_qc.filter(e=>n-e.t<_TTL);for(const e of _qc){try{if(queryEqual(e.q,q))return e.s}catch(_){}}const s=await _getDocs(q);_qc.push({q,s,t:Date.now()});return s};
+const getDoc=async r=>{const k=r.path,n=Date.now(),e=_dc.get(k);if(e&&n-e.t<_TTL)return e.s;const s=await _getDoc(r);_dc.set(k,{s,t:Date.now()});return s};
+const _w=f=>async(...a)=>{CK();try{return await f(...a)}finally{CK()}};
+const setDoc=_w(_setDoc),updateDoc=_w(_updateDoc),deleteDoc=_w(_deleteDoc);
+const writeBatch=d=>{const x=_writeBatch(d),c=x.commit.bind(x);x.commit=async()=>{CK();try{return await c()}finally{CK()}};return x};
 const OWNER_PHONE="8056564791";
 let L=localStorage.getItem('yx_lang')||'ta';
 const T=(en,ta)=>L==='ta'?ta:en;
@@ -1713,5 +1721,5 @@ async function route(){
 }
 window.YX={lang:()=>setLang(L==='ta'?'en':'ta'),setup:viewSetup,route,toggle,reset,tab:k=>{TAB=k;if(k==='ex')EXID='';viewHome()},cls:c=>{CLS=c;V.att()},mark,outAll,stuOff,pinFor,copyMsg,monCh,setFee,recPay,delPay,setUpi,addNt,delNt,setCen,saIn,saOut,addHol,delHol,addEx,exOpen,exBack,saveMk,pubEx};
 Object.assign(window.YX,{tab:k=>{TAB=k;SHEET=null;if(k==='ex')EXID='';viewHome()},atab:k=>{ATAB=k;V.att()},stuAtt:()=>{ATAB='s';TAB='att';viewHome()},rep,calM:k=>{CALM=addM(CALM||today().slice(0,7),k);CALD='';V.cal()},calD:d=>{CALD=d;V.cal()},reqLeave,lvDel,lvAct,lvTab:k=>{LTAB=k;V.lv()},manLeave,pm:k=>{PM=k;V.pay()},payApprove,payPaid,payReopen,payX,payP,sheetOpen:uid=>{TAB='pay';SHEET={uid,m:PM||pKeys()[0],edit:''};viewHome()},sheetBack:()=>{SHEET=null;V.pay()},sheetM:k=>{SHEET.m=k;PM=k;SHEET.edit='';V.pay()},sheetEdit:d=>{SHEET.edit=d;V.pay()},sheetSave,sheetDel,sheetP,setSal,pgc:c=>{PGC=c;V.pgrid()},pgX:()=>dlX([{name:'Class '+PGC,rows:pgRows()}],'YAxis_Progress_Class'+PGC),pgP:()=>printRep(T('Progress — Class ','முன்னேற்றம் — வகுப்பு ')+PGC,[{name:'Class '+PGC,rows:pgRows()}]),saveSet,backup});
-onAuthStateChanged(auth,async u=>{if(busy)return;ME=null;route()});
+onAuthStateChanged(auth,async u=>{CK();if(busy)return;ME=null;route()});
 </script></body></html>
