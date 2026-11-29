@@ -2296,6 +2296,88 @@ V.att=async()=>{
 setTimeout(()=>Object.assign(window.YX,{cellSet:setCell,cellClose:closePop}),180);
 }
 
+/* ===== Stage 40: Edit Accounts as filtered sheet (owner / teachers / parents by class) ===== */
+{
+let USR=[],EF='p';
+const th='text-align:left;padding:6px;font-size:12px;color:#5d6985;border-bottom:2px solid #dde3ef';
+const td='padding:7px 6px;border-bottom:1px solid rgba(0,0,0,.07);vertical-align:middle';
+const acctOf=ph=>{const l=USR.filter(u=>u.phone===ph&&u.role!=='owner');return l.find(u=>u.active)||l.slice().sort((a,b)=>(b.v||1)-(a.v||1))[0]||null};
+async function eaLoad(){await loadStu();const s=await getDocs(collection(fs,'users'));USR=[];s.forEach(d=>USR.push({id:d.id,...d.data()}))}
+const badge=(u)=>!u?`<span style="color:#7a869f">○ ${T('No account','கணக்கு இல்லை')}</span>`:u.active?`<span style="color:#1f9d55;font-weight:700">● ${T('Active','செயலில்')}</span>`:`<span style="color:#d64545;font-weight:700">● ${T('Deactivated','நிறுத்தப்பட்டது')}</span>`;
+function eaRender(){
+ const w=document.getElementById('eaw');if(!w)return;
+ const chip=(k,l)=>`<button class="${EF===k?'on':''}" onclick="window.YX.eaF('${k}')">${l}</button>`;
+ let h=`<div class="tabs">${chip('o','👑 '+T('Owner','உரிமையாளர்'))}${chip('t','🧑‍🏫 '+T('Teachers','ஆசிரியர்கள்'))}${chip('p','👨‍👩‍👧 '+T('Parents / Students','பெற்றோர் / மாணவர்'))}</div>`;
+ if(EF==='o'){
+  const o=USR.filter(u=>u.role==='owner');
+  h+=`<div class="card" style="padding:8px"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="${th}">${T('Name','பெயர்')}</th><th style="${th}">${T('Mobile','மொபைல்')}</th><th style="${th}">${T('Status','நிலை')}</th></tr></thead><tbody>${(o.length?o:[{name:ME.name,phone:ME.phone,active:true}]).map(u=>`<tr><td style="${td}"><b>${esc(u.name||'')}</b></td><td style="${td}">${esc(u.phone||'')}</td><td style="${td}">${badge({active:u.active!==false})}</td></tr>`).join('')}</tbody></table></div>`;
+ }else if(EF==='t'){
+  const seen=new Set(),L=[];USR.filter(u=>u.role==='teacher').forEach(u=>{if(seen.has(u.phone))return;seen.add(u.phone);L.push(acctOf(u.phone))});
+  L.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  h+=`<div class="card" style="padding:8px"><div class="mut" style="margin:2px 4px 6px">${L.length} ${T('teachers','ஆசிரியர்கள்')}</div><table style="width:100%;border-collapse:collapse"><thead><tr><th style="${th}">${T('Teacher','ஆசிரியர்')}</th><th style="${th}">${T('Mobile','மொபைல்')}</th><th style="${th}">${T('Status','நிலை')}</th><th style="${th}">PIN</th></tr></thead><tbody>${L.map(u=>`<tr><td style="${td}"><b>${esc(u.name||'')}</b></td><td style="${td}">${esc(u.phone)}</td><td style="${td}"><button class="btn sm gr" style="padding:5px 9px" onclick="window.YX.eaMenu('${esc(u.phone)}','')">${badge(u)} ▾</button></td><td style="${td}"><button class="btn sm" style="padding:5px 9px" onclick="window.YX.eaPin('${esc(u.phone)}','teacher')">🔑 ${T('New PIN','புதிய PIN')}</button></td></tr>`).join('')||`<tr><td colspan="4" class="mut" style="padding:8px">-</td></tr>`}</tbody></table></div>`;
+ }else{
+  const by={};STU.forEach(s=>(by[s.cls]=by[s.cls]||[]).push(s));
+  const cl=CLASSES.filter(c=>by[c]);
+  h+=cl.map(c=>{const L=by[c].slice().sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+   return `<div class="card" style="padding:8px"><div style="display:flex;justify-content:space-between;align-items:center;margin:2px 4px 6px"><h2 style="margin:0">${T('Class','வகுப்பு')} ${esc(c)}</h2><span class="mut">${L.length} ${T('students','மாணவர்கள்')}</span></div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:480px"><thead><tr><th style="${th}">${T('Student','மாணவர்')}</th><th style="${th}">${T('Parent','பெற்றோர்')}</th><th style="${th}">${T('Mobile','மொபைல்')}</th><th style="${th}">${T('Status','நிலை')}</th><th style="${th}">PIN</th></tr></thead><tbody>${L.map(s=>{const u=acctOf(s.parentPhone);
+    return `<tr style="${s.active===false?'opacity:.55':''}"><td style="${td}"><b>${esc(s.name)}</b>${s.active===false?`<div style="font-size:11px;color:#d64545">${T('student off','மாணவர் நிறுத்தம்')}</div>`:''}</td><td style="${td}">${esc(s.parentName||'')}</td><td style="${td}">${esc(s.parentPhone||'')}</td><td style="${td}"><button class="btn sm gr" style="padding:5px 9px" onclick="window.YX.eaMenu('${esc(s.parentPhone||'')}','${s.id}')">${badge(u)} ▾</button></td><td style="${td}"><button class="btn sm" style="padding:5px 9px" onclick="window.YX.eaPin('${esc(s.parentPhone||'')}','parent','${esc(s.parentName||'')}')">🔑 ${u?T('New PIN','புதிய PIN'):T('Create PIN','PIN உருவாக்கு')}</button></td></tr>`}).join('')}</tbody></table></div></div>`}).join('')||`<div class="card mut">-</div>`;
+ }
+ w.innerHTML=h;
+}
+const closeM=()=>{const m=document.getElementById('eam');if(m)m.remove()};
+const modal=html=>{closeM();const m=document.createElement('div');m.id='eam';m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,25,50,.55);display:flex;align-items:center;justify-content:center;padding:16px';m.innerHTML=`<div style="background:#fff;color:#1a2540;border-radius:16px;max-width:360px;width:100%;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)">${html}</div>`;document.body.appendChild(m)};
+function eaMenu(ph,sid){
+ const u=acctOf(ph),s=sid?STU.find(x=>x.id===sid):null;
+ const b=(c,l,f)=>`<button class="btn sm ${c}" style="width:100%;margin-top:8px" onclick="${f}">${l}</button>`;
+ let h=`<div style="font-weight:700;font-size:16px">${esc(u?u.name:(s?s.parentName:'')||ph)}</div><div class="mut" style="margin-bottom:6px">${esc(ph)}${s?' · '+esc(s.name)+' ('+T('Class','வகுப்பு')+' '+esc(s.cls)+')':''}</div><div>${badge(u)}</div>`;
+ if(u){h+=u.active?b('','⏸ '+T('Deactivate account','கணக்கை நிறுத்து'),`window.YX.eaDo('off','${u.id}')`):b('','▶ '+T('Activate account','கணக்கை இயக்கு'),`window.YX.eaDo('on','${u.id}')`);
+  if(!u.active)h+=b('gr','🗑 '+T('Delete account','கணக்கை நீக்கு'),`window.YX.eaDo('del','${esc(ph)}')`)}
+ if(s){h+=`<hr style="margin:12px 0;border:0;border-top:1px solid #e1e6f0"><div class="mut">${T('Student','மாணவர்')}: ${esc(s.name)}</div>`;
+  h+=s.active===false?b('','▶ '+T('Activate student','மாணவரை இயக்கு'),`window.YX.eaDo('son','${s.id}')`)+b('gr','🗑 '+T('Delete student (with all records)','மாணவரை நீக்கு (எல்லா பதிவுகளுடன்)'),`window.YX.eaDo('sdel','${s.id}')`):b('gr','⏸ '+T('Deactivate student','மாணவரை நிறுத்து'),`window.YX.eaDo('soff','${s.id}')`)}
+ h+=b('gr',T('Close','மூடு'),'window.YX.eaClose()');
+ modal(h);
+}
+async function eaDo(k,id){
+ try{
+  if(k==='off'||k==='on')await updateDoc(doc(fs,'users',id),{active:k==='on'});
+  else if(k==='del'){const l=USR.filter(u=>u.phone===id&&u.role!=='owner'&&!u.active);if(USR.some(u=>u.phone===id&&u.active))return alert(T('Deactivate first.','முதலில் நிறுத்தவும்.'));
+   if(!confirm(T('Delete this account permanently? This cannot be undone.','இந்தக் கணக்கை நிரந்தரமாக நீக்கவா? மீட்க முடியாது.')))return;for(const u of l)await deleteDoc(doc(fs,'users',u.id))}
+  else if(k==='son'||k==='soff')await updateDoc(doc(fs,'students',id),{active:k==='son'});
+  else if(k==='sdel'){const s=STU.find(x=>x.id===id);if(!s||s.active!==false)return alert(T('Deactivate first.','முதலில் நிறுத்தவும்.'));
+   if(!confirm(T('Delete student '+s.name+' and all attendance, marks and remarks permanently?',s.name+' மாணவரையும் எல்லா வருகை, மதிப்பெண், ரிமார்க்கையும் நிரந்தரமாக நீக்கவா?')))return;
+   for(const c of ['att','marks','remarks']){const q=await getDocs(query(collection(fs,c),where('sid','==',id)));for(const d of q.docs)await deleteDoc(d.ref)}await deleteDoc(doc(fs,'students',id))}
+  closeM();await eaLoad();eaRender();
+ }catch(e){alert(errText(e))}
+}
+async function eaPin(ph,role,pname){
+ const u=acctOf(ph),nm=u?u.name:(pname||T('Parent','பெற்றோர்'));
+ if(!confirm(T('Generate a NEW PIN for '+nm+' ('+ph+')? The old PIN will stop working.'+(role==='teacher'?' Note: this creates a fresh login for the teacher.':''),ph+' எண்ணுக்கு ('+nm+') புதிய PIN உருவாக்கவா? பழைய PIN வேலை செய்யாது.'+(role==='teacher'?' குறிப்பு: ஆசிரியருக்கு புதிய உள்நுழைவு உருவாகும்.':''))))return;
+ try{
+  let v=u?(u.v||1)+1:1,pin=null;
+  for(let i=0;i<8&&!pin;i++,v++){try{pin=await mkUser(ph,nm,role,v)}catch(e){if(!(e.code||'').includes('email-already-in-use'))throw e}}
+  if(!pin)return alert(T('Too many resets for this number.','இந்த எண்ணுக்கு அதிக முறை மாற்றப்பட்டுவிட்டது.'));
+  for(const o of USR.filter(x=>x.phone===ph&&x.role!=='owner'&&x.active))await updateDoc(doc(fs,'users',o.id),{active:false});
+  const msg='Y Axis Tuition Centre\n'+T('Login link','உள்நுழைவு இணைப்பு')+': https://yaxistuition.com/app\n'+T('User name (mobile)','பயனர் பெயர் (மொபைல்)')+': '+ph+'\nPIN: '+pin;
+  window.__msg=msg;
+  modal(`<div style="font-weight:700;font-size:16px">🔑 ${T('New PIN created','புதிய PIN உருவானது')}</div><div class="mut">${esc(nm)} · ${esc(ph)}</div><div style="font-size:34px;font-weight:800;letter-spacing:6px;text-align:center;margin:14px 0;color:#1B3F8F">${pin}</div><div class="mut" style="text-align:center">${T('Shown only now. Share it with them.','இப்போது மட்டுமே காட்டப்படும். அவர்களிடம் பகிரவும்.')}</div><a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:12px;background:#1f9d55" target="_blank" rel="noopener" href="https://wa.me/91${ph}?text=${encodeURIComponent(msg)}">💬 WhatsApp</a><button class="btn gr" style="width:100%;margin-top:8px" onclick="window.YX.eaCopy(this)">📋 ${T('Copy message','செய்தியை நகலெடு')}</button><button class="btn gr" style="width:100%;margin-top:8px" onclick="window.YX.eaClose()">${T('Close','மூடு')}</button>`);
+  await eaLoad();eaRender();
+ }catch(e){alert(errText(e))}
+}
+function eaCopy(b){try{navigator.clipboard.writeText(window.__msg||'').then(()=>{b.textContent='✔ '+T('Copied','நகலெடுக்கப்பட்டது')},()=>{b.textContent=T('Copy failed','நகலெடுக்க முடியவில்லை')})}catch(e){}}
+const _acc40=V.acc;
+V.acc=async function(){
+ await _acc40.apply(this,arguments);
+ try{
+  const d=[...document.querySelectorAll('#v details.acd')].find(x=>x.querySelector('#ul'));if(!d)return;
+  const ul=d.querySelector('#ul'),sl=d.querySelector('#sl');
+  if(ul)ul.style.display='none';if(sl){sl.style.display='none';const p=sl.previousElementSibling;if(p&&p.tagName==='H2')p.style.display='none'}
+  if(!d.querySelector('#eaw'))d.querySelector('summary').insertAdjacentHTML('afterend','<div id="eaw" class="mut">…</div>');
+  await eaLoad();eaRender();
+ }catch(e){}
+};
+setTimeout(()=>Object.assign(window.YX,{eaF:k=>{EF=k;eaRender()},eaMenu,eaDo,eaPin,eaClose:closeM,eaCopy}),190);
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
