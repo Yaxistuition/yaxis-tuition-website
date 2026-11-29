@@ -2451,6 +2451,25 @@ V.acc=async function(){
 setTimeout(()=>Object.assign(window.YX,{feeXls,acXls,acPdf}),200);
 }
 
+/* ===== Stage 42: class marks sheet – print / PDF / Excel ===== */
+{
+const mkRows=async(cls,m)=>{
+ await loadStu();
+ const q=await getDocs(query(collection(fs,'marks'),where('cls','==',cls)));const M=[];q.forEach(d=>{const x=d.data();if(x.date&&x.date.slice(0,7)===m&&(x.pub||ME.role!=='parent'))M.push(x)});
+ const subs=[...new Set(M.map(x=>x.subject))].sort();
+ const st=STU.filter(s=>s.cls===cls&&s.active!==false).sort((a,b)=>String(a.name).localeCompare(b.name,undefined,{numeric:true}));
+ const rows=[['Student',...subs,'Average %']];
+ st.forEach(s=>{const mine=M.filter(x=>x.sid===s.id);const pc=[];const cells=subs.map(z=>{const l=mine.filter(x=>x.subject===z);if(!l.length)return '–';const x=l[l.length-1];if(x.ab)return 'Ab';pc.push(100*x.m/x.max);return x.m+'/'+x.max});rows.push([s.name,...cells,pc.length?Math.round(pc.reduce((a,b)=>a+b,0)/pc.length)+'%':'–'])});
+ return rows;
+};
+const go=async(cls,kind)=>{try{const m=(document.getElementById('mkm')||{}).value||today().slice(0,7);const rows=await mkRows(cls,m);
+ if(rows[0].length<3){alert(T('No marks for this month','இந்த மாதம் மதிப்பெண் இல்லை'));return}
+ if(kind==='x')dlX([{name:'Marks '+m,rows}],'YAxis_Marks_Class'+cls+'_'+m);else printRep(T('Marks – Class ','மதிப்பெண் – வகுப்பு ')+cls+' · '+m,[{name:T('Class ','வகுப்பு ')+cls,rows}])}catch(e){alert(errText(e))}};
+setTimeout(()=>{const _pgc=window.YX.pgc;
+ window.YX.pgc=async function(c){await _pgc.apply(this,arguments);try{const v=$('v');if(v&&!document.getElementById('mkbar'))v.insertAdjacentHTML('beforeend',`<div id="mkbar" class="card" style="margin-top:12px"><b>${T('Marks sheet','மதிப்பெண் தாள்')}</b><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><input type="month" id="mkm" value="${today().slice(0,7)}" style="max-width:170px"><button class="btn sm" onclick="window.YX.mkGo('${c}','p')">🖨 Print / PDF</button><button class="btn sm gr" onclick="window.YX.mkGo('${c}','x')">📗 Excel</button></div></div>`)}catch(e){}};
+ window.YX.mkGo=go},230);
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
