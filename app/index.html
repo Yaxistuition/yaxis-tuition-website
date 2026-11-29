@@ -2607,6 +2607,90 @@ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 scan();
 }
 
+/* ===== Stage 47: remove orphan parent profiles automatically; edit name / mobile / alt mobile of parents & teachers ===== */
+{
+const w=ms=>new Promise(r=>setTimeout(r,ms));
+const usersBy=async ph=>{const l=[];(await getDocs(query(collection(fs,'users'),where('phone','==',ph)))).forEach(d=>{const x=d.data();if(x.role!=='owner')l.push({id:d.id,...x})});return l};
+async function cleanOrphans(){
+ try{
+  if(!ME||ME.role!=='owner')return 0;
+  const ph=new Set();(await getDocs(collection(fs,'students'))).forEach(d=>{const p=d.data().parentPhone;if(p)ph.add(p)});
+  const del=[];(await getDocs(collection(fs,'users'))).forEach(d=>{const x=d.data();if(x.role==='parent'&&x.phone&&!ph.has(x.phone))del.push(d.ref)});
+  for(const r of del)await deleteDoc(r);
+  return del.length;
+ }catch(e){return 0}
+}
+const _acc47=V.acc;
+V.acc=async function(){
+ await _acc47.apply(this,arguments);
+ try{const n=await cleanOrphans();if(n)await _acc47.apply(this,arguments)}catch(e){}
+};
+const modal=html=>{const o=document.getElementById('ed47');if(o)o.remove();const m=document.createElement('div');m.id='ed47';m.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(15,25,50,.55);display:flex;align-items:center;justify-content:center;padding:16px';m.onclick=e=>{if(e.target===m)m.remove()};m.innerHTML=`<div style="background:#fff;color:#1a2540;border-radius:16px;max-width:380px;width:100%;max-height:88vh;overflow:auto;padding:18px">${html}</div>`;document.body.appendChild(m)};
+async function openEdit(ph,role){
+ await loadStu();
+ const l=await usersBy(ph);const u=l.find(x=>x.active)||l[0]||null;
+ let nm=u?u.name:'';if(!nm){const k=STU.find(s=>s.parentPhone===ph);nm=k&&k.parentName||''}
+ const c=document.getElementById('pcard');if(c)c.remove();
+ modal(`<div style="font-weight:800;font-size:17px">✏️ ${T('Edit','திருத்து')} — ${role==='teacher'?T('Teacher','ஆசிரியர்'):T('Parent','பெற்றோர்')}</div>
+ <label>${T('Name','பெயர்')}</label><input id="e47n" value="${esc(nm)}">
+ <label>${T('Login mobile','உள்நுழைவு மொபைல்')}</label><input id="e47p" inputmode="numeric" maxlength="10" value="${esc(ph)}">
+ <div class="mut" style="font-size:12px;margin-top:4px">${T('Changing the mobile creates a NEW login and a new PIN. Old PIN stops working.','மொபைலை மாற்றினால் புதிய உள்நுழைவு மற்றும் புதிய PIN உருவாகும். பழைய PIN வேலை செய்யாது.')}</div>
+ <label>${T('Alternative mobile','மாற்று மொபைல்')}</label><input id="e47a" inputmode="numeric" maxlength="10" value="${esc(u&&u.alt||'')}">
+ <div id="e47m"></div>
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1" onclick="window.YX.edSave('${esc(ph)}','${role}')">${T('Save','சேமி')}</button><button class="btn gr" style="flex:1" onclick="document.getElementById('ed47').remove()">${T('Cancel','ரத்து')}</button></div>`);
+}
+async function edSave(P,role){
+ const msg=t=>{const e=document.getElementById('e47m');if(e)e.innerHTML=`<div class="msg err">${esc(t)}</div>`};
+ const nm=$('e47n').value.trim(),N=$('e47p').value.trim(),alt=$('e47a').value.trim();
+ if(nm.length<2)return msg(T('Enter the name.','பெயரை உள்ளிடவும்.'));
+ if(!/^\d{10}$/.test(N))return msg(T('Mobile must be 10 digits.','மொபைல் 10 இலக்கம் இருக்க வேண்டும்.'));
+ if(alt&&!/^\d{10}$/.test(alt))return msg(T('Alternative mobile must be 10 digits.','மாற்று மொபைல் 10 இலக்கம் இருக்க வேண்டும்.'));
+ try{
+  await loadStu();
+  const old=await usersBy(P),u=old.find(x=>x.active)||old[0]||null;
+  if(N===P){
+   for(const x of old)await updateDoc(doc(fs,'users',x.id),{name:nm,alt});
+   if(role==='parent')for(const s of STU.filter(s=>s.parentPhone===P))await updateDoc(doc(fs,'students',s.id),{parentName:nm});
+   document.getElementById('ed47').remove();await loadStu();window.YX.tab('acc');return;
+  }
+  const clash=(await usersBy(N)).filter(x=>x.active);
+  if(clash.length||STU.some(s=>s.parentPhone===N))return msg(T('This mobile is already used by another account.','இந்த மொபைல் வேறு கணக்கில் ஏற்கெனவே உள்ளது.'));
+  if(!confirm(T('Change login mobile from '+P+' to '+N+'? A new PIN will be created.',P+' என்ற எண்ணை '+N+' ஆக மாற்றவா? புதிய PIN உருவாகும்.')))return;
+  const pin=await mkUser(N,nm,role,1);
+  const nu=(await usersBy(N)).find(x=>x.active);if(!nu)throw new Error('New login was not created.');
+  const keep={};if(u)for(const k of ['addr','qual','subj','doj','cf','ct','dob','upi','photo'])if(u[k]!==undefined)keep[k]=u[k];keep.alt=alt;
+  await updateDoc(doc(fs,'users',nu.id),keep);
+  if(role==='parent'){
+   for(const s of STU.filter(s=>s.parentPhone===P))await updateDoc(doc(fs,'students',s.id),{parentPhone:N,parentName:nm});
+   for(const c of ['att','marks','remarks']){const q=await getDocs(query(collection(fs,c),where('parentPhone','==',P)));for(const d of q.docs)await updateDoc(d.ref,{parentPhone:N})}
+  }else if(u){
+   const sd=await getDoc(doc(fs,'sal',u.id));if(sd.exists())await setDoc(doc(fs,'sal',nu.id),sd.data());
+   const q=await getDocs(query(collection(fs,'satt'),where('uid','==',u.id)));for(const d of q.docs){const x=d.data();await setDoc(doc(fs,'satt',(x.date||d.id.split('_')[0])+'_'+nu.id),{...x,uid:nu.id});await deleteDoc(d.ref)}
+   const q2=await getDocs(query(collection(fs,'leaves'),where('uid','==',u.id)));for(const d of q2.docs)await updateDoc(d.ref,{uid:nu.id});
+  }
+  try{const ip=await getDoc(doc(fs,'idproof',P));if(ip.exists()){await setDoc(doc(fs,'idproof',N),ip.data());await deleteDoc(doc(fs,'idproof',P))}}catch(e){}
+  for(const x of old)await deleteDoc(doc(fs,'users',x.id));
+  await loadStu();
+  const txt='Y Axis Tuition Centre\n'+T('Login link','உள்நுழைவு இணைப்பு')+': https://yaxistuition.com/app\n'+T('User name (mobile)','பயனர் பெயர் (மொபைல்)')+': '+N+'\nPIN: '+pin;
+  window.__msg47=txt;
+  modal(`<div style="font-weight:800;font-size:16px">✅ ${T('Mobile changed — new PIN','மொபைல் மாற்றப்பட்டது — புதிய PIN')}</div><div class="mut">${esc(nm)} · ${esc(N)}</div><div style="font-size:34px;font-weight:800;letter-spacing:6px;text-align:center;margin:14px 0;color:#1B3F8F">${pin}</div><div class="mut" style="text-align:center">${T('Shown only now. Share it with them.','இப்போது மட்டுமே தெரியும். அவர்களுக்குப் பகிரவும்.')}</div><div style="display:flex;gap:8px;margin-top:12px"><a class="btn" style="flex:1;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/91${esc(N)}?text=${encodeURIComponent(txt)}">WhatsApp</a><button class="btn gr" style="flex:1" onclick="navigator.clipboard&&navigator.clipboard.writeText(window.__msg47);this.textContent='✔'">${T('Copy','நகல்')}</button></div><button class="btn gr" style="width:100%;margin-top:8px" onclick="document.getElementById('ed47').remove();window.YX.tab('acc')">${T('Close','மூடு')}</button>`);
+ }catch(e){msg(errText(e))}
+}
+const ebtn=(ph,role)=>`<button class="btn sm gr e47b" style="margin:8px 0 0;width:100%" onclick="window.YX.edOpen('${ph}','${role}')">✏️ ${T('Edit name / mobile','பெயர் / மொபைல் திருத்து')}</button>`;
+new MutationObserver(()=>{try{
+ if(!ME||ME.role!=='owner')return;
+ const c=document.getElementById('pcard');
+ if(c&&!c.querySelector('.e47b')){const t=(c.querySelector('a[href^="tel:"]')||{}).textContent,m=/(\d{10})/.exec(t||'');const b=[...c.querySelectorAll('button')].pop();if(m&&b)b.insertAdjacentHTML('beforebegin',ebtn(m[1],'parent'))}
+ const t=document.getElementById('tm44');
+ if(t&&!t.querySelector('.e47b')){const b=t.querySelector('button');const m=/manageAcc\('(\d{10})'/.exec(b?b.getAttribute('onclick'):'');if(m)t.insertAdjacentHTML('beforeend',ebtn(m[1],'teacher'))}
+}catch(e){}}).observe(document.body,{childList:true,subtree:true});
+setTimeout(()=>{
+ Object.assign(window.YX,{edOpen:openEdit,edSave});
+ const _e=window.YX.eaDo;
+ window.YX.eaDo=async function(k){const r=await _e.apply(this,arguments);if(k==='sdel'){try{await cleanOrphans()}catch(e){}}return r};
+},270);
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
