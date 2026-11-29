@@ -2940,6 +2940,8 @@ setTimeout(function w(n){
   const q=await getDocs(query(collection(fs,'satt'),where('date','<',cut)));
   for(const d of q.docs)await deleteDoc(d.ref)}catch(e){}})()},9000);
 }
+/* ===== Stage 56: register the service worker on every load (needed for install) ===== */
+try{if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('/app/sw.js',{scope:'/app/'}).catch(()=>{})})}catch(e){}
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
