@@ -2709,6 +2709,50 @@ payCalc=function(t,m){
 };
 }
 
+/* ===== Stage 49: parent alerts list (check-in/out, leave) + auto push: fee reminder (3rd), weekly & monthly attendance report ===== */
+{
+const _pa49=parAlerts;
+parAlerts=async function(){
+ await _pa49.apply(this,arguments);
+ try{
+  await loadStu();
+  const q=await getDocs(query(collection(fs,'att'),where('parentPhone','==',ME.phone)));const all=[];q.forEach(d=>all.push(d.data()));
+  const from=pAddD(today(),-6);
+  const rows=all.filter(x=>x.date>=from&&STU.some(s=>s.id===x.sid)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  if(!rows.length)return;
+  const h=`<div class="card"><h2>🕘 ${T('Recent attendance','சமீப வருகை')}</h2>${rows.slice(0,14).map(x=>{const s=STU.find(z=>z.id===x.sid)||{};
+   const t=x.st==='A'?`<span class="tag" style="background:#fde8e8;color:#b42323">${T('Absent / Leave','வரவில்லை / விடுப்பு')}</span>`:`<span class="tag ok">${T('In','வருகை')} ${esc(x.in||'—')}${x.out?' · '+T('Out','வெளியேற்றம்')+' '+esc(x.out):''}</span>`;
+   return `<div class="row"><b>${esc(s.name||'')}<br><span class="mut">${fmtD(x.date)}</span></b>${t}</div>`}).join('')}</div>`;
+  const v=$('v');if(v&&!v.querySelector('.rc49'))v.insertAdjacentHTML('afterbegin',h.replace('<div class="card">','<div class="card rc49">'));
+ }catch(e){}
+};
+const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return '1'}},lsS=k=>{try{localStorage.setItem(k,'1')}catch(e){}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function attSum(a,b){const m={};const q=await getDocs(query(collection(fs,'att'),where('date','>=',a),where('date','<=',b)));q.forEach(d=>{const x=d.data();const o=m[x.sid]||(m[x.sid]={p:0,a:0});if(x.st==='A')o.a++;else o.p++});return m}
+async function auto49(){
+ const send=window.__notify;if(!send||!ME||ME.role!=='owner')return;
+ await loadStu();const td=today(),mon=td.slice(0,7),day=+td.slice(8,10);
+ const act=STU.filter(s=>s.active!==false&&s.parentPhone);
+ /* fee reminder: from the 3rd, once per month per student */
+ if(day>=3){
+  const paid={};try{const q=await getDocs(query(collection(fs,'pay'),where('month','==',mon)));q.forEach(d=>{const x=d.data();paid[x.sid]=(paid[x.sid]||0)+(+x.amount||0)})}catch(e){return}
+  for(const s of act){const fee=window.FEEF?window.FEEF(s.cls):0,jm=String(joinD(s)).slice(0,7),k='fee49_'+mon+'_'+s.id;
+   if(fee>0&&mon>jm&&(paid[s.id]||0)<fee&&!lsG(k)){lsS(k);await send([s.parentPhone],'Y Axis – கட்டணம்',s.name+' — இந்த மாத டியூஷன் கட்டணம் இன்னும் செலுத்தப்படவில்லை. தயவுசெய்து மையத்தில் செலுத்தவும்.');await wait(300)}}
+ }
+ /* weekly report: Sunday (or the first open after), once per week */
+ const dow=new Date(td+'T12:00:00+05:30').getDay(),wkKey='wk49_'+pAddD(td,-dow);
+ if(!lsG(wkKey)){lsS(wkKey);
+  try{const a=pAddD(td,-6),m=await attSum(a,td);
+   for(const s of act){const o=m[s.id];if(!o)continue;await send([s.parentPhone],'Y Axis – வாராந்திர அறிக்கை',s.name+' — இந்த வாரம்: '+o.p+' நாள் வந்தார், '+o.a+' நாள் வரவில்லை. முழு அறிக்கையை ஆப்பில் பார்க்கவும்.');await wait(300)}}catch(e){}}
+ /* monthly report: previous month, once */
+ const pm=pAddD(mon+'-01',-1).slice(0,7),moKey='mo49_'+pm;
+ if(!lsG(moKey)){lsS(moKey);
+  try{const m=await attSum(pm+'-01',pm+'-31');
+   for(const s of act){const o=m[s.id];if(!o)continue;await send([s.parentPhone],'Y Axis – மாதாந்திர அறிக்கை',s.name+' — '+pm+' மாதம்: '+o.p+' நாள் வந்தார், '+o.a+' நாள் வரவில்லை. முன்னேற்ற அறிக்கையை ஆப்பில் பார்க்கவும்.');await wait(300)}}catch(e){}}
+}
+setTimeout(()=>{let n=0;const t=setInterval(()=>{n++;if(window.__notify&&typeof ME!=='undefined'&&ME&&ME.role==='owner'){clearInterval(t);auto49().catch(()=>{})}else if(n>40)clearInterval(t)},1500)},280);
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
