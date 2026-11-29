@@ -2739,16 +2739,7 @@ async function auto49(){
   for(const s of act){const fee=window.FEEF?window.FEEF(s.cls):0,jm=String(joinD(s)).slice(0,7),k='fee49_'+mon+'_'+s.id;
    if(fee>0&&mon>jm&&(paid[s.id]||0)<fee&&!lsG(k)){lsS(k);await send([s.parentPhone],'Y Axis – கட்டணம்',s.name+' — இந்த மாத டியூஷன் கட்டணம் இன்னும் செலுத்தப்படவில்லை. தயவுசெய்து மையத்தில் செலுத்தவும்.');await wait(300)}}
  }
- /* weekly report: Sunday (or the first open after), once per week */
- const dow=new Date(td+'T12:00:00+05:30').getDay(),wkKey='wk49_'+pAddD(td,-dow);
- if(!lsG(wkKey)){lsS(wkKey);
-  try{const a=pAddD(td,-6),m=await attSum(a,td);
-   for(const s of act){const o=m[s.id];if(!o)continue;await send([s.parentPhone],'Y Axis – வாராந்திர அறிக்கை',s.name+' — இந்த வாரம்: '+o.p+' நாள் வந்தார், '+o.a+' நாள் வரவில்லை. முழு அறிக்கையை ஆப்பில் பார்க்கவும்.');await wait(300)}}catch(e){}}
- /* monthly report: previous month, once */
- const pm=pAddD(mon+'-01',-1).slice(0,7),moKey='mo49_'+pm;
- if(!lsG(moKey)){lsS(moKey);
-  try{const m=await attSum(pm+'-01',pm+'-31');
-   for(const s of act){const o=m[s.id];if(!o)continue;await send([s.parentPhone],'Y Axis – மாதாந்திர அறிக்கை',s.name+' — '+pm+' மாதம்: '+o.p+' நாள் வந்தார், '+o.a+' நாள் வரவில்லை. முன்னேற்ற அறிக்கையை ஆப்பில் பார்க்கவும்.');await wait(300)}}catch(e){}}
+
 }
 setTimeout(()=>{let n=0;const t=setInterval(()=>{n++;if(window.__notify&&typeof ME!=='undefined'&&ME&&ME.role==='owner'){clearInterval(t);auto49().catch(()=>{})}else if(n>40)clearInterval(t)},1500)},280);
 }
