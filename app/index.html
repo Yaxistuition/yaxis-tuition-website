@@ -2501,6 +2501,36 @@ new MutationObserver(()=>{try{
 }catch(e){}}).observe(document.body,{childList:true});
 }
 
+/* ===== Stage 44: Manage-account shortcuts (parent card, teacher page) + account counts in Edit Accounts ===== */
+{
+const w=ms=>new Promise(r=>setTimeout(r,ms));
+async function manage(ph,k){
+ const c=document.getElementById('pcard');if(c)c.remove();
+ window.YX.tab('acc');
+ for(let i=0;i<30&&!document.getElementById('eaw');i++)await w(150);
+ const d=[...document.querySelectorAll('#v details')][1];if(d)d.open=true;
+ window.YX.eaF(k);await w(500);
+ const r=[...document.querySelectorAll('#eaw tr')].find(x=>x.innerText.includes(ph));
+ if(r){r.scrollIntoView({block:'center'});const o=r.style.outline;r.style.outline='3px solid #1B3F8F';setTimeout(()=>r.style.outline=o,3500)}
+}
+const btn=(ph,k)=>`<button class="btn sm" style="margin:8px 0 0;width:100%" onclick="window.YX.manageAcc('${ph}','${k}')">⚙ ${T('Account: status · New PIN · Deactivate · Delete','கணக்கு: நிலை · புதிய PIN · நிறுத்து · நீக்கு')}</button>`;
+new MutationObserver(()=>{try{
+ if(!ME||ME.role!=='owner')return;
+ const c=document.getElementById('pcard');
+ if(c&&!c.dataset.m44){c.dataset.m44='1';const ph=(c.querySelector('a[href^="tel:"]')||{}).textContent;const m=/(\d{10})/.exec(ph||'');const b=[...c.querySelectorAll('button')].pop();if(m&&b)b.insertAdjacentHTML('beforebegin',btn(m[1],'p'))}
+ const v=document.getElementById('v');
+ if(v&&!document.getElementById('tm44')&&/Personal & payment details|தனிப்பட்ட/.test(v.innerText)&&/Pay salary|சம்பளம்/.test(v.innerText)){
+  const m=/·\s*(\d{10})/.exec(v.innerText);if(m){const h=v.querySelector('.card')||v.firstElementChild;if(h)h.insertAdjacentHTML('afterend',`<div id="tm44">${btn(m[1],'t')}</div>`)}}
+ const e=document.getElementById('eaw');
+ if(e&&!document.getElementById('cnt44')){
+  const on=e.querySelector('.tabs .on');if(on&&/Parents|பெற்றோர்/.test(on.innerText)){
+   const rows=[...e.querySelectorAll('tr')].filter(r=>r.querySelector('button')),ph=new Set(rows.map(r=>(/(\d{10})/.exec(r.innerText)||[])[1]).filter(Boolean));
+   const act=rows.filter(r=>/● (Active|செயலில்)/.test(r.innerText)).length;
+   e.querySelector('.tabs').insertAdjacentHTML('afterend',`<div id="cnt44" class="mut" style="margin:6px 4px">${T('Students','மாணவர்கள்')}: <b>${rows.length}</b> · ${T('Parent accounts','பெற்றோர் கணக்குகள்')}: <b>${ph.size}</b> · ${T('Active','செயலில்')}: <b>${act}</b></div>`)}}
+}catch(e){}}).observe(document.body,{childList:true,subtree:true});
+setTimeout(()=>{window.YX.manageAcc=manage},250);
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
