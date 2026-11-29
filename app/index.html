@@ -2898,6 +2898,48 @@ setTimeout(()=>{const o=window.YX.reqLeave;if(!o)return;window.YX.reqLeave=async
  }catch(e){return alert(errText(e))}
  return o.apply(this,arguments)}},350);
 }
+/* ===== Stage 55: teacher "My sheet" = 6 month buttons -> day-wise month view (absent/present); old months auto-deleted ===== */
+{
+let SMN='';
+const _sa55=V.sa;
+V.sa=async function(){
+ if(ME.role==='owner')return _sa55.apply(this,arguments);
+ await _sa55.apply(this,arguments);
+ try{await mine55()}catch(e){}
+};
+async function mine55(){
+ const card=[...document.querySelectorAll('#v > .card')].find(c=>/My sheet|என் பதிவேடு/.test(c.textContent));if(!card)return;
+ const uid=auth.currentUser.uid,cur=today().slice(0,7),ks=pKeys();if(!SMN||!ks.includes(SMN))SMN=cur;
+ const rec={};const q=await getDocs(query(collection(fs,'satt'),where('uid','==',uid)));q.forEach(d=>{const x=d.data();if(x.date)rec[x.date]=x});
+ let doj='';try{const u=await getDoc(doc(fs,'users',uid));doj=(u.data()||{}).doj||''}catch(e){}
+ try{await loadLv()}catch(e){}try{await loadSet()}catch(e){}
+ const lv={};LV.filter(l=>l.uid===uid&&l.status==='approved').forEach(l=>lv[l.date]=l.type);
+ const td=today(),m=SMN,end=m===cur?td:mEnd(m),days=[];
+ for(let i=1;i<=dim(m);i++){const d=m+'-'+pad(i);if(d>end)break;if(doj&&d<doj)continue;days.push(d)}
+ let P=0,A=0,L=0,rows='';
+ days.forEach(d=>{
+  const r=rec[d],h=HOL.find(x=>x.date===d);let st,i='–',o='–',hr='–',ed='';
+  if(r){P++;st=`<span class="tag ok">${T('Present','வந்தார்')}</span>`;i=hm12(r.in);o=hm12(r.out);hr=hrsT(r.in,r.out);ed=canEditAtt(r)?`<button class="btn sm gr" onclick="window.YX.saEdit('${d}')">✎</button>`:'<span class="mut">🔒</span>'}
+  else if(h)st=`<span class="tag">${T('Holiday','விடுமுறை')}</span>`;
+  else if(SET.sun==='holiday'&&dow(d)===0)st=`<span class="tag">${T('Weekly off','வார விடுமுறை')}</span>`;
+  else if(lv[d]){L++;st=pill(lv[d]==='paid'?'PL':'UL')}
+  else if(d===td)st=`<span class="tag">${T('Not marked','குறிக்கவில்லை')}</span>`;
+  else{A++;st=pill('A')}
+  if(r&&SAE===d&&canEditAtt(r)){rows+=`<tr><td colspan="6"><div style="background:#f3f6fc;border-radius:10px;padding:8px"><b>${esc(wdD(d))}</b><div class="two"><div><label>${T('In','வருகை')}</label><input id="sa_i" type="time" value="${esc(r.in||'')}"></div><div><label>${T('Out','புறப்பாடு')}</label><input id="sa_o" type="time" value="${esc(r.out||'')}"></div></div><div id="m3"></div><div class="two"><button class="btn" onclick="window.YX.saEditSave('${d}')">${T('Save','சேமி')}</button><button class="btn gr" onclick="window.YX.saEdit('')">${T('Cancel','ரத்து')}</button></div></div></td></tr>`}
+  else rows+=`<tr><td>${esc(wdD(d))}</td><td>${st}</td><td>${i}</td><td>${o}</td><td>${hr}</td><td>${ed}</td></tr>`});
+ card.innerHTML=`<b style="font-size:17px">${T('My sheet','என் பதிவேடு')}</b><p class="mut" style="margin:2px 0 6px">${T('Last 6 months. You can change a record only within 24 hours.','கடந்த 6 மாதங்கள். ஒரு பதிவை 24 மணி நேரத்துக்குள் மட்டுமே மாற்ற முடியும்.')}</p>
+ <div class="chips">${ks.map(k=>`<button class="${k===m?'on':''}" onclick="window.YX.saM('${k}')">${mLab(k)}</button>`).join('')}</div>
+ <div class="stats" style="grid-template-columns:repeat(3,1fr);margin:8px 0"><div><b>${P}</b><span>${T('Present','வந்த நாள்')}</span></div><div><b>${L}</b><span>${T('Leave','விடுப்பு')}</span></div><div><b>${A}</b><span>${T('Absent','வராத நாள்')}</span></div></div>
+ <table class="xt"><tr><th>${T('Date','தேதி')}</th><th>${T('Status','நிலை')}</th><th>${T('In','வருகை')}</th><th>${T('Out','புறப்பாடு')}</th><th>${T('Hours','மணி')}</th><th></th></tr>${rows||`<tr><td colspan="6" class="mut">${T('No days yet.','நாட்கள் இல்லை.')}</td></tr>`}</table>`;
+}
+setTimeout(()=>{window.YX.saM=k=>{SMN=k;SAE='';V.sa()}},300);
+// owner: auto-delete teacher attendance older than the last 6 months (current + previous 5)
+setTimeout(function w(n){
+ if(!(window.ME||ME)||!ME||ME.role!=='owner'||!auth.currentUser){if((n||0)<40)setTimeout(()=>w((n||0)+1),1500);return}
+ (async()=>{try{const cut=addM(today().slice(0,7),-5)+'-01';
+  const q=await getDocs(query(collection(fs,'satt'),where('date','<',cut)));
+  for(const d of q.docs)await deleteDoc(d.ref)}catch(e){}})()},9000);
+}
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
