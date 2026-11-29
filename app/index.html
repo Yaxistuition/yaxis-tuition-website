@@ -2942,6 +2942,32 @@ setTimeout(function w(n){
 }
 /* ===== Stage 56: register the service worker on every load (needed for install) ===== */
 try{if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('/app/sw.js',{scope:'/app/'}).catch(()=>{})})}catch(e){}
+/* ===== Stage 57: fix dead notifications — handlers on window.YX never reached the push wrappers. Hook them directly. ===== */
+setTimeout(()=>{
+const Y=window.YX,N=(p,t,b)=>{try{return window.__notify&&window.__notify(p,t,b)}catch(e){}};
+const lockMsg=()=>T('This request is already decided and locked. The teacher must apply again.','இந்தக் கோரிக்கையின் முடிவு ஏற்கெனவே பதிவாகி பூட்டப்பட்டது. மாற்ற ஆசிரியர் மீண்டும் விண்ணப்பிக்க வேண்டும்.');
+const pend=d=>LV.some(l=>l.date===d&&l.status==='pending'&&l.uid===auth.currentUser.uid);
+const allPh=async roles=>{const s=await getDocs(collection(fs,'users')),ph=[];s.forEach(d=>{const u=d.data();if(u.active!==false&&roles.includes(u.role))ph.push(u.phone)});return ph};
+// 1) teacher requests leave -> owner
+{const o=Y.reqLeave;if(o)Y.reqLeave=async function(){const d=gv('lv_d'),had=pend(d);const r=await o.apply(this,arguments);
+ try{if(ME.role!=='owner'&&d&&!had&&pend(d))N([OWNER_PHONE],'Y Axis – விடுப்பு',ME.name+' விடுப்புக் கோரிக்கை — '+d)}catch(e){}return r}}
+// 2) owner decides leave: lock once decided + notify the teacher
+for(const k of ['lvAct2','lvAct']){const o=Y[k];if(!o)continue;Y[k]=async function(id){
+ try{const s=await getDoc(doc(fs,'leaves',id));if(s.exists()&&s.data().status&&s.data().status!=='pending'){alert(lockMsg());try{await V.lv()}catch(e){}return}}catch(e){}
+ const r=await o.apply(this,arguments);
+ try{const s=await getDoc(doc(fs,'leaves',id));const l=s.exists()?s.data():null;
+  if(l&&l.status&&l.status!=='pending'){const u=await getDoc(doc(fs,'users',l.uid));if(u.exists())N([u.data().phone],'Y Axis – விடுப்பு','உங்கள் விடுப்பு ('+l.date+') '+(l.status==='approved'?'ஒப்புதல் அளிக்கப்பட்டது ✔':'நிராகரிக்கப்பட்டது'))}}catch(e){}
+ return r}}
+// 3) teacher saves a student's marks -> owner
+{const o=Y.pgSaveTests;if(o)Y.pgSaveTests=async function(){const sn=(STU.find(x=>x.id===PG.sid)||{}).name||'';const r=await o.apply(this,arguments);
+ try{const e=$('m2');if(ME.role==='teacher'&&!(e&&e.textContent.trim()))N([OWNER_PHONE],'Y Axis – ஒப்புதல்',ME.name+' — '+sn+' மதிப்பெண்களைச் சேமித்தார். ஒப்புதலுக்குப் பார்க்கவும்.')}catch(e){}return r}}
+// 4) owner publishes marks -> parents
+{const o=Y.mpub;if(o)Y.mpub=async function(){const a=(MGV[MGK[MCUR]]||[]).slice();const r=await o.apply(this,arguments);
+ try{if(!a.length)return r;const seen=new Set(),L=[];for(const x of a){const s=STU.find(z=>z.id===x.sid);if(!s||seen.has(s.id))continue;seen.add(s.id);L.push(()=>N([x.parentPhone||s.parentPhone],'Y Axis – மதிப்பெண்கள்',s.name+' — புதிய மதிப்பெண் அறிக்கை வெளியிடப்பட்டது. ஆப்பில் பார்க்கவும்.'))}await grp(L)}catch(e){}return r}}
+// 5) owner adds a new notice -> parents + teachers (edit/resend already pushes by itself)
+{const o=Y.addNt;if(o)Y.addNt=async function(){const t=gv('nt'),ed=!!document.querySelector('.cx53');const r=await o.apply(this,arguments);
+ try{const e=$('m2');if(!ed&&t&&!(e&&e.textContent.trim()))N(await allPh(['parent','teacher']),'Y Axis – அறிவிப்பு',t)}catch(e){}return r}}
+},700);
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
