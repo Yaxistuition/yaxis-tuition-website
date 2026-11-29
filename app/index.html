@@ -2733,15 +2733,13 @@ async function auto49(){
  const send=window.__notify;if(!send||!ME||ME.role!=='owner')return;
  await loadStu();const td=today(),mon=td.slice(0,7),day=+td.slice(8,10);
  const act=STU.filter(s=>s.active!==false&&s.parentPhone);
- /* fee reminder: from the 3rd, once per month per student */
- if(day>=3){
-  const paid={};try{const q=await getDocs(query(collection(fs,'pay'),where('month','==',mon)));q.forEach(d=>{const x=d.data();paid[x.sid]=(paid[x.sid]||0)+(+x.amount||0)})}catch(e){return}
-  for(const s of act){const fee=window.FEEF?window.FEEF(s.cls):0,jm=String(joinD(s)).slice(0,7),k='fee49_'+mon+'_'+s.id;
-   if(fee>0&&mon>jm&&(paid[s.id]||0)<fee&&!lsG(k)){lsS(k);await send([s.parentPhone],'Y Axis – கட்டணம்',s.name+' — இந்த மாத டியூஷன் கட்டணம் இன்னும் செலுத்தப்படவில்லை. தயவுசெய்து மையத்தில் செலுத்தவும்.');await wait(300)}}
- }
-
+ /* fee reminder snapshot: the server schedule (3rd, 10:00 IST) reads this list */
+ const paid={};try{const q=await getDocs(query(collection(fs,'pay'),where('month','==',mon)));q.forEach(d=>{const x=d.data();paid[x.sid]=(paid[x.sid]||0)+(+x.amount||0)})}catch(e){return}
+ const items=[];for(const s of act){const fee=window.FEEF?window.FEEF(s.cls):0,jm=String(joinD(s)).slice(0,7);if(fee>0&&mon>jm&&(paid[s.id]||0)<fee)items.push({p:s.parentPhone,n:s.name})}
+ const tk=await auth.currentUser.getIdToken();
+ await fetch('https://yaxis-push.yaxistuitioncentre.workers.dev/snap',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:tk,month:mon,items})});
 }
-setTimeout(()=>{let n=0;const t=setInterval(()=>{n++;if(window.__notify&&typeof ME!=='undefined'&&ME&&ME.role==='owner'){clearInterval(t);auto49().catch(()=>{})}else if(n>40)clearInterval(t)},1500)},280);
+setTimeout(()=>{let n=0;const t=setInterval(()=>{n++;if(window.__notify&&typeof ME!=='undefined'&&ME&&ME.role==='owner'){clearInterval(t);auto49().catch(()=>{});setInterval(()=>auto49().catch(()=>{}),1200000)}else if(n>40)clearInterval(t)},1500)},280);
 }
 
 /* ===== Stage 22: push notifications ===== */
