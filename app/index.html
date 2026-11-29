@@ -2549,6 +2549,64 @@ mkUser=async function(ph,name,role,v,pin0){
 };
 }
 
+/* ===== Stage 46: date / month / time pickers as simple scroll-select lists (no calendar popup) ===== */
+{
+document.head.insertAdjacentHTML('beforeend','<style>.dps{display:flex;gap:6px;flex-wrap:nowrap;align-items:center;width:100%}.dps select{flex:1 1 0;min-width:0;padding:10px 6px;margin:0}.dps select.dy{flex:1.2 1 0}.dps select.dm{flex:1.8 1 0}</style>');
+const MEN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MTA=['ஜன','பிப்','மார்','ஏப்','மே','ஜூன்','ஜூலை','ஆக','செப்','அக்','நவ','டிச'];
+const mn=i=>T(MEN[i],MTA[i]);
+const p2=n=>String(n).padStart(2,'0');
+const opt=(v,t,sel)=>`<option value="${v}"${sel?' selected':''}>${t}</option>`;
+function build(inp){
+ if(inp.dataset.dps)return;inp.dataset.dps='1';
+ const type=inp.type,tdy=new Date(),cy=tdy.getFullYear();
+ const mnA=inp.getAttribute('min')||'',mxA=inp.getAttribute('max')||'';
+ let y0=mnA?+mnA.slice(0,4):cy-80,y1=mxA?+mxA.slice(0,4):cy+5;if(y1<y0)y1=y0;
+ const w=document.createElement('div');w.className='dps';
+ const nat=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+ let S;
+ const years=()=>{let h=opt('',T('Year','வருடம்'));for(let y=y1;y>=y0;y--)h+=opt(y,y);return h};
+ if(type==='date'){
+  S={d:document.createElement('select'),m:document.createElement('select'),y:document.createElement('select')};
+  S.d.className='dd';S.m.className='dm';S.y.className='dy';
+  S.d.innerHTML=opt('',T('Day','நாள்'))+Array.from({length:31},(_,i)=>opt(p2(i+1),i+1)).join('');
+  S.m.innerHTML=opt('',T('Month','மாதம்'))+MEN.map((_,i)=>opt(p2(i+1),mn(i))).join('');
+  S.y.innerHTML=years();w.append(S.d,S.m,S.y);
+ }else if(type==='month'){
+  S={m:document.createElement('select'),y:document.createElement('select')};S.m.className='dm';S.y.className='dy';
+  S.m.innerHTML=opt('',T('Month','மாதம்'))+MEN.map((_,i)=>opt(p2(i+1),mn(i))).join('');S.y.innerHTML=years();w.append(S.m,S.y);
+ }else{
+  S={h:document.createElement('select'),n:document.createElement('select')};
+  S.h.innerHTML=opt('',T('Hour','மணி'))+Array.from({length:24},(_,i)=>opt(p2(i),p2(i))).join('');
+  S.n.innerHTML=opt('',T('Min','நிமி'))+Array.from({length:60},(_,i)=>opt(p2(i),p2(i))).join('');w.append(S.h,S.n);
+ }
+ const read=()=>{
+  if(type==='date'){const{d,m,y}=S;if(!d.value||!m.value||!y.value)return '';return y.value+'-'+m.value+'-'+d.value}
+  if(type==='month'){return S.m.value&&S.y.value?S.y.value+'-'+S.m.value:''}
+  return S.h.value&&S.n.value?S.h.value+':'+S.n.value:'';
+ };
+ const show=v=>{
+  v=String(v||'');
+  if(type==='date'){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v);if(m&&![...S.y.options].some(o=>o.value===m[1]))S.y.insertAdjacentHTML('beforeend',opt(m[1],m[1]));S.y.value=m?m[1]:'';S.m.value=m?m[2]:'';S.d.value=m?m[3]:''}
+  else if(type==='month'){const m=/^(\d{4})-(\d{2})/.exec(v);if(m&&![...S.y.options].some(o=>o.value===m[1]))S.y.insertAdjacentHTML('beforeend',opt(m[1],m[1]));S.y.value=m?m[1]:'';S.m.value=m?m[2]:''}
+  else{const m=/^(\d{2}):(\d{2})/.exec(v);S.h.value=m?m[1]:'';S.n.value=m?m[2]:''}
+ };
+ const fire=()=>{nat.set.call(inp,read());inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))};
+ Object.values(S).forEach(s=>s.addEventListener('change',e=>{
+  e.stopPropagation();
+  if(type==='date'&&S.y.value&&S.m.value&&S.d.value){const last=new Date(+S.y.value,+S.m.value,0).getDate();if(+S.d.value>last)S.d.value=p2(last)}
+  fire();
+ }));
+ Object.defineProperty(inp,'value',{configurable:true,get(){return nat.get.call(this)},set(v){nat.set.call(this,v);show(v)}});
+ show(nat.get.call(inp));
+ if(type==='date'&&!nat.get.call(inp)&&!inp.dataset.empty){}
+ inp.style.display='none';inp.insertAdjacentElement('afterend',w);
+}
+let busy=0;
+function scan(){if(busy)return;busy=1;requestAnimationFrame(()=>{busy=0;try{document.querySelectorAll('input[type=date],input[type=month],input[type=time]').forEach(build)}catch(e){}})}
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+scan();
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
