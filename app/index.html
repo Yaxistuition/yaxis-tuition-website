@@ -2775,6 +2775,42 @@ let tm=null;const sched=()=>{clearTimeout(tm);tm=setTimeout(fix,150)};
 setTimeout(()=>{new MutationObserver(m=>{if(m.some(x=>!(x.target&&x.target.closest&&x.target.closest('#own50'))))sched()}).observe(document.getElementById('app')||document.body,{childList:true,subtree:true})},300);
 }
 
+/* ===== Stage 51: notices auto-expire after 7 days; teachers/parents can hide a notice (✕ or swipe right) ===== */
+{
+const KEY='nthide51';
+const hid=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}};
+const hide=id=>{try{const a=hid();if(!a.includes(id)){a.push(id);localStorage.setItem(KEY,JSON.stringify(a.slice(-300)))}}catch(e){}};
+const _ln=loadNot;
+loadNot=async function(){
+ await _ln.apply(this,arguments);
+ try{
+  const lim=pAddD(today(),-7),old=NOT.filter(n=>(n.date||'')<lim);
+  NOT=NOT.filter(n=>(n.date||'')>=lim);
+  if(ME&&ME.role==='owner'){old.forEach(n=>{deleteDoc(doc(fs,'notices',n.id)).catch(()=>{})})}
+  else{const h=hid();NOT=NOT.filter(n=>!h.includes(n.id))}
+ }catch(e){}
+};
+const css=document.createElement('style');
+css.textContent='.nx51{position:absolute;top:6px;right:4px;border:0;background:#eef3fb;color:#667394;width:28px;height:28px;border-radius:50%;font-size:14px;line-height:28px;padding:0;cursor:pointer}.nr51{position:relative;padding-right:36px;transition:transform .2s,opacity .2s}';
+document.head.appendChild(css);
+const gone=(row,n)=>{hide(n.id);NOT=NOT.filter(x=>x.id!==n.id);row.style.transform='translateX(110%)';row.style.opacity='0';const cd=row.closest('.card');setTimeout(()=>{row.remove();if(cd&&!cd.querySelector('.row'))cd.remove()},200)};
+const scan=()=>{
+ if(!ME||ME.role==='owner')return;
+ document.querySelectorAll('#v .row[style*="display:block"]').forEach(row=>{
+  if(row.dataset.nt51||!/👤/.test(row.innerText))return;
+  const t=(row.querySelector('b')||{}).textContent||'';
+  const n=NOT.find(x=>x.title===t&&row.innerText.includes(fmtD(x.date||today())));
+  if(!n)return;
+  row.dataset.nt51='1';row.classList.add('nr51');
+  const b=document.createElement('button');b.className='nx51';b.textContent='✕';b.title=T('Hide','மறை');b.onclick=e=>{e.stopPropagation();gone(row,n)};row.appendChild(b);
+  let x0=0,y0=0;
+  row.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  row.addEventListener('touchend',e=>{const c=e.changedTouches[0];if(c.clientX-x0>80&&Math.abs(c.clientY-y0)<40)gone(row,n)},{passive:true});
+ });
+};
+setTimeout(()=>{let tm=null;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,100)}).observe(document.getElementById('app')||document.body,{childList:true,subtree:true})},310);
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
