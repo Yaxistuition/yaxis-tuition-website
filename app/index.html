@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="ta" translate="no"><head><meta charset="utf-8"><link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://identitytoolkit.googleapis.com"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><meta name="google" content="notranslate">
+<html lang="ta" translate="no"><head>
+<link rel="manifest" href="/app/manifest.webmanifest"><meta charset="utf-8"><link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://identitytoolkit.googleapis.com"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12306B">
 <title>Y Axis Tuition – App</title>
@@ -1700,11 +1701,10 @@ async function pwaSetup(){
    d=c.toDataURL('image/png');try{localStorage.setItem('yxicon5',d)}catch(e){}
   }
   const s192=await scaledIcon(d,192),s180=await scaledIcon(d,180);
-  document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"],link[rel="manifest"]').forEach(e=>e.remove());
+  document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(e=>e.remove());
   const add=(rel,a)=>{const l=document.createElement('link');l.rel=rel;for(const k in a)l.setAttribute(k,a[k]);document.head.appendChild(l)};
   add('icon',{type:'image/png',href:s192});add('apple-touch-icon',{sizes:'180x180',href:s180});
   const m={name:'Y Axis Tuition',short_name:'Y Axis',start_url:location.origin+'/app/',scope:location.origin+'/app/',display:'standalone',background_color:'#ffffff',theme_color:'#12306B',icons:[{src:s192,sizes:'192x192',type:'image/png',purpose:'any'},{src:d,sizes:'512x512',type:'image/png',purpose:'any'},{src:d,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
-  add('manifest',{href:URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}))});
   [['apple-mobile-web-app-capable','yes'],['mobile-web-app-capable','yes'],['apple-mobile-web-app-title','Y Axis']].forEach(([n,v])=>{if(!document.querySelector('meta[name="'+n+'"]')){const e=document.createElement('meta');e.name=n;e.content=v;document.head.appendChild(e)}});
  }catch(e){window.__pwaErr=String(e)}
 }
