@@ -2742,6 +2742,38 @@ async function auto49(){
 setTimeout(()=>{let n=0;const t=setInterval(()=>{n++;if(window.__notify&&typeof ME!=='undefined'&&ME&&ME.role==='owner'){clearInterval(t);auto49().catch(()=>{});setInterval(()=>auto49().catch(()=>{}),1200000)}else if(n>40)clearInterval(t)},1500)},280);
 }
 
+/* ===== Stage 50: Edit Accounts — Owner tab shows only the owner's own profile; Teachers tab no profiles; Parents tab no profile list (student photos stay) ===== */
+{
+let OWN=null,busy=false;
+const own=async()=>{if(OWN)return OWN;try{const q=await getDocs(query(collection(fs,'users'),where('role','==','owner')));q.forEach(d=>{if(!OWN)OWN={id:d.id,...d.data()}})}catch(e){}return OWN};
+const fix=async()=>{
+ if(busy)return;busy=true;
+ try{
+  const w=document.getElementById('eaw'),il=document.getElementById('il2');
+  if(!w||!il){return}
+  const idx=[...w.querySelectorAll('.tabs button')].findIndex(b=>b.classList.contains('on')),mode=['o','t','p'][idx]||'o';
+  const h2=il.previousElementSibling&&il.previousElementSibling.tagName==='H2'?il.previousElementSibling:null;
+  const ur=[...il.querySelectorAll(':scope > .row')].filter(r=>r.innerHTML.includes("xPh('u'"));
+  const xi=[...il.querySelectorAll(':scope > div[id^="xi_"]')];
+  const sh=il.querySelector(':scope > h2'),sr=[...il.querySelectorAll(':scope > .row')].filter(r=>r.innerHTML.includes("xPh('s'"));
+  const dsp=(a,on)=>a.forEach(e=>e.style.display=on?'':'none');
+  dsp(ur,false);dsp(xi,false);
+  if(h2)h2.style.display='none';
+  const stuOn=mode==='p';
+  if(sh)sh.style.display=stuOn?'':'none';dsp(sr,stuOn);
+  if(il.firstChild&&il.childNodes.length===1&&il.textContent.trim()==='…'){}
+  let b=document.getElementById('own50');
+  if(mode!=='o'){if(b)b.remove();return}
+  const o=await own();if(!o)return;
+  if(!b){b=document.createElement('div');b.id='own50';il.insertAdjacentElement('beforebegin',b)}
+  const html=`<h2 style="font-size:16px">${T('Owner profile — photo, details, ID','உரிமையாளர் சுயவிவரம் — புகைப்படம், விவரங்கள், ID')}</h2><div class="row">${avh(o.photo,o.name)}<b>${esc(o.name||'')}<br><span class="mut">${esc(o.phone||'')} · owner${o.alt?' · '+T('Alt','மாற்று')+': '+esc(o.alt):''}${o.addr?'<br>'+esc(o.addr):''}${o.qual?'<br>'+esc(o.qual):''}</span></b><button class="btn sm gr" onclick="window.YX.xPh('u','${o.id}')">📷</button><button class="btn sm gr" onclick="window.YX.xId('${esc(o.phone)}')">🪪</button></div><div id="xi_${esc(o.phone)}"></div>`;
+  if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html}
+ }catch(e){}finally{busy=false}
+};
+let tm=null;const sched=()=>{clearTimeout(tm);tm=setTimeout(fix,150)};
+setTimeout(()=>{new MutationObserver(m=>{if(m.some(x=>!(x.target&&x.target.closest&&x.target.closest('#own50'))))sched()}).observe(document.getElementById('app')||document.body,{childList:true,subtree:true})},300);
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
