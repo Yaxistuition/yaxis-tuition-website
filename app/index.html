@@ -2703,7 +2703,7 @@ payCalc=function(t,m){
   const pres=new Set(SATM.filter(x=>x.uid===t.uid&&x.date.startsWith(m)).map(x=>x.date));
   const lvd={};LV.filter(l=>l.uid===t.uid&&l.status==='approved'&&l.date.startsWith(m)).forEach(l=>lvd[l.date]=l.type);
   const present=past.filter(d=>pres.has(d)).length,pl=past.filter(d=>!pres.has(d)&&lvd[d]==='paid').length,ul=past.filter(d=>!pres.has(d)&&lvd[d]==='unpaid').length,ua=past.filter(d=>!pres.has(d)&&!lvd[d]).length;
-  const daily=r.div?sal/r.div:0,dedU=Math.round(daily*ul),dedA=Math.round(daily*ua),dedP=Math.round(daily*pre),ded=Math.min(sal,dedU+dedA+dedP);
+  const daily=r.div?sal/r.div:0,dedU=Math.round(daily*ul),dedA=Math.round(daily*ua),dedP=wd.length?Math.round(sal*pre/wd.length):0,ded=Math.min(sal,dedU+dedA+dedP);
   return {...r,present,pl,ul,ua,dedU,dedA,pre,ded,pay:Math.max(0,Math.round(sal-ded)),rows:past.map(d=>({d,e:SATM.find(x=>x.uid===t.uid&&x.date===d),st:pres.has(d)?'P':lvd[d]==='paid'?'PL':lvd[d]==='unpaid'?'UL':'A'}))};
  }catch(e){return r}
 };
