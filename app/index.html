@@ -579,7 +579,7 @@ const feeHtml=s=>{return '';
 async function loadNot(){try{const q=await getDocs(collection(fs,'notices'));NOT=[];q.forEach(d=>NOT.push({id:d.id,...d.data()}));NOT.sort((a,b)=>(a.date||'')<(b.date||'')?1:-1)}catch(e){NOT=[]}}
 async function ntCard(){
  await loadNot();if(!NOT.length)return '';
- return `<div class="card"><h2>${T('Notices','அறிவிப்புகள்')}</h2>${NOT.slice(0,5).map(n=>`<div class="row" style="display:block"><b>${esc(n.title)}</b> <span class="mut">${fmtD(n.date)}</span><br><span style="white-space:pre-wrap">${esc(n.body||'')}</span></div>`).join('')}</div>`;
+ return `<div class="card"><h2>${T('Notices','அறிவிப்புகள்')}</h2>${NOT.slice(0,5).map(n=>`<div class="row" style="display:block"><b>${esc(n.title)}</b> <span class="mut">${fmtD(n.date)}</span> <span class="tag">👤 ${T('Owner','உரிமையாளர்')}</span><br><span style="white-space:pre-wrap">${esc(n.body||'')}</span></div>`).join('')}</div>`;
 }
 V.nt=async()=>{
  await loadNot();
@@ -854,7 +854,7 @@ async function parAlerts(){
  try{const q=await getDocs(query(collection(fs,'marks'),where('parentPhone','==',ME.phone),where('pub','==',true)));const mk=[];q.forEach(d=>mk.push(d.data()));mk.sort((a,b)=>(a.date||'')<(b.date||'')?1:-1);
   if(mk.length)h+=`<div class="card"><h2>📝 ${T('Latest results','சமீபத்திய முடிவுகள்')}</h2>${mk.slice(0,6).map(x=>{const s=STU.find(z=>z.id===x.sid);return `<div class="row"><b>${esc(s?s.name:'')}<br><span class="mut">${esc(x.exam||'')} · ${esc(x.subject||'')}</span></b><span class="tag ok">${x.ab?'A':esc(x.m)+'/'+esc(x.max)}</span></div>`}).join('')}</div>`}catch(e){}
  await loadNot();
- h+=NOT.length?`<div class="card"><h2>📢 ${T('Notices','அறிவிப்புகள்')}</h2>${NOT.slice(0,15).map(n=>`<div class="row" style="display:block"><b>${esc(n.title)}</b> <span class="mut">${fmtD(n.date)}</span><br><span style="white-space:pre-wrap">${esc(n.body||'')}</span></div>`).join('')}</div>`:'';
+ h+=NOT.length?`<div class="card"><h2>📢 ${T('Notices','அறிவிப்புகள்')}</h2>${NOT.slice(0,15).map(n=>`<div class="row" style="display:block"><b>${esc(n.title)}</b> <span class="mut">${fmtD(n.date)}</span> <span class="tag">👤 ${T('Owner','உரிமையாளர்')}</span><br><span style="white-space:pre-wrap">${esc(n.body||'')}</span></div>`).join('')}</div>`:'';
  $('v').innerHTML=h||alc('✅',T('No alerts right now.','இப்போது அறிவிப்புகள் இல்லை.'));
 }
 /* ---- settings ---- */
@@ -1647,7 +1647,7 @@ navItems=function(){return _nv16().filter(x=>x[0]!=='ex')};
 const hm12=s=>{if(!s)return '–';const [h,m]=s.split(':').map(Number);return ((h%12)||12)+':'+String(m).padStart(2,'0')+' '+(h>=12?'PM':'AM')};
 const hmMin=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
 const hrsT=(a,b)=>{if(!a||!b)return '–';const d=hmMin(b)-hmMin(a);return d<0?'–':Math.floor(d/60)+'h '+String(d%60).padStart(2,'0')+'m'};
-const canEditAtt=r=>Date.now()-new Date(r.date+'T'+(r.in||'00:00')+':00+05:30').getTime()<=864e5;
+const canEditAtt=r=>Date.now()-new Date(r.date+'T'+(r.in||'00:00')+':00+05:30').getTime()<=2592e5;
 let SAE='';
 const _sa16=V.sa;
 V.sa=async()=>{
@@ -1658,7 +1658,7 @@ V.sa=async()=>{
  const st=!me?`<span class="tag">${T('Not marked','குறிக்கவில்லை')}</span>`:`<span class="tag ok">${T('In','வருகை')} ${hm12(me.in)}${me.out?' → '+T('Out','புறப்பாடு')+' '+hm12(me.out):''}</span>`;
  let h=hol?`<div class="card" style="border:2px solid var(--acc)"><b>${T('Holiday today','இன்று விடுமுறை')}: ${esc(hol.name)}</b></div>`:'';
  h+=`<div class="card"><b style="font-size:18px">${T('Today','இன்று')} · ${esc(wdD(today()))}</b><p style="margin:8px 0">${st}</p><div class="two"><button class="btn" ${me?'disabled':''} onclick="window.YX.saIn()">📍 ${T('Check-in','வருகை')}</button><button class="btn gr" ${!me||me.out?'disabled':''} onclick="window.YX.saOut()">⏏ ${T('Check-out','புறப்பாடு')}</button></div><div id="m2"></div><p class="mut" style="margin:8px 0 0">📍 ${T('Check-in/out works only within '+rad+' m of the tuition centre.','வருகை/புறப்பாடு டியூஷன் மையத்திலிருந்து '+rad+' மீட்டருக்குள் மட்டுமே பதிவாகும்.')}</p></div>
- <div class="card" style="overflow-x:auto"><b style="font-size:17px">${T('My sheet','என் பதிவேடு')}</b><p class="mut" style="margin:2px 0 6px">${T('You can change a record only within 24 hours.','ஒரு பதிவை 24 மணி நேரத்திற்குள் மட்டுமே மாற்ற முடியும்.')}</p><table class="xt"><tr><th>${T('Date','தேதி')}</th><th>${T('In','வருகை')}</th><th>${T('Out','புறப்பாடு')}</th><th>${T('Hours','மணி')}</th><th></th></tr>`;
+ <div class="card" style="overflow-x:auto"><b style="font-size:17px">${T('My sheet','என் பதிவேடு')}</b><p class="mut" style="margin:2px 0 6px">${T('You can change a record only within 3 days.','ஒரு பதிவை 3 நாட்களுக்குள் மட்டுமே மாற்ற முடியும்.')}</p><table class="xt"><tr><th>${T('Date','தேதி')}</th><th>${T('In','வருகை')}</th><th>${T('Out','புறப்பாடு')}</th><th>${T('Hours','மணி')}</th><th></th></tr>`;
  rec.slice(0,31).forEach(r=>{
   const ed=canEditAtt(r);
   if(SAE===r.date&&ed)h+=`<tr><td colspan="5"><div style="background:#f3f6fc;border-radius:10px;padding:8px"><b>${esc(wdD(r.date))}</b><div class="two"><div><label>${T('In','வருகை')}</label><input id="sa_i" type="time" value="${esc(r.in||'')}"></div><div><label>${T('Out','புறப்பாடு')}</label><input id="sa_o" type="time" value="${esc(r.out||'')}"></div></div><div id="m3"></div><div class="two"><button class="btn" onclick="window.YX.saEditSave('${r.date}')">${T('Save','சேமி')}</button><button class="btn gr" onclick="window.YX.saEdit('')">${T('Cancel','ரத்து')}</button></div></div></td></tr>`;
@@ -1672,7 +1672,7 @@ async function saEditSave(d){
  if(o&&hmMin(o)<hmMin(i))return m3(T('Out-time must be after in-time.','புறப்பாடு நேரம் வருகைக்குப் பின் இருக்க வேண்டும்.'));
  try{
   const s=await getDoc(doc(fs,'satt',d+'_'+uid));const r=s.exists()?s.data():null;
-  if(!r||!canEditAtt(r))return m3(T('This record is older than 24 hours and is locked.','இந்தப் பதிவு 24 மணி நேரத்திற்கு மேல் பழையது — பூட்டப்பட்டது.'));
+  if(!r||!canEditAtt(r))return m3(T('This record is older than 3 days and is locked. Ask the owner.','இந்தப் பதிவு 3 நாட்களுக்கு மேல் பழையது — பூட்டப்பட்டது. உரிமையாளரிடம் கேட்கவும்.'));
   await setDoc(doc(fs,'satt',d+'_'+uid),{uid,name:ME.name,date:d,in:i,out:o||null,lat:r.lat==null?null:r.lat,lng:r.lng==null?null:r.lng,dist:r.dist==null?null:r.dist,edited:true});
   SAE='';await V.sa();
  }catch(e){m3(errText(e))}
@@ -2233,6 +2233,69 @@ viewHome=async function(){
 };
 }
 
+/* ===== Stage 39: tap-to-edit attendance grid (owner any date, teacher 3 days) ===== */
+{
+const lockT=d=>ME.role==='teacher'&&d<pAddD(today(),-3);
+const ndn=()=>window.__notify||(()=>{});
+let POP=null;
+const closePop=()=>{const p=document.getElementById('apop');if(p)p.remove();POP=null};
+function decorate(){
+ const root=document.querySelector('.ag');if(!root)return;
+ const mb=document.querySelector('.mchips button.on');let m=null;
+ if(mb){const x=(mb.getAttribute('onclick')||'').match(/'(\d{4}-\d{2})'/);if(x)m=x[1]}
+ if(!m)m=today().slice(0,7);
+ const act=STU.filter(s=>s.active!==false);let cls='';
+ root.querySelectorAll('tr').forEach(tr=>{
+  if(tr.classList.contains('cl')){const x=tr.textContent.match(/(\d+)\s*$/);cls=x?x[1]:'';return}
+  const nc=tr.querySelector('td.n');if(!nc)return;
+  const nm=nc.textContent.trim(),s=act.find(z=>z.name===nm&&String(z.cls)===String(cls))||act.find(z=>z.name===nm);if(!s)return;
+  [...tr.children].slice(1).forEach((td,i)=>{const d=m+'-'+String(i+1).padStart(2,'0');if(d>today())return;td.dataset.s=s.id;td.dataset.d=d;td.style.cursor='pointer'})
+ });
+ if(!root.nextElementSibling||!root.nextElementSibling.classList.contains('tapnote'))root.insertAdjacentHTML('afterend',`<p class="mut tapnote">👆 ${ME.role==='owner'?T('Tap any P / A cell to change it (any date).','எந்த P / A கலத்தையும் தொட்டு மாற்றலாம் (எந்த தேதியும்).'):T('Tap a cell to change it — only the last 3 days.','கலத்தைத் தொட்டு மாற்றலாம் — கடந்த 3 நாட்கள் மட்டும்.')}</p>`);
+}
+async function setCell(sid,d,st){
+ const s=STU.find(x=>x.id===sid);if(!s)return;
+ const td=document.querySelector(`.ag td[data-s="${sid}"][data-d="${d}"]`);
+ try{
+  let old=null;try{const g=await getDoc(doc(fs,'att',d+'_'+sid));if(g.exists())old=g.data()}catch(e){}
+  if(st===''){if(ME.role!=='owner')return;await deleteDoc(doc(fs,'att',d+'_'+sid))}
+  else{
+   const rec={sid,date:d,parentPhone:s.parentPhone||'',by:ME.name,st,in:st==='P'&&old&&old.st==='P'?old.in||null:null,out:st==='P'&&old&&old.st==='P'?old.out||null:null,edited:true,editedBy:ME.name};
+   await setDoc(doc(fs,'att',d+'_'+sid),rec);
+  }
+  if(td){td.className=st;td.textContent=st}
+  closePop();
+  if(ME.role==='teacher'&&d!==today()){try{ndn()([OWNER_PHONE],'Y Axis – வருகை திருத்தம்',ME.name+' — '+s.name+' ('+fmtD(d)+') வருகையை '+(st==='P'?'Present':'Absent')+' என மாற்றினார்')}catch(e){}}
+ }catch(e){alert(errText(e))}
+}
+function openPop(td){
+ closePop();const sid=td.dataset.s,d=td.dataset.d,s=STU.find(x=>x.id===sid);if(!s)return;
+ const r=td.getBoundingClientRect(),lk=lockT(d);
+ const p=document.createElement('div');p.id='apop';
+ p.style.cssText=`position:fixed;z-index:9999;left:${Math.max(8,Math.min(innerWidth-236,r.left-100))}px;top:${Math.min(innerHeight-170,r.bottom+6)}px;width:228px;background:#fff;color:#1a2540;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28);padding:12px;font-size:13px`;
+ p.innerHTML=`<div style="font-weight:700;margin-bottom:2px">${esc(s.name)}</div><div class="mut" style="margin-bottom:8px">${fmtD(d)}</div>`+(lk?`<div style="color:#b42323">🔒 ${T('Older than 3 days — locked. Ask the owner.','3 நாட்களுக்கு மேல் பழையது — பூட்டப்பட்டது. உரிமையாளரிடம் கேட்கவும்.')}</div>`:`<div style="display:flex;gap:6px"><button class="btn sm" style="flex:1;background:#1f9d55" onclick="window.YX.cellSet('${sid}','${d}','P')">✔ ${T('Present','வந்தார்')}</button><button class="btn sm" style="flex:1;background:#d64545" onclick="window.YX.cellSet('${sid}','${d}','A')">✖ ${T('Absent','வரவில்லை')}</button></div>${ME.role==='owner'?`<button class="btn sm gr" style="width:100%;margin-top:6px" onclick="window.YX.cellSet('${sid}','${d}','')">⌫ ${T('Clear','அழி')}</button>`:''}`)+`<button class="btn sm gr" style="width:100%;margin-top:6px" onclick="window.YX.cellClose()">${T('Close','மூடு')}</button>`;
+ document.body.appendChild(p);POP=p;
+}
+document.addEventListener('click',e=>{
+ const td=e.target.closest&&e.target.closest('.ag td[data-s]');
+ if(td){e.stopPropagation();openPop(td);return}
+ if(POP&&!e.target.closest('#apop'))closePop();
+},true);
+const _ar39=attRep;
+attRep=async function(){await _ar39.apply(this,arguments);try{decorate()}catch(e){}};
+const _a39=V.att;
+V.att=async()=>{
+ if(ME.role==='teacher'){
+  await attRep();
+  const v=$('v');const tb=v.querySelector('.tabs');if(tb)tb.remove();
+  const ab=v.querySelector('.ab');if(ab)ab.remove();
+  return;
+ }
+ return _a39();
+};
+setTimeout(()=>Object.assign(window.YX,{cellSet:setCell,cellClose:closePop}),180);
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
@@ -2250,7 +2313,7 @@ const pushSub=async ask=>{
  const r=await post('sub',{sub:s.toJSON()});
  return r.ok?'ok':'err:'+(r.error||'');
 };
-const notify=async(ph,title,body)=>{try{ph=[...new Set((ph||[]).filter(Boolean))].filter(p=>p!==ME.phone);if(ph.length)await post('send',{to:ph,title,body})}catch(e){}};
+const notify=async(ph,title,body)=>{try{ph=[...new Set((ph||[]).filter(Boolean))].filter(p=>p!==ME.phone);const who=ME.role==='owner'?'உரிமையாளர்':ME.role==='teacher'?'ஆசிரியர் '+ME.name:ME.name;if(ph.length)await post('send',{to:ph,title:title+' · '+who,body})}catch(e){}};window.__notify=notify;
 const bar=()=>{
  const old=$('pnb');if(old)old.remove();
  const m=document.querySelector('#app .content main');if(!m||!ME)return;
