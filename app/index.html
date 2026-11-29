@@ -2721,8 +2721,8 @@ parAlerts=async function(){
   const rows=all.filter(x=>x.date>=from&&STU.some(s=>s.id===x.sid)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
   if(!rows.length)return;
   const h=`<div class="card"><h2>🕘 ${T('Recent attendance','சமீப வருகை')}</h2>${rows.slice(0,14).map(x=>{const s=STU.find(z=>z.id===x.sid)||{};
-   const t=x.st==='A'?`<span class="tag" style="background:#fde8e8;color:#b42323">${T('Absent / Leave','வரவில்லை / விடுப்பு')}</span>`:`<span class="tag ok">${T('In','வருகை')} ${esc(x.in||'—')}${x.out?' · '+T('Out','வெளியேற்றம்')+' '+esc(x.out):''}</span>`;
-   return `<div class="row"><b>${esc(s.name||'')}<br><span class="mut">${fmtD(x.date)}</span></b>${t}</div>`}).join('')}</div>`;
+   const tx=x.st==='A'?window.__gm(s,'A',null,1):window.__gm(s,'in',x.in,1)+(x.out?'\n'+window.__gm(s,'out',x.out,1):'');
+   return `<div class="row" style="display:block"><b>${fmtD(x.date)}</b><br><span style="white-space:pre-wrap">${esc(tx)}</span></div>`}).join('')}</div>`;
   const v=$('v');if(v&&!v.querySelector('.rc49'))v.insertAdjacentHTML('afterbegin',h.replace('<div class="card">','<div class="card rc49">'));
  }catch(e){}
 };
@@ -2811,6 +2811,36 @@ const scan=()=>{
 setTimeout(()=>{let tm=null;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,100)}).observe(document.getElementById('app')||document.body,{childList:true,subtree:true})},310);
 }
 
+/* ===== Stage 52: student gender (Boy / Girl) + Tamil attendance messages ("உங்கள் மகன்/மகள் ...") ===== */
+{
+window.__gm=(s,k,t,nf)=>{
+ const w=s.gender==='girl'?'மகள்':s.gender==='boy'?'மகன்':'குழந்தை',n='உங்கள் '+w+' '+s.name,f=nf?'':'\nY Axis டியூஷன் மேலூர் – வருகை பதிவு அறிவிப்பு. நன்றி.';
+ return (k==='A'?n+' இன்று வகுப்புக்கு வரவில்லை.':k==='out'?n+' '+t+' மணிக்கு வகுப்பறையிலிருந்து புறப்பட்டுள்ளார்.':n+' '+t+' மணிக்கு வகுப்பறைக்கு வந்துள்ளார்.')+f};
+const gsel=()=>`<label class="g52l">${T('Gender','பாலினம்')}</label><select class="g52"><option value="">${T('— Select —','— தேர்வு செய்க —')}</option><option value="boy">${T('Boy (son)','ஆண் (மகன்)')}</option><option value="girl">${T('Girl (daughter)','பெண் (மகள்)')}</option></select>`;
+const scan=()=>{document.querySelectorAll('#stb .stbk').forEach(b=>{if(b.querySelector('.g52'))return;const c=b.querySelector('.sc');if(c)c.insertAdjacentHTML('afterend',gsel())})};
+setTimeout(()=>{let tm=null;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,60)}).observe(document.getElementById('app')||document.body,{childList:true,subtree:true})},320);
+const wrap=(name,phId)=>{const o=window.YX[name];if(!o||o.__g52)return;
+ const f=async function(){
+  const rows=[...document.querySelectorAll('#stb .stbk')].map(b=>({n:(b.querySelector('.sn')||{value:''}).value.trim(),g:(b.querySelector('.g52')||{value:''}).value})).filter(x=>x.n);
+  const pp=((document.getElementById(phId)||{}).value||'').trim();
+  if(rows.some(x=>!x.g))return m2(T('Select Boy or Girl for every student.','ஒவ்வொரு மாணவருக்கும் ஆண் / பெண் தேர்வு செய்யவும்.'));
+  const r=await o.apply(this,arguments);
+  try{if(pp&&rows.length){const q=await getDocs(query(collection(fs,'students'),where('parentPhone','==',pp)));for(const d of q.docs){const x=rows.find(z=>z.n===d.data().name);if(x&&d.data().gender!==x.g)await updateDoc(d.ref,{gender:x.g})}await loadStu()}}catch(e){}
+  return r};
+ f.__g52=1;window.YX[name]=f};
+setTimeout(()=>{wrap('mkAcc','np');wrap('stuAdd','spp');
+ const ds=window.YX.pgDetSave;if(ds&&!ds.__g52){const f=async function(){const g=(document.getElementById('d_g')||{}).value,id=PG.sid;await ds.apply(this,arguments);
+  try{if(id&&g!==undefined){const s=STU.find(x=>x.id===id);if(((s&&s.gender)||'')!==g){await updateDoc(doc(fs,'students',id),{gender:g});await loadStu();window.YX.pgTab('det')}}}catch(e){}};f.__g52=1;window.YX.pgDetSave=f}
+},330);
+const _td52=tabDet;
+tabDet=function(s){let h=_td52(s);
+ try{
+  if(PG.ed&&ME.role==='owner')h=h.replace('<div id="m2">',`<label>${T('Gender','பாலினம்')}</label><select id="d_g"><option value="">—</option><option value="boy" ${s.gender==='boy'?'selected':''}>${T('Boy (son)','ஆண் (மகன்)')}</option><option value="girl" ${s.gender==='girl'?'selected':''}>${T('Girl (daughter)','பெண் (மகள்)')}</option></select><div id="m2">`);
+  else h=h.replace('</table>',`<tr><th>${T('Gender','பாலினம்')}</th><td>${s.gender==='girl'?T('Girl','பெண்'):s.gender==='boy'?T('Boy','ஆண்'):'—'}</td></tr></table>`);
+ }catch(e){}
+ return h};
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
@@ -2851,11 +2881,11 @@ const grp=async(arr)=>{for(let i=0;i<arr.length;i+=8)await Promise.all(arr.slice
 const _stM=stMark;
 stMark=async function(sid,kind){const s=STU.find(x=>x.id===sid),b=JSON.stringify(ATT[sid]||null);await _stM.apply(this,arguments);
  try{const a=ATT[sid];if(!s||!a||JSON.stringify(a)===b)return;
-  const m=a.st==='A'?s.name+' — இன்று வரவில்லை (Absent)':kind==='out'?s.name+' — '+a.out+' மணிக்கு வெளியேறினார்':s.name+' — '+a.in+' மணிக்கு வந்தார் ✔';
+  const m=window.__gm(s,a.st==='A'?'A':kind==='out'?'out':'in',kind==='out'?a.out:a.in);
   notify([s.parentPhone],'Y Axis – வருகை',m)}catch(e){}};
 const _so2=stOut2;
 stOut2=async function(list){const b={};list.forEach(s=>{b[s.id]=JSON.stringify(ATT[s.id]||null)});await _so2.apply(this,arguments);
- try{grp(list.filter(s=>s.active!==false&&ATT[s.id]&&JSON.stringify(ATT[s.id])!==b[s.id]).map(s=>()=>{const a=ATT[s.id];return notify([s.parentPhone],'Y Axis – வருகை',a.st==='A'?s.name+' — இன்று வரவில்லை (Absent)':s.name+' — '+a.out+' மணிக்கு வெளியேறினார்')}))}catch(e){}};
+ try{grp(list.filter(s=>s.active!==false&&ATT[s.id]&&JSON.stringify(ATT[s.id])!==b[s.id]).map(s=>()=>{const a=ATT[s.id];return notify([s.parentPhone],'Y Axis – வருகை',window.__gm(s,a.st==='A'?'A':'out',a.out))}))}catch(e){}};
 const _mp=mpub;
 mpub=async function(){const a=(MGV[MGK[MCUR]]||[]).slice();await _mp.apply(this,arguments);
  try{if(TAB!=='home'||!a.length)return;const seen=new Set(),L=[];for(const x of a){const s=STU.find(z=>z.id===x.sid);if(!s||seen.has(s.id))continue;seen.add(s.id);L.push(()=>notify([x.parentPhone||s.parentPhone],'Y Axis – மதிப்பெண்கள்',s.name+' — புதிய மதிப்பெண் அறிக்கை வெளியிடப்பட்டது. ஆப்பில் பார்க்கவும்.'))}grp(L)}catch(e){}};
