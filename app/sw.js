@@ -4,3 +4,4 @@ self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(_){d={title:
  e.waitUntil(self.registration.showNotification(d.title||'Y Axis Tuition',{body:d.body||'',icon:'/assets/images/logo.png',badge:'/assets/images/logo.png',data:{url:d.url||'/app/'}}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||'/app/';
  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{for(const c of l){if(c.url.indexOf('/app')>-1&&'focus' in c)return c.focus()}return self.clients.openWindow(u)}))});
+self.addEventListener('fetch',()=>{});
