@@ -2226,7 +2226,7 @@ viewHome=async function(){
   if(!ME||ME.role==='owner'||ME.role==='parent')return;
   const old=document.getElementById('pfbar');if(old)old.remove();
   if(TAB==='home'||TAB==='prof')return;
-  const m=miss(ME,ME.role);if(!m.length)return;
+  const m=[];if(!ME.photo)m.push(T('Photo','புகைப்படம்'));if(!ME.idd)m.push(T('ID proof','அடையாளச் சான்று'));if(!ME.addr)m.push(T('Address','முகவரி'));if(ME.role==='teacher'){if(!ME.dob)m.push(T('Date of birth','பிறந்த தேதி'));if(!ME.cf)m.push(T('Classes taught','எடுக்கும் வகுப்புகள்'));if(!ME.qual)m.push(T('Qualification','கல்வித் தகுதி'));if(!ME.subj)m.push(T('Subjects','பாடங்கள்'));if(!ME.upi)m.push(T('UPI ID','UPI ஐடி'))}if(!m.length)return;
   const mn=document.querySelector('main'),v=$('v');if(!mn||!v)return;
   v.insertAdjacentHTML('beforebegin',`<div id="pfbar" onclick="window.YX.tab('prof')" style="cursor:pointer;margin:0 0 10px;padding:10px 12px;border:2px solid #d64545;background:#fff5f5;border-radius:12px;color:#b42323;font-size:13.5px"><b>⚠ ${T('Your profile is incomplete','உங்கள் சுயவிவரம் நிறைவடையவில்லை')}</b> — ${m.map(esc).join(', ')} <u>${T('Fill now','இப்போது நிரப்பு')} →</u></div>`);
  }catch(e){}
