@@ -1418,7 +1418,7 @@ function tabTests(s){
  h+=`<div class="card"><table class="xt"><tr><th>${T('Date','தேதி')}</th><th>${T('Subject','பாடம்')}</th><th>${T('Marks','மதிப்பெண்')}</th><th></th></tr>`;
  l.forEach(x=>{
   if(PG.tf===x.id){h+=`<tr><td colspan="4"><div style="background:#f3f6fc;border-radius:10px;padding:8px"><b>${fmtD(x.date)} · ${esc(subN(x.subject))}</b><div class="two"><div><label>${T('Marks (A = absent)','மதிப்பெண் (A = வரவில்லை)')}</label><select id="e_m" class="mk" data-o="e_x">${mkOpts(Number(x.max),x.ab?'A':x.m)}</select></div><div><label>${T('Out of','மொத்தம்')}</label><select id="e_x" onchange="window.YX.pgOut('e_x')">${outOpts(Number(x.max))}</select></div></div><div id="m2"></div><div class="two"><button class="btn" onclick="window.YX.pgSaveEdit('${x.id}')">${T('Save','சேமி')}</button><button class="btn gr" onclick="window.YX.pgTab('tests',false)">${T('Cancel','ரத்து')}</button></div></div></td></tr>`;return}
-  const can=ME.role==='owner'||(!x.pub&&x.date>=pAddD(today(),-3));
+  const can=ME.role==='owner'||(!x.pub&&x.date>=pAddD(today(),-7));
   h+=`<tr><td>${fmtD(x.date)}</td><td>${esc(subN(x.subject))}</td><td>${x.ab?T('Absent','வரவில்லை'):x.m+'/'+x.max+' ('+rnd(pcn(x))+'%)'}<br><span class="tag ${x.pub?'ok':''}">${x.pub?T('Published','வெளியிடப்பட்டது'):T('Waiting for owner','உரிமையாளர் ஒப்புதல்')}</span></td><td style="white-space:nowrap">${can?`<button class="btn sm gr" onclick="window.YX.pgEdit('${x.id}')">✎</button>`:`<span class="mut">🔒</span>`}${ME.role==='owner'?` <button class="btn sm gr" onclick="window.YX.pgDel('${x.id}')">🗑</button>`:''}</td></tr>`});
  if(!l.length)h+=`<tr><td colspan="4" class="mut">${T('No tests yet.','தேர்வுகள் இல்லை.')}</td></tr>`;
  return h+'</table></div>';
@@ -1455,7 +1455,7 @@ async function pgSaveTests(){
  const s=STU.find(x=>x.id===PG.sid);if(!s)return;const g=i=>$(i).value.trim();const d=g('t_d'),mx=Number(g('t_x'));
  if(!d||!(mx>0))return m2(T('Enter date and total marks.','தேதி, மொத்த மதிப்பெண் உள்ளிடவும்.'));
  if(d>today())return m2(T('Date cannot be in the future.','எதிர்கால தேதி கூடாது.'));
- if(ME.role==='teacher'&&d<pAddD(today(),-3))return m2(T('This date is older than 3 days — locked. Ask the owner.','இந்த தேதி 3 நாட்களுக்கு மேல் பழையது — பூட்டப்பட்டது. உரிமையாளரிடம் கேட்கவும்.'));
+ if(ME.role==='teacher'&&d<pAddD(today(),-7))return m2(T('This date is older than 1 week — locked. Ask the owner.','இந்த தேதி 1 வாரத்துக்கு மேல் பழையது — பூட்டப்பட்டது. உரிமையாளரிடம் கேட்கவும்.'));
  const add=[];let bad=false;
  SUBJ(s.cls).forEach((z,i)=>{const v=g('tm_'+i);if(v==='')return;if(/^a$/i.test(v)){add.push({z,m:null,ab:true});return}const n=Number(v);if(!(n>=0&&n<=mx))bad=true;add.push({z,m:n,ab:false})});
  document.querySelectorAll('#xs .xr').forEach(r=>{const z=r.querySelector('.xn').value.trim(),v=r.querySelector('.xv').value.trim();if(!z||v==='')return;if(/^a$/i.test(v)){add.push({z,m:null,ab:true});return}const n=Number(v);if(!(n>=0&&n<=mx))bad=true;add.push({z,m:n,ab:false})});
@@ -1467,7 +1467,7 @@ async function pgSaveTests(){
  }catch(e){m2(String(e&&e.code||'').includes('permission')?T('These marks are already published. Only the owner can change them.','இந்த மதிப்பெண்கள் ஏற்கெனவே வெளியிடப்பட்டவை. உரிமையாளர் மட்டுமே மாற்ற முடியும்.'):errText(e))}
 }
 async function pgSaveEdit(id){
- const mk0=PD.marks.find(z=>z.id===id);if(ME.role==='teacher'&&mk0&&mk0.date<pAddD(today(),-3))return m2(T('This mark is older than 3 days — locked. Ask the owner.','இந்த மதிப்பெண் 3 நாட்களுக்கு மேல் பழையது — பூட்டப்பட்டது. உரிமையாளரிடம் கேட்கவும்.'));
+ const mk0=PD.marks.find(z=>z.id===id);if(ME.role==='teacher'&&mk0&&mk0.date<pAddD(today(),-7))return m2(T('This mark is older than 1 week — locked. Ask the owner.','இந்த மதிப்பெண் 1 வாரத்துக்கு மேல் பழையது — பூட்டப்பட்டது. உரிமையாளரிடம் கேட்கவும்.'));
  const v=$('e_m').value.trim(),mx=Number($('e_x').value),ab=/^a$/i.test(v),n=Number(v);
  if(!(mx>0)||(!ab&&(v===''||!(n>=0&&n<=mx))))return m2(T('Enter valid marks.','சரியான மதிப்பெண்களை உள்ளிடவும்.'));
  try{await updateDoc(doc(fs,'marks',id),{m:ab?null:n,max:mx,ab});PG.tf=null;PG.msg=T('Saved.','சேமிக்கப்பட்டது.');await V.pgrid()}catch(e){m2(errText(e))}
@@ -1647,7 +1647,7 @@ navItems=function(){return _nv16().filter(x=>x[0]!=='ex')};
 const hm12=s=>{if(!s)return '–';const [h,m]=s.split(':').map(Number);return ((h%12)||12)+':'+String(m).padStart(2,'0')+' '+(h>=12?'PM':'AM')};
 const hmMin=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
 const hrsT=(a,b)=>{if(!a||!b)return '–';const d=hmMin(b)-hmMin(a);return d<0?'–':Math.floor(d/60)+'h '+String(d%60).padStart(2,'0')+'m'};
-const canEditAtt=r=>Date.now()-new Date(r.date+'T'+(r.in||'00:00')+':00+05:30').getTime()<=2592e5;
+const canEditAtt=r=>Date.now()-new Date(r.date+'T'+(r.in||'00:00')+':00+05:30').getTime()<=864e5;
 let SAE='';
 const _sa16=V.sa;
 V.sa=async()=>{
@@ -1658,7 +1658,7 @@ V.sa=async()=>{
  const st=!me?`<span class="tag">${T('Not marked','குறிக்கவில்லை')}</span>`:`<span class="tag ok">${T('In','வருகை')} ${hm12(me.in)}${me.out?' → '+T('Out','புறப்பாடு')+' '+hm12(me.out):''}</span>`;
  let h=hol?`<div class="card" style="border:2px solid var(--acc)"><b>${T('Holiday today','இன்று விடுமுறை')}: ${esc(hol.name)}</b></div>`:'';
  h+=`<div class="card"><b style="font-size:18px">${T('Today','இன்று')} · ${esc(wdD(today()))}</b><p style="margin:8px 0">${st}</p><div class="two"><button class="btn" ${me?'disabled':''} onclick="window.YX.saIn()">📍 ${T('Check-in','வருகை')}</button><button class="btn gr" ${!me||me.out?'disabled':''} onclick="window.YX.saOut()">⏏ ${T('Check-out','புறப்பாடு')}</button></div><div id="m2"></div><p class="mut" style="margin:8px 0 0">📍 ${T('Check-in/out works only within '+rad+' m of the tuition centre.','வருகை/புறப்பாடு டியூஷன் மையத்திலிருந்து '+rad+' மீட்டருக்குள் மட்டுமே பதிவாகும்.')}</p></div>
- <div class="card" style="overflow-x:auto"><b style="font-size:17px">${T('My sheet','என் பதிவேடு')}</b><p class="mut" style="margin:2px 0 6px">${T('You can change a record only within 3 days.','ஒரு பதிவை 3 நாட்களுக்குள் மட்டுமே மாற்ற முடியும்.')}</p><table class="xt"><tr><th>${T('Date','தேதி')}</th><th>${T('In','வருகை')}</th><th>${T('Out','புறப்பாடு')}</th><th>${T('Hours','மணி')}</th><th></th></tr>`;
+ <div class="card" style="overflow-x:auto"><b style="font-size:17px">${T('My sheet','என் பதிவேடு')}</b><p class="mut" style="margin:2px 0 6px">${T('You can change a record only within 24 hours.','ஒரு பதிவை 24 மணி நேரத்துக்குள் மட்டுமே மாற்ற முடியும்.')}</p><table class="xt"><tr><th>${T('Date','தேதி')}</th><th>${T('In','வருகை')}</th><th>${T('Out','புறப்பாடு')}</th><th>${T('Hours','மணி')}</th><th></th></tr>`;
  rec.slice(0,31).forEach(r=>{
   const ed=canEditAtt(r);
   if(SAE===r.date&&ed)h+=`<tr><td colspan="5"><div style="background:#f3f6fc;border-radius:10px;padding:8px"><b>${esc(wdD(r.date))}</b><div class="two"><div><label>${T('In','வருகை')}</label><input id="sa_i" type="time" value="${esc(r.in||'')}"></div><div><label>${T('Out','புறப்பாடு')}</label><input id="sa_o" type="time" value="${esc(r.out||'')}"></div></div><div id="m3"></div><div class="two"><button class="btn" onclick="window.YX.saEditSave('${r.date}')">${T('Save','சேமி')}</button><button class="btn gr" onclick="window.YX.saEdit('')">${T('Cancel','ரத்து')}</button></div></div></td></tr>`;
@@ -1672,7 +1672,7 @@ async function saEditSave(d){
  if(o&&hmMin(o)<hmMin(i))return m3(T('Out-time must be after in-time.','புறப்பாடு நேரம் வருகைக்குப் பின் இருக்க வேண்டும்.'));
  try{
   const s=await getDoc(doc(fs,'satt',d+'_'+uid));const r=s.exists()?s.data():null;
-  if(!r||!canEditAtt(r))return m3(T('This record is older than 3 days and is locked. Ask the owner.','இந்தப் பதிவு 3 நாட்களுக்கு மேல் பழையது — பூட்டப்பட்டது. உரிமையாளரிடம் கேட்கவும்.'));
+  if(!r||!canEditAtt(r))return m3(T('This record is older than 24 hours and is locked. Ask the owner.','இந்தப் பதிவு 24 மணி நேரத்துக்கு மேல் பழையது — பூட்டப்பட்டது. உரிமையாளரிடம் கேட்கவும்.'));
   await setDoc(doc(fs,'satt',d+'_'+uid),{uid,name:ME.name,date:d,in:i,out:o||null,lat:r.lat==null?null:r.lat,lng:r.lng==null?null:r.lng,dist:r.dist==null?null:r.dist,edited:true});
   SAE='';await V.sa();
  }catch(e){m3(errText(e))}
