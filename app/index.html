@@ -205,7 +205,7 @@ async function doLogin(){
  try{
   // try newest account first (after PIN resets the email gets a .vN suffix)
   let cred=null,last=null;
-  for(const v of [1,2,3]){
+  for(const v of [1,2,3,4,5,6]){
    try{cred=await signInWithEmailAndPassword(auth,mail(ph,v),pass(pn));break}catch(e){last=e;if(!(e.code||'').includes('invalid-credential')&&!(e.code||'').includes('user-not-found'))break}
   }
   if(!cred)throw last;
@@ -2529,6 +2529,24 @@ new MutationObserver(()=>{try{
    e.querySelector('.tabs').insertAdjacentHTML('afterend',`<div id="cnt44" class="mut" style="margin:6px 4px">${T('Students','மாணவர்கள்')}: <b>${rows.length}</b> · ${T('Parent accounts','பெற்றோர் கணக்குகள்')}: <b>${ph.size}</b> · ${T('Active','செயலில்')}: <b>${act}</b></div>`)}}
 }catch(e){}}).observe(document.body,{childList:true,subtree:true});
 setTimeout(()=>{window.YX.manageAcc=manage},250);
+}
+
+/* ===== Stage 45: re-registering a number after its account was deleted ===== */
+{
+const _mk45=mkUser;
+mkUser=async function(ph,name,role,v,pin0){
+ let last=null;const v0=v||1;
+ for(let i=0;i<6&&v0+i<=6;i++){
+  try{return await _mk45.call(this,ph,name,role,v0+i,pin0)}
+  catch(e){
+   last=e;if(!(e&&(e.code||'')).includes('email-already-in-use'))throw e;
+   /* the old login record may still exist in Firebase Auth after the profile was deleted: only reuse the number if no live account holds it */
+   let live=false;try{const q=await getDocs(query(collection(fs,'users'),where('phone','==',ph)));q.forEach(d=>{const x=d.data();if(x.role!=='owner'&&x.active)live=true})}catch(x){live=true}
+   if(live)throw e;
+  }
+ }
+ throw last;
+};
 }
 
 /* ===== Stage 22: push notifications ===== */
