@@ -2745,6 +2745,7 @@ setTimeout(()=>{let n=0;const t=setInterval(()=>{n++;if(window.__notify&&typeof 
 /* ===== Stage 50: Edit Accounts — Owner tab shows only the owner's own profile; Teachers tab no profiles; Parents tab no profile list (student photos stay) ===== */
 {
 let OWN=null,busy=false;
+const avh=(p,n)=>p?`<img src="${p}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none">`:`<span class="av2">${esc((n||'?').trim().charAt(0).toUpperCase())}</span>`;
 const own=async()=>{if(OWN)return OWN;try{const q=await getDocs(query(collection(fs,'users'),where('role','==','owner')));q.forEach(d=>{if(!OWN)OWN={id:d.id,...d.data()}})}catch(e){}return OWN};
 const fix=async()=>{
  if(busy)return;busy=true;
