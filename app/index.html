@@ -2691,6 +2691,24 @@ setTimeout(()=>{
 },270);
 }
 
+/* ===== Stage 48: payroll for a teacher who joined in the middle of the month ===== */
+{
+const _pc48=payCalc;
+payCalc=function(t,m){
+ const r=_pc48(t,m);
+ try{
+  const doj=t&&t.doj;if(!doj||doj<=m+'-01')return r;
+  const sal=r.sal,wd=wdays(m),up=mEnd(m)<today()?mEnd(m):today();
+  const pre=wd.filter(d=>d<doj).length,past=wd.filter(d=>d<=up&&d>=doj);
+  const pres=new Set(SATM.filter(x=>x.uid===t.uid&&x.date.startsWith(m)).map(x=>x.date));
+  const lvd={};LV.filter(l=>l.uid===t.uid&&l.status==='approved'&&l.date.startsWith(m)).forEach(l=>lvd[l.date]=l.type);
+  const present=past.filter(d=>pres.has(d)).length,pl=past.filter(d=>!pres.has(d)&&lvd[d]==='paid').length,ul=past.filter(d=>!pres.has(d)&&lvd[d]==='unpaid').length,ua=past.filter(d=>!pres.has(d)&&!lvd[d]).length;
+  const daily=r.div?sal/r.div:0,dedU=Math.round(daily*ul),dedA=Math.round(daily*ua),dedP=Math.round(daily*pre),ded=Math.min(sal,dedU+dedA+dedP);
+  return {...r,present,pl,ul,ua,dedU,dedA,pre,ded,pay:Math.max(0,Math.round(sal-ded)),rows:past.map(d=>({d,e:SATM.find(x=>x.uid===t.uid&&x.date===d),st:pres.has(d)?'P':lvd[d]==='paid'?'PL':lvd[d]==='unpaid'?'UL':'A'}))};
+ }catch(e){return r}
+};
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
