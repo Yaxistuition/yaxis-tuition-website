@@ -2841,6 +2841,34 @@ tabDet=function(s){let h=_td52(s);
  return h};
 }
 
+/* ===== Stage 53: owner can edit and resend a notice ===== */
+{
+let EDIT=null;
+const pushAll=async t=>{try{const s=await getDocs(collection(fs,'users')),ph=[];s.forEach(d=>{const u=d.data();if(u.active!==false&&(u.role==='parent'||u.role==='teacher'))ph.push(u.phone)});await window.__notify(ph,'Y Axis – அறிவிப்பு',t)}catch(e){}};
+const deco=()=>{
+ document.querySelectorAll('#v button[onclick*="delNt"]').forEach(b=>{
+  const m=(b.getAttribute('onclick')||'').match(/delNt\('([^']+)'\)/);if(!m||b.previousElementSibling&&b.previousElementSibling.classList.contains('e53'))return;
+  b.insertAdjacentHTML('beforebegin',`<button class="btn sm gr e53" style="margin-right:4px" title="${T('Edit','திருத்து')}" onclick="window.YX.ntEdit('${m[1]}')">✏️</button><button class="btn sm gr e53" style="margin-right:4px" title="${T('Send again','மீண்டும் அனுப்பு')}" onclick="window.YX.ntResend('${m[1]}')">📢</button>`)})};
+const _nt=V.nt;
+V.nt=async function(){EDIT=null;await _nt.apply(this,arguments);deco()};
+setTimeout(()=>{
+ const o=window.YX.addNt;
+ window.YX.addNt=async function(){
+  if(!EDIT)return o.apply(this,arguments);
+  const title=$('nt').value.trim(),body=$('nb').value.trim();
+  if(!title)return m2(T('Enter a title.','தலைப்பை உள்ளிடவும்.'));
+  try{await updateDoc(doc(fs,'notices',EDIT),{title,body,date:today(),edited:true});EDIT=null;pushAll(title);await V[TAB]()}catch(e){m2(errText(e))}};
+ window.YX.ntEdit=id=>{const n=NOT.find(x=>x.id===id);if(!n||!$('nt'))return;EDIT=id;$('nt').value=n.title||'';$('nb').value=n.body||'';
+  const c=$('nt').closest('.card'),h=c&&c.querySelector('h2'),bt=c&&c.querySelector('button.btn:not(.gr)');
+  if(h)h.textContent=T('Edit notice','அறிவிப்பைத் திருத்து');if(bt)bt.textContent=T('Save and send again','சேமித்து மீண்டும் அனுப்பு');
+  if(c&&!c.querySelector('.cx53')&&bt)bt.insertAdjacentHTML('afterend',`<button class="btn gr cx53" style="margin-top:8px" onclick="window.YX.ntCancel()">${T('Cancel','ரத்து')}</button>`);
+  c&&c.scrollIntoView({behavior:'smooth'})};
+ window.YX.ntCancel=()=>V[TAB]();
+ window.YX.ntResend=async id=>{const n=NOT.find(x=>x.id===id);if(!n)return;if(!confirm(T('Send this notice again to everyone?','இந்த அறிவிப்பை அனைவருக்கும் மீண்டும் அனுப்பவா?')))return;
+  try{await updateDoc(doc(fs,'notices',id),{date:today()});pushAll(n.title);await V[TAB]()}catch(e){alert(errText(e))}};
+},345);
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
