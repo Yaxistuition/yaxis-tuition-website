@@ -1622,7 +1622,7 @@ async function geoGate(act){
  await loadCen();
  if(!CEN)throw {msg:T('The owner has not set the centre location yet, so '+act[0]+' is not possible. Please ask the owner to set it in Settings.','மையத்தின் இருப்பிடத்தை உரிமையாளர் இன்னும் அமைக்கவில்லை, அதனால் '+act[1]+' செய்ய முடியாது. அமைப்புகளில் அமைக்கச் சொல்லுங்கள்.')};
  const p=await getPos(),d=Math.round(dist(CEN.lat,CEN.lng,p.latitude,p.longitude)),rad=CEN.radius||250;
- if(d>rad)throw {msg:T('You are not at the centre (about '+d+' m away), so you cannot '+act[0]+' from here. Allowed within '+rad+' m.','நீங்கள் ஆஃபீஸில் இல்லை (சுமார் '+d+' மீ தொலைவு). அதனால் இங்கிருந்து '+act[1]+' செய்ய முடியாது. அனுமதி: '+rad+' மீ.')};
+ if(d>rad)throw {msg:T('You are not at the tuition centre right now (you are outside the centre area). Please reach the centre and then '+act[0]+'.','நீங்கள் இப்போது டியூஷன் மையத்தில் இல்லை (மையத்துக்கு வெளியே இருக்கிறீர்கள்). மையத்துக்குச் சென்ற பிறகு '+act[1]+' செய்யுங்கள்.')};
  return {p,d};
 }
 const geoMsg=e=>e&&e.msg?e.msg:(e&&(typeof e.code==='number'||e.code==='nogeo')?geoErr(e):errText(e));
