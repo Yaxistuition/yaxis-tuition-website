@@ -2378,6 +2378,79 @@ V.acc=async function(){
 setTimeout(()=>Object.assign(window.YX,{eaF:k=>{EF=k;eaRender()},eaMenu,eaDo,eaPin,eaClose:closeM,eaCopy}),190);
 }
 
+/* ===== Stage 41: clickable teacher & parent names everywhere, Excel for fees, directory export ===== */
+{
+document.head.insertAdjacentHTML('beforeend','<style>.plk{color:var(--pri);font-weight:700;text-decoration:underline dotted;cursor:pointer}</style>');
+/* teachers: load list for owner at start so every teacher name becomes a link */
+const _vh41=viewHome;
+viewHome=async function(){
+ await _vh41.apply(this,arguments);
+ try{if(ME&&ME.role==='owner'&&(!SRT||!SRT.length)){SRT=null;await srchTch();linkNames()}}catch(e){}
+ try{parLink()}catch(e){}
+};
+/* parents: link parent names to a parent profile card */
+let PLK=0;
+function parLink(){
+ if(PLK)return;PLK=1;
+ requestAnimationFrame(()=>{PLK=0;try{
+  const v=$('v');if(!v||!ME||ME.role==='parent')return;
+  const ph={},cnt={};
+  STU.forEach(s=>{const k=(s.parentName||'').trim();if(k.length<2||!s.parentPhone)return;(cnt[k]=cnt[k]||new Set()).add(s.parentPhone);ph[k]=s.parentPhone});
+  const taken=new Set(STU.map(s=>(s.name||'').trim()).concat((SRT||[]).map(t=>(t.name||'').trim())));
+  const mp={};Object.keys(ph).forEach(k=>{if(cnt[k].size===1&&!taken.has(k))mp[k]=ph[k]});
+  if(!Object.keys(mp).length)return;
+  const w=document.createTreeWalker(v,NodeFilter.SHOW_TEXT),nodes=[];let n;
+  while((n=w.nextNode())){const t=n.textContent.trim();if(mp[t]&&n.parentElement&&!n.parentElement.closest('button,a,select,textarea,label,option,input,[onclick],.nlk,.lnk,.plk,h1,th'))nodes.push([n,mp[t]])}
+  nodes.forEach(([n,p])=>{const sp=document.createElement('span');sp.className='plk';sp.dataset.p=p;sp.textContent=n.textContent;n.replaceWith(sp)});
+ }catch(e){}});
+}
+new MutationObserver(()=>parLink()).observe(document.body,{childList:true,subtree:true});
+const closeP=()=>{const m=document.getElementById('pcard');if(m)m.remove()};
+async function openParent(p){
+ closeP();
+ const kids=STU.filter(s=>s.parentPhone===p),nm=(kids[0]&&kids[0].parentName)||p;
+ let u=null;try{const us=await getDocs(collection(fs,'users')),l=[];us.forEach(d=>{const x=d.data();if(x.phone===p&&x.role!=='owner')l.push(x)});u=l.find(x=>x.active)||l[0]||null}catch(e){}
+ const m=document.createElement('div');m.id='pcard';m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,25,50,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+ m.onclick=e=>{if(e.target===m)closeP()};
+ m.innerHTML=`<div style="background:#fff;color:#1a2540;border-radius:16px;max-width:380px;width:100%;max-height:85vh;overflow:auto;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)"><div style="font-size:18px;font-weight:800">👨‍👩‍👧 ${esc(nm)}</div><div class="mut" style="margin:2px 0 8px">${T('Parent','பெற்றோர்')}</div>
+ <div style="line-height:1.9"><a href="tel:${esc(p)}" style="color:var(--pri);font-weight:700">📞 ${esc(p)}</a> · <a href="https://wa.me/91${esc(p)}" target="_blank" rel="noopener" style="color:#1f9d55;font-weight:700">💬 WhatsApp</a>${u&&u.alt?`<br>${T('Alternative','மாற்று எண்')}: ${esc(u.alt)}`:''}${u&&u.addr?`<br>📍 ${esc(u.addr)}`:''}<br>${T('Login','உள்நுழைவு')}: ${!u?`<span style="color:#7a869f">${T('No account','கணக்கு இல்லை')}</span>`:u.active?`<b style="color:#1f9d55">● ${T('Active','செயலில்')}</b>`:`<b style="color:#d64545">● ${T('Deactivated','நிறுத்தப்பட்டது')}</b>`}</div>
+ <div style="font-weight:700;margin:12px 0 4px">${T('Children','குழந்தைகள்')} (${kids.length})</div>${kids.map(s=>`<div class="row" style="cursor:pointer" onclick="document.getElementById('pcard').remove();window.YX.pgOpen('${s.id}','prog')"><b>${esc(s.name)}<br><span class="mut">${T('Class','வகுப்பு')} ${esc(s.cls)}${s.school?' · '+esc(s.school):''}${s.active===false?' · '+T('off','நிறுத்தம்'):''}</span></b><span style="font-size:22px;color:#8a94ab">›</span></div>`).join('')}
+ <button class="btn gr" style="width:100%;margin-top:12px" onclick="document.getElementById('pcard').remove()">${T('Close','மூடு')}</button></div>`;
+ document.body.appendChild(m);
+}
+document.addEventListener('click',e=>{const n=e.target.closest&&e.target.closest('.plk');if(!n)return;e.stopPropagation();e.preventDefault();openParent(n.dataset.p)},true);
+/* Fees: Excel export next to Print/PDF */
+const _vf41=V.fee;
+V.fee=async function(){
+ await _vf41.apply(this,arguments);
+ try{const t=document.querySelector('#v .tabs');if(t&&!t.querySelector('.xl41'))t.insertAdjacentHTML('beforeend',`<button class="xl41" onclick="window.YX.feeXls()">📗 Excel</button>`)}catch(e){}
+};
+function feeXls(){
+ const act=STU.filter(s=>s.active!==false).sort((a,b)=>(+a.cls||0)-(+b.cls||0)||String(a.name).localeCompare(b.name,undefined,{numeric:true}));
+ const rows=[['Class','Student','Parent','Parent mobile','Fee','Paid','Balance','Status']];
+ act.forEach(s=>{const f=window.FEEF?window.FEEF(s.cls):0,p=PAYS.filter(x=>x.sid===s.id).reduce((a,x)=>a+x.amount,0);rows.push([s.cls,s.name,s.parentName||'',s.parentPhone||'',f,p,Math.max(0,f-p),f>0&&p>=f?'Paid':'Not paid'])});
+ dlX([{name:'Fees '+MON,rows}],'YAxis_Fees_'+MON);
+}
+/* Edit Accounts: PDF / Excel directory (no PINs) */
+async function dirRows(){
+ await loadStu();const us=[];(await getDocs(collection(fs,'users'))).forEach(d=>us.push(d.data()));
+ const st=ph=>{const l=us.filter(u=>u.phone===ph&&u.role!=='owner');return !l.length?'No account':l.some(u=>u.active)?'Active':'Deactivated'};
+ const seen=new Set(),tr=[['Teacher','Mobile','Status']];
+ us.filter(u=>u.role==='teacher').sort((a,b)=>(a.name||'').localeCompare(b.name||'')).forEach(u=>{if(seen.has(u.phone))return;seen.add(u.phone);tr.push([u.name||'',u.phone,st(u.phone)])});
+ const pr=[['Class','Student','Parent','Parent mobile','Account status']];
+ STU.slice().sort((a,b)=>CLASSES.indexOf(a.cls)-CLASSES.indexOf(b.cls)||(a.name||'').localeCompare(b.name||'')).forEach(s=>pr.push([s.cls,s.name+(s.active===false?' (off)':''),s.parentName||'',s.parentPhone||'',st(s.parentPhone)]));
+ return {tr,pr};
+}
+const acXls=async()=>{try{const d=await dirRows();dlX([{name:'Teachers',rows:d.tr},{name:'Parents-Students',rows:d.pr}],'YAxis_Accounts')}catch(e){alert(errText(e))}};
+const acPdf=async()=>{try{const d=await dirRows();printRep(T('Accounts directory','கணக்குகள் பட்டியல்'),[{name:T('Teachers','ஆசிரியர்கள்'),rows:d.tr},{name:T('Parents / Students by class','பெற்றோர் / மாணவர் (வகுப்பு வாரி)'),rows:d.pr}])}catch(e){alert(errText(e))}};
+const _acc41=V.acc;
+V.acc=async function(){
+ await _acc41.apply(this,arguments);
+ try{const w=document.getElementById('eaw');if(w&&!document.getElementById('eax'))w.insertAdjacentHTML('beforebegin',`<div id="eax" style="display:flex;gap:8px;margin:8px 0"><button class="btn sm" onclick="window.YX.acXls()">📗 Excel</button><button class="btn sm gr" onclick="window.YX.acPdf()">📄 PDF</button></div>`)}catch(e){}
+};
+setTimeout(()=>Object.assign(window.YX,{feeXls,acXls,acPdf}),200);
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
