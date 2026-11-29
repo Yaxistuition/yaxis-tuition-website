@@ -2195,6 +2195,44 @@ async function feeUndo(id){
 }
 setTimeout(()=>{window.YX.feePrint=feePrint;window.YX.feeUndo=feeUndo},170);
 }
+/* ===== Stage 38: student entry sheet + teacher name + profile reminder ===== */
+{
+const tdS='padding:7px 6px;border-bottom:1px solid rgba(0,0,0,.07);vertical-align:middle';
+rosterHtml=function(){
+ const act=STU.filter(s=>s.active!==false),by={};act.forEach(s=>(by[s.cls]=by[s.cls]||[]).push(s));
+ const addb=`<button class="addb" onclick="window.YX.stAddOpen()">+ ${T('Add student','மாணவரைச் சேர்')}</button>`;
+ const tot=act.filter(s=>ATT[s.id]&&ATT[s.id].st==='P'&&!ATT[s.id].out).length;
+ const th='text-align:left;padding:6px;font-size:12px;color:#5d6985;border-bottom:2px solid #dde3ef';
+ return `<div class="card"><b style="color:var(--pri)">${T('Check-out for everyone','அனைவருக்கும் வெளியேறு')}</b><button class="btn" style="margin-top:8px" onclick="window.YX.stOutAll()">⏏ ${T('Check-out all classes (now)','அனைத்து வகுப்பும் வெளியே (இப்போது)')}</button><p class="mut" style="margin:8px 0 0">${T('Checks out every student who is checked in and not yet out; students with no check-in become Absent automatically. Parents are notified.','உள்ளே வந்து இன்னும் வெளியேறாத அனைவரும் வெளியேறியதாகக் குறிக்கப்படுவர்; வருகை குறிக்காதவர்கள் தானாக "வரவில்லை" ஆவர். பெற்றோருக்குத் தெரிவிக்கப்படும்.')} (${tot})</p></div>
+ <div class="cch">${CLASSES.map(c=>`<button onclick="document.getElementById('cl_${c}').scrollIntoView({behavior:'smooth',block:'start'})">${T('Class','வகுப்பு')} ${c}</button>`).join('')}</div>${addb}`+
+ CLASSES.map(c=>{const L2=by[c]||[],inn=L2.filter(s=>ATT[s.id]&&ATT[s.id].st==='P').length;
+  return `<div class="cbar" id="cl_${c}"><span>${T('Class','வகுப்பு')} ${c} · ${inn}/${L2.length} ${T('in','உள்ளே')}</span>${L2.length?`<button class="btn sm" onclick="window.YX.stOutCls('${c}')">⏏ ${T('Check-out class','வகுப்பு வெளியே')}</button>`:''}</div>`+
+  (L2.length?`<div class="card" style="padding:6px 8px"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="${th}">${T('Student','மாணவர்')}</th><th style="${th}">${T('Check-in','உள்ளே')}</th><th style="${th}">${T('Check-out','வெளியே')}</th></tr></thead><tbody>${L2.map(s=>{
+   const a=ATT[s.id],P=a&&a.st==='P',A=a&&a.st==='A';
+   const bg=A?'rgba(214,69,69,.16)':P&&a.out?'rgba(31,157,85,.14)':P?'rgba(31,157,85,.07)':'transparent';
+   const ci=A?`<b style="color:#c0392b">${T('Absent','வரவில்லை')}</b>`:P?`<b style="color:#1f7a45">${esc(a.in||'✓')}</b>`:`<button class="btn sm" style="padding:6px 10px" onclick="window.YX.stMark('${s.id}','in')">✔ ${T('Check-in','உள்ளே')}</button>`;
+   const co=P?(a.out?`<b>${esc(a.out)}</b>`:`<button class="btn sm gr" style="padding:6px 10px" onclick="window.YX.stMark('${s.id}','out')">⏏ ${T('Check-out','வெளியே')}</button>`):'<span class="mut">–</span>';
+   return `<tr style="background:${bg}"><td style="${tdS}"><b>${esc(s.name)}</b><div style="font-size:11.5px;opacity:.75">${esc(s.parentPhone||'')}</div></td><td style="${tdS};white-space:nowrap">${ci}</td><td style="${tdS};white-space:nowrap">${co}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="card mut">${T('No students','மாணவர் இல்லை')}</div>`)}).join('');
+};
+/* owner sees which teacher added the student */
+const _rq38=reqCard;
+reqCard=async function(){const h=await _rq38.apply(this,arguments);if(!h)return h;
+ return h.replace(/(<span class="mut">)([^<]*?)\s*·\s*(added by|சேர்த்தவர்)\s*([^<]*)(<\/span>)/g,(m,a,b,c,n,e)=>`${a}${b}</span><br><span style="color:#1d4ed8;font-weight:700">👩‍🏫 ${T('Added by teacher','சேர்த்த ஆசிரியர்')}: ${n}</span>`)};
+/* persistent profile reminder strip for staff/teachers */
+const _vh38=viewHome;
+viewHome=async function(){
+ await _vh38.apply(this,arguments);
+ try{
+  if(!ME||ME.role==='owner'||ME.role==='parent')return;
+  const old=document.getElementById('pfbar');if(old)old.remove();
+  if(TAB==='home'||TAB==='prof')return;
+  const m=miss(ME,ME.role);if(!m.length)return;
+  const mn=document.querySelector('main'),v=$('v');if(!mn||!v)return;
+  v.insertAdjacentHTML('beforebegin',`<div id="pfbar" onclick="window.YX.tab('prof')" style="cursor:pointer;margin:0 0 10px;padding:10px 12px;border:2px solid #d64545;background:#fff5f5;border-radius:12px;color:#b42323;font-size:13.5px"><b>⚠ ${T('Your profile is incomplete','உங்கள் சுயவிவரம் நிறைவடையவில்லை')}</b> — ${m.map(esc).join(', ')} <u>${T('Fill now','இப்போது நிரப்பு')} →</u></div>`);
+ }catch(e){}
+};
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
