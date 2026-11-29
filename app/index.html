@@ -2869,6 +2869,35 @@ setTimeout(()=>{
 },345);
 }
 
+/* ===== Stage 54: leave decision is final — once approved/rejected it is locked; teacher must apply again to change ===== */
+{
+const msg=()=>T('This request is already decided and locked. The teacher must apply again.','இந்தக் கோரிக்கையின் முடிவு ஏற்கெனவே பதிவாகி பூட்டப்பட்டது. மாற்ற ஆசிரியர் மீண்டும் விண்ணப்பிக்க வேண்டும்.');
+const locked=async id=>{try{const d=await getDoc(doc(fs,'leaves',id));return d.exists()&&d.data().status&&d.data().status!=='pending'}catch(e){return false}};
+const _a2=lvAct2;
+lvAct2=async function(id){if(await locked(id)){alert(msg());try{await V.lv()}catch(e){}return}return _a2.apply(this,arguments)};
+const _a1=lvAct;
+lvAct=async function(id){if(await locked(id)){alert(msg());try{await V.lv()}catch(e){}return}return _a1.apply(this,arguments)};
+const deco=()=>{
+ if(!ME||ME.role!=='owner')return;
+ document.querySelectorAll('#v .lvr').forEach(r=>{
+  const b=r.querySelector('button[onclick*="lvAct2"]');if(!b)return;
+  const id=((b.getAttribute('onclick')||'').match(/lvAct2\('([^']+)'/)||[])[1],l=LV.find(x=>x.id===id);
+  if(!l||l.status==='pending')return;
+  r.querySelectorAll('button[onclick*="lvAct2"]').forEach(x=>x.remove());
+  const s=r.querySelector('select');if(s)s.disabled=true;
+  r.insertAdjacentHTML('beforeend',`<span class="mut" style="font-size:12px;white-space:nowrap">🔒 ${T('Decision locked','முடிவு பூட்டப்பட்டது')}</span>`)});
+ const p=[...document.querySelectorAll('#v p.mut')].find(e=>/You can change a decision|முடிவை பின்னர்/.test(e.textContent));
+ if(p)p.textContent=T('Choose Paid or Unpaid, then Approve or Reject. Once decided it is locked; the teacher must apply again to change it. One paid leave per teacher per month.','ஊதியம் / ஊதியமற்றது தேர்ந்தெடுத்து ஒப்புதல் அல்லது நிராகரி. ஒரு முறை முடிவு செய்தால் பூட்டப்படும்; மாற்ற ஆசிரியர் மீண்டும் விண்ணப்பிக்க வேண்டும். ஆசிரியருக்கு மாதம் ஒரு ஊதிய விடுப்பு.')};
+const _lv=V.lv;
+V.lv=async function(){const r=await _lv.apply(this,arguments);try{deco()}catch(e){}return r};
+setTimeout(()=>{if(window.YX.lvF){const o=window.YX.lvF;window.YX.lvF=function(){const r=o.apply(this,arguments);setTimeout(()=>{try{deco()}catch(e){}},50);return r}}},350);
+setTimeout(()=>{const o=window.YX.reqLeave;if(!o)return;window.YX.reqLeave=async function(){
+ try{const d=$('lv_d').value;
+  if(ME&&ME.role!=='owner'&&d){const old=LV.filter(l=>l.date===d&&l.status&&l.status!=='pending');
+   for(const l of old){await deleteDoc(doc(fs,'leaves',l.id));const i=LV.indexOf(l);if(i>=0)LV.splice(i,1)}}
+ }catch(e){return alert(errText(e))}
+ return o.apply(this,arguments)}},350);
+}
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
