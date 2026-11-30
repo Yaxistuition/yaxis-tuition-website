@@ -2945,6 +2945,7 @@ try{if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.servi
 /* ===== Stage 57: fix dead notifications — handlers on window.YX never reached the push wrappers. Hook them directly. ===== */
 setTimeout(()=>{
 const Y=window.YX,N=(p,t,b)=>{try{return window.__notify&&window.__notify(p,t,b)}catch(e){}};
+const gv=i=>{const e=$(i);return e?e.value.trim():''},grp=async arr=>{for(let i=0;i<arr.length;i+=8)await Promise.all(arr.slice(i,i+8).map(f=>f()))};
 const lockMsg=()=>T('This request is already decided and locked. The teacher must apply again.','இந்தக் கோரிக்கையின் முடிவு ஏற்கெனவே பதிவாகி பூட்டப்பட்டது. மாற்ற ஆசிரியர் மீண்டும் விண்ணப்பிக்க வேண்டும்.');
 const pend=d=>LV.some(l=>l.date===d&&l.status==='pending'&&l.uid===auth.currentUser.uid);
 const allPh=async roles=>{const s=await getDocs(collection(fs,'users')),ph=[];s.forEach(d=>{const u=d.data();if(u.active!==false&&roles.includes(u.role))ph.push(u.phone)});return ph};
