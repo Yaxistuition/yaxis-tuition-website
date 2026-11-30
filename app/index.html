@@ -3006,7 +3006,7 @@ const openT=async td=>{
   '<div class="two" style="gap:6px"><div><label style="font-size:11px">'+T('In','வருகை')+'</label><input id="tp_i" type="time" value="'+esc(r&&r.in||'')+'"></div><div><label style="font-size:11px">'+T('Out','புறப்பாடு')+'</label><input id="tp_o" type="time" value="'+esc(r&&r.out||'')+'"></div></div>'+
   '<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px"><button class="btn sm" style="background:#1B8F1E" onclick="window.YX.tSet(\''+uid+'\',\''+d+'\',\'P\')">✔ '+T('Present (with times)','வந்தார் (நேரத்துடன்)')+'</button>'+
   '<button class="btn sm bad" onclick="window.YX.tSet(\''+uid+'\',\''+d+'\',\'A\')">✖ '+T('Absent','வரவில்லை')+'</button>'+
-  '<div style="display:flex;gap:6px"><button class="btn sm" style="flex:1;background:#b86a10" onclick="window.YX.tSet(\''+uid+'\',\''+d+'\',\'PL\')">'+T('Paid leave','ஊதிய விடுப்பு')+'</button><button class="btn sm gr" style="flex:1" onclick="window.YX.tSet(\''+uid+'\',\''+d+'\',\'UL\')">'+T('Unpaid leave','ஊதியமற்றது')+'</button></div>'+
+  '<div class="mut" style="font-size:12px;margin-top:4px">'+T('Leave: the teacher applies from her/his Leave page; you approve in the Leave tab.','விடுப்பு: ஆசிரியர் தன் Leave பக்கத்தில் கோருவார்; நீங்கள் Leave தாவலில் ஒப்புதல் அளிக்கவும்.')+'</div>'+
   '<div id="tpm"></div><button class="btn sm gr" onclick="window.YX.tClose()">'+T('Close','மூடு')+'</button></div>';
  document.body.appendChild(p)};
 document.addEventListener('click',e=>{
