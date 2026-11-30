@@ -2894,7 +2894,7 @@ setTimeout(()=>{if(window.YX.lvF){const o=window.YX.lvF;window.YX.lvF=function()
 setTimeout(()=>{const o=window.YX.reqLeave;if(!o)return;window.YX.reqLeave=async function(){
  try{const d=$('lv_d').value;
   if(ME&&ME.role!=='owner'&&d){const old=LV.filter(l=>l.date===d&&l.status&&l.status!=='pending');
-   for(const l of old){await deleteDoc(doc(fs,'leaves',l.id));const i=LV.indexOf(l);if(i>=0)LV.splice(i,1)}}
+   for(const l of old){try{await deleteDoc(doc(fs,'leaves',l.id))}catch(_){}const i=LV.indexOf(l);if(i>=0)LV.splice(i,1)}}
  }catch(e){return alert(errText(e))}
  return o.apply(this,arguments)}},350);
 }
