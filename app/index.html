@@ -3095,6 +3095,9 @@ setTimeout(()=>{const Y=window.YX;
 },800);
 }
 
+/* ===== Stage 60: joining date is mandatory when creating a teacher account ===== */
+setTimeout(()=>{const Y=window.YX,o=Y.mkAcc;if(!o)return;Y.mkAcc=async function(){try{const e=document.getElementById('xdj');if(e&&e.offsetParent!==null&&!e.value){const m=document.getElementById('m2'),t=T('Date of joining is required for a teacher account.','ஆசிரியர் கணக்குக்கு சேர்ந்த தேதி கட்டாயம்.');if(m)m.innerHTML='<div class="msg err">'+t+'</div>';else alert(t);try{e.scrollIntoView({block:'center'});e.focus()}catch(_){}return}}catch(_){}return o.apply(this,arguments)}},900);
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
