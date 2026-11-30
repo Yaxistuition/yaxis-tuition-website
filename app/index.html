@@ -2968,6 +2968,104 @@ for(const k of ['lvAct2','lvAct']){const o=Y[k];if(!o)continue;Y[k]=async functi
 {const o=Y.addNt;if(o)Y.addNt=async function(){const t=gv('nt'),ed=!!document.querySelector('.cx53');const r=await o.apply(this,arguments);
  try{const e=$('m2');if(!ed&&t&&!(e&&e.textContent.trim()))N(await allPh(['parent','teacher']),'Y Axis – அறிவிப்பு',t)}catch(e){}return r}}
 },700);
+/* ===== Stage 58: sticky class label; teacher attendance status edited in place; GPay/UPI buttons in payroll; 6-month student attendance retention ===== */
+{
+// 1) class label row stays fixed while dates scroll
+const fixCl=()=>document.querySelectorAll('.ag tr.cl td').forEach(td=>{if(td.dataset.k58)return;td.dataset.k58='1';const t=td.textContent;td.innerHTML='<div style="position:sticky;left:0;display:inline-block;padding:0 4px">'+esc(t)+'</div>'});
+const _ar58=attRep;
+attRep=async function(){await _ar58.apply(this,arguments);try{fixCl()}catch(e){}};
+
+// 2) owner: tap a teacher's status cell -> change in place; only the name opens the profile
+const closeT=()=>{const p=document.getElementById('tpop');if(p)p.remove()};
+const decT=()=>{
+ if(!ME||ME.role!=='owner')return;
+ const g=document.querySelector('.ag');
+ if(g&&g.querySelector('td.nl')){
+  const mb=document.querySelector('.mchips button.on'),x=mb&&(mb.getAttribute('onclick')||'').match(/'(\d{4}-\d{2})'/),m=x?x[1]:today().slice(0,7),td0=today();
+  g.querySelectorAll('tr').forEach(tr=>{const nc=tr.querySelector('td.nl');if(!nc)return;const mt=/tchOpen\('([^']+)'\)/.exec(nc.getAttribute('onclick')||'');if(!mt)return;
+   [...tr.children].forEach((c,i)=>{if(i===0||c.classList.contains('s'))return;const d=m+'-'+pad(i);c.removeAttribute('onclick');if(d>td0)return;c.dataset.u=mt[1];c.dataset.d=d;c.style.cursor='pointer'})});
+  if(!document.querySelector('.tnote58'))g.insertAdjacentHTML('afterend','<p class="mut tnote58">👆 '+T('Tap a P / A / H cell to change that day. Tap the name to open the profile.','P / A / H கலத்தைத் தொட்டு அந்த நாளை மாற்றலாம். பெயரைத் தொட்டால் ப்ரொஃபைல் திறக்கும்.')+'</p>');
+  return}
+ const di=document.querySelector('#v input[type=date]');
+ if(di)document.querySelectorAll('#v table.xt tr[onclick*="tchOpen"]').forEach(tr=>{
+  const mt=/tchOpen\('([^']+)'\)/.exec(tr.getAttribute('onclick')||'');if(!mt)return;tr.removeAttribute('onclick');tr.style.cursor='';
+  const tds=tr.querySelectorAll('td');if(tds[0]){tds[0].setAttribute('onclick',"window.YX.tchOpen('"+mt[1]+"')");tds[0].style.cursor='pointer';tds[0].style.color='var(--pri)'}
+  if(tds[1]){tds[1].dataset.u=mt[1];tds[1].dataset.d=di.value;tds[1].style.cursor='pointer'}})
+};
+const _tr58=tchRep;
+tchRep=async function(){await _tr58.apply(this,arguments);try{decT()}catch(e){}};
+const openT=async td=>{
+ closeT();const uid=td.dataset.u,d=td.dataset.d,t=TCH.find(x=>x.uid===uid);if(!t)return;
+ let r=null;try{const s=await getDoc(doc(fs,'satt',d+'_'+uid));if(s.exists())r=s.data()}catch(e){}
+ const lv=LV.find(l=>l.uid===uid&&l.date===d&&l.status==='approved');
+ const cur=r?T('Present','வந்தார்'):lv?(lv.type==='paid'?T('Paid leave','ஊதிய விடுப்பு'):T('Unpaid leave','ஊதியமற்ற விடுப்பு')):T('Absent / not marked','வரவில்லை / குறிக்கவில்லை');
+ const b=td.getBoundingClientRect(),p=document.createElement('div');p.id='tpop';
+ p.style.cssText='position:fixed;z-index:9999;left:'+Math.max(8,Math.min(innerWidth-256,b.left-110))+'px;top:'+Math.max(8,Math.min(innerHeight-330,b.bottom+6))+'px;width:248px;background:#fff;color:#1a2540;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28);padding:12px;font-size:13px';
+ p.innerHTML='<div style="font-weight:700">'+esc(t.name)+'</div><div class="mut" style="margin-bottom:4px">'+fmtD(d)+' · '+cur+'</div>'+
+  '<div class="two" style="gap:6px"><div><label style="font-size:11px">'+T('In','வருகை')+'</label><input id="tp_i" type="time" value="'+esc(r&&r.in||'')+'"></div><div><label style="font-size:11px">'+T('Out','புறப்பாடு')+'</label><input id="tp_o" type="time" value="'+esc(r&&r.out||'')+'"></div></div>'+
+  '<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px"><button class="btn sm" style="background:#1B8F1E" onclick="window.YX.tSet(\''+uid+'\',\''+d+'\',\'P\')">✔ '+T('Present (with times)','வந்தார் (நேரத்துடன்)')+'</button>'+
+  '<button class="btn sm bad" onclick="window.YX.tSet(\''+uid+'\',\''+d+'\',\'A\')">✖ '+T('Absent','வரவில்லை')+'</button>'+
+  '<div style="display:flex;gap:6px"><button class="btn sm" style="flex:1;background:#b86a10" onclick="window.YX.tSet(\''+uid+'\',\''+d+'\',\'PL\')">'+T('Paid leave','ஊதிய விடுப்பு')+'</button><button class="btn sm gr" style="flex:1" onclick="window.YX.tSet(\''+uid+'\',\''+d+'\',\'UL\')">'+T('Unpaid leave','ஊதியமற்றது')+'</button></div>'+
+  '<div id="tpm"></div><button class="btn sm gr" onclick="window.YX.tClose()">'+T('Close','மூடு')+'</button></div>';
+ document.body.appendChild(p)};
+document.addEventListener('click',e=>{
+ const td=e.target.closest&&e.target.closest('#v td[data-u]');
+ if(td&&ME&&ME.role==='owner'){e.stopPropagation();openT(td);return}
+ if(document.getElementById('tpop')&&!e.target.closest('#tpop'))closeT()},true);
+const tSet=async(uid,d,kind)=>{
+ const t=TCH.find(x=>x.uid===uid);if(!t)return;const say=x=>{const e=document.getElementById('tpm');if(e)e.innerHTML='<div class="msg err">'+esc(x)+'</div>'};
+ try{
+  const ex=await getDoc(doc(fs,'satt',d+'_'+uid)),lvs=LV.filter(l=>l.uid===uid&&l.date===d&&l.status==='approved');
+  const dropLv=async()=>{for(const l of lvs){await deleteDoc(doc(fs,'leaves',l.id));const i=LV.indexOf(l);if(i>=0)LV.splice(i,1)}};
+  if(kind==='P'){
+   const i=document.getElementById('tp_i').value,o=document.getElementById('tp_o').value;
+   if(!i)return say(T('Enter the in-time.','வருகை நேரத்தை உள்ளிடவும்.'));
+   if(o&&o<i)return say(T('Out-time must be after in-time.','புறப்பாடு நேரம் வருகைக்குப் பின் இருக்க வேண்டும்.'));
+   const old=ex.exists()?ex.data():{};
+   await setDoc(doc(fs,'satt',d+'_'+uid),{uid,name:t.name,date:d,in:i,out:o||null,lat:old.lat==null?null:old.lat,lng:old.lng==null?null:old.lng,dist:old.dist==null?null:old.dist,edited:true});await dropLv()}
+  else if(kind==='A'){if(ex.exists())await deleteDoc(doc(fs,'satt',d+'_'+uid));await dropLv()}
+  else{
+   const ty=kind==='PL'?'paid':'unpaid',mo=d.slice(0,7);
+   if(ty==='paid'&&LV.some(l=>l.uid===uid&&l.status==='approved'&&l.type==='paid'&&l.date.startsWith(mo)&&l.date!==d))return say(T('This teacher already used the paid leave of that month.','இந்த ஆசிரியர் அந்த மாத ஊதிய விடுப்பை ஏற்கெனவே பயன்படுத்தினார்.'));
+   if(ex.exists())await deleteDoc(doc(fs,'satt',d+'_'+uid));await dropLv();
+   await setDoc(doc(collection(fs,'leaves')),{uid,name:t.name,date:d,reason:'',type:ty,status:'approved',manual:true,at:serverTimestamp()})}
+  closeT();
+  const g=document.querySelector('.ag'),sl=g?g.scrollLeft:0,st=g?g.scrollTop:0,wy=scrollY;
+  await V.att();
+  const rs2=()=>{const g2=document.querySelector('.ag');if(g2){g2.scrollLeft=sl;g2.scrollTop=st}scrollTo(0,wy)};rs2();setTimeout(rs2,120);
+ }catch(e){say(errText(e))}
+};
+setTimeout(()=>Object.assign(window.YX,{tSet,tClose:closeT}),360);
+
+// 3) payroll list: GPay / UPI pay buttons beside the payable amount
+const upiQ=(pa,name,amt,m)=>'pa='+encodeURIComponent(pa)+'&pn='+encodeURIComponent(name)+'&am='+Number(amt).toFixed(2)+'&cu=INR&tn='+encodeURIComponent('Salary '+mLab(m));
+const payBtns=async()=>{
+ if(SHEET||!ME||ME.role!=='owner')return;
+ const tb=[...document.querySelectorAll('#v table.xt')].find(t=>t.querySelector('tr[onclick*="sheetOpen"]'));if(!tb||tb.dataset.k58)return;tb.dataset.k58='1';
+ const m=PM||pKeys()[0];let U={},PD={};
+ try{const s=await getDocs(collection(fs,'users'));s.forEach(d=>{const u=d.data();if(u.upi)U[d.id]=u.upi})}catch(e){}
+ try{PD=await getPaid(m)}catch(e){}
+ const h=tb.querySelector('tr');if(h)h.insertAdjacentHTML('beforeend','<th>'+T('Pay','செலுத்து')+'</th>');
+ tb.querySelectorAll('tr[onclick*="sheetOpen"]').forEach(tr=>{
+  const mt=/sheetOpen\('([^']+)'\)/.exec(tr.getAttribute('onclick')||'');if(!mt)return;const uid=mt[1],tds=tr.querySelectorAll('td'),amt=Number((tds[tds.length-1].textContent||'').replace(/[^0-9.]/g,''))||0;
+  let c;
+  if(PD[uid])c='<span class="tag ok">✔ '+T('Paid','செலுத்தியது')+'</span>';
+  else if(!(amt>0))c='<span class="mut">—</span>';
+  else if(!U[uid])c='<span class="mut" style="font-size:11px">'+T('No UPI ID','UPI இல்லை')+'</span>';
+  else c='<span style="display:inline-flex;gap:4px;white-space:nowrap"><button class="btn sm" onclick="event.stopPropagation();window.YX.rowPay(\''+uid+'\',\'g\','+amt+')">🟢 GPay</button><button class="btn sm gr" onclick="event.stopPropagation();window.YX.rowPay(\''+uid+'\',\'u\','+amt+')">💳 UPI</button></span>';
+  tr.insertAdjacentHTML('beforeend','<td>'+c+'</td>')});
+ window.__upi58=U};
+const _vp58=V.pay;
+V.pay=async function(){await _vp58.apply(this,arguments);try{await payBtns()}catch(e){}};
+setTimeout(()=>{window.YX.rowPay=(uid,k,amt)=>{const t=TCH.find(x=>x.uid===uid),pa=(window.__upi58||{})[uid];if(!t||!pa||!(amt>0)){alert(T('UPI ID or amount missing.','UPI ஐடி அல்லது தொகை இல்லை.'));return}
+  const m=PM||pKeys()[0],q=upiQ(pa,t.name,amt,m),ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  location.href=k==='g'?(ios?'gpay://upi/pay?'+q:'intent://upi/pay?'+q+'#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end'):'upi://pay?'+q}},370);
+
+// 4) owner session: keep only the last 6 months (current + previous 5) of student attendance
+setTimeout(function w(n){
+ if(!ME||ME.role!=='owner'||!auth.currentUser){if((n||0)<40)setTimeout(()=>w((n||0)+1),1500);return}
+ (async()=>{try{const cut=addM(today().slice(0,7),-5)+'-01';const q=await getDocs(query(collection(fs,'att'),where('date','<',cut)));for(const d of q.docs)await deleteDoc(d.ref)}catch(e){}})()},12000);
+}
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
