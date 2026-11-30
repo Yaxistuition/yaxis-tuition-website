@@ -3067,6 +3067,34 @@ setTimeout(function w(n){
  if(!ME||ME.role!=='owner'||!auth.currentUser){if((n||0)<40)setTimeout(()=>w((n||0)+1),1500);return}
  (async()=>{try{const cut=addM(today().slice(0,7),-5)+'-01';const q=await getDocs(query(collection(fs,'att'),where('date','<',cut)));for(const d of q.docs)await deleteDoc(d.ref)}catch(e){}})()},12000);
 }
+/* ===== Stage 59: past-month correctness — remember when a student/teacher left; month views include who was there that month ===== */
+{
+let PM59='';
+const cur59=()=>today().slice(0,7);
+const isPast59=m=>/^\d{4}-\d{2}$/.test(m||'')&&m<cur59();
+const inM59=(joined,left,active,m)=>{const j=String(joined||'').slice(0,7);if(j&&j>m)return false;if(active!==false)return true;return !!left&&String(left).slice(0,7)>=m};
+const restore59=()=>{try{STU.forEach(s=>{if('_a0' in s){s.active=s._a0;delete s._a0}})}catch(e){}PM59=''};
+const _ls59=loadStu;
+loadStu=async function(){const r=await _ls59.apply(this,arguments);
+ try{if(PM59){STU.forEach(s=>{s._a0=s.active;s.active=inM59(joinD(s),s.leftAt,s._a0,PM59)?true:false})}}catch(e){}return r};
+const _lt59=loadTch;
+loadTch=async function(){const r=await _lt59.apply(this,arguments);
+ try{if(PM59){const q=await getDocs(collection(fs,'users')),L=[];q.forEach(d=>{const x=d.data();if(x.role!=='teacher')return;
+   if(!inM59(x.doj,x.leftAt,x.active,PM59))return;
+   L.push({uid:d.id,name:x.name||'',phone:x.phone||'',photo:x.photo||'',doj:x.doj||'',cf:x.cf||'',ct:x.ct||''})});
+  L.sort((a,b)=>a.name.localeCompare(b.name));TCH=L}}catch(e){}return r};
+const _ar59=attRep;attRep=async function(){PM59=isPast59(attM.v)?attM.v:'';try{return await _ar59.apply(this,arguments)}finally{restore59()}};
+const _rd59=repData;repData=async function(m){PM59=isPast59(m)?m:'';try{return await _rd59.apply(this,arguments)}finally{restore59()}};
+const _vf59=V.fee;V.fee=async function(){PM59=isPast59(MON)?MON:'';try{return await _vf59.apply(this,arguments)}finally{restore59()}};
+const _vp59=V.pay;V.pay=async function(){const m=(typeof PM!=='undefined'&&PM)||'';PM59=isPast59(m)?m:'';try{return await _vp59.apply(this,arguments)}finally{restore59()}};
+setTimeout(()=>{const Y=window.YX;
+ {const o=Y.stuOff;if(o)Y.stuOff=async function(id,on){const r=await o.apply(this,arguments);
+  try{await updateDoc(doc(fs,'students',id),on?{leftAt:''}:{leftAt:today()})}catch(e){}return r}}
+ {const o=Y.toggle;if(o)Y.toggle=async function(id,on){const r=await o.apply(this,arguments);
+  try{await updateDoc(doc(fs,'users',id),on?{leftAt:''}:{leftAt:today()})}catch(e){}return r}}
+},800);
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
