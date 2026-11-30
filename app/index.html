@@ -2992,8 +2992,8 @@ const decT=()=>{
   const tds=tr.querySelectorAll('td');if(tds[0]){tds[0].setAttribute('onclick',"window.YX.tchOpen('"+mt[1]+"')");tds[0].style.cursor='pointer';tds[0].style.color='var(--pri)'}
   if(tds[1]){tds[1].dataset.u=mt[1];tds[1].dataset.d=di.value;tds[1].style.cursor='pointer'}})
 };
-const _tr58=tchRep;
-tchRep=async function(){await _tr58.apply(this,arguments);try{decT()}catch(e){}};
+const _va58=V.att;
+V.att=async function(){await _va58.apply(this,arguments);try{if(ME&&ME.role==='owner'&&ATAB==='t')decT()}catch(e){}};
 const openT=async td=>{
  closeT();const uid=td.dataset.u,d=td.dataset.d,t=TCH.find(x=>x.uid===uid);if(!t)return;
  let r=null;try{const s=await getDoc(doc(fs,'satt',d+'_'+uid));if(s.exists())r=s.data()}catch(e){}
