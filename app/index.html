@@ -3178,6 +3178,29 @@ const fillPin=async ph=>{try{
 setTimeout(()=>{const o=window.YX.eaMenu;if(!o)return;window.YX.eaMenu=function(ph,sid){const r=o.apply(this,arguments);fillPin(ph);return r}},700);
 }
 
+/* ===== Stage 64: PIN reset keeps ALL account data (owner order 01-Dec-2026): same mobile = same account; only the PIN changes ===== */
+{
+const SKIP64=['id','role','name','phone','active','v','at','pin'];
+const carry64=async ph=>{
+ const q=await getDocs(query(collection(fs,'users'),where('phone','==',ph)));const all=[];q.forEach(d=>all.push({id:d.id,...d.data()}));
+ const L=all.filter(u=>u.role!=='owner').sort((a,b)=>(b.v||1)-(a.v||1));
+ if(L.length<2)return;const nu=L[0],prev=L.slice(1).filter(u=>u.role===nu.role);if(!prev.length)return;
+ const e={};for(const p of prev)for(const k of Object.keys(p)){if(SKIP64.includes(k)||e[k]!==undefined||(nu[k]!==undefined&&nu[k]!==null&&nu[k]!==''))continue;const x=p[k];if(x!==undefined&&x!==null&&x!=='')e[k]=x}
+ if(Object.keys(e).length)await updateDoc(doc(fs,'users',nu.id),e);
+ if(nu.role==='teacher'){
+  const have=await _getDoc(doc(fs,'sal',nu.id));
+  if(!have.exists())for(const p of prev){const sd=await _getDoc(doc(fs,'sal',p.id));if(sd.exists()){await setDoc(doc(fs,'sal',nu.id),sd.data());break}}
+  for(const p of prev){
+   const s1=await getDocs(query(collection(fs,'satt'),where('uid','==',p.id)));for(const d of s1.docs){const x=d.data();await setDoc(doc(fs,'satt',(x.date||d.id.split('_')[0])+'_'+nu.id),{...x,uid:nu.id});await deleteDoc(d.ref)}
+   const s2=await getDocs(query(collection(fs,'leaves'),where('uid','==',p.id)));for(const d of s2.docs)await updateDoc(d.ref,{uid:nu.id});
+  }
+ }
+};
+window.__carry64=carry64;
+const _mk64=mkUser;
+mkUser=async function(ph,name,role,v,pin0){const pin=await _mk64.apply(this,arguments);try{await carry64(ph)}catch(e){}return pin};
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
