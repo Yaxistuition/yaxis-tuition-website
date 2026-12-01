@@ -2326,7 +2326,7 @@ function eaRender(){
 }
 const closeM=()=>{const m=document.getElementById('eam');if(m)m.remove()};
 const modal=html=>{closeM();const m=document.createElement('div');m.id='eam';m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,25,50,.55);display:flex;align-items:center;justify-content:center;padding:16px';m.innerHTML=`<div style="background:#fff;color:#1a2540;border-radius:16px;max-width:360px;width:100%;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)">${html}</div>`;document.body.appendChild(m)};
-const pinBox=u=>{const h='<div style="margin:10px 0;padding:10px;border:1px dashed #1B3F8F;border-radius:10px"><div class="mut">🔑 '+T('Current PIN','தற்போதைய PIN')+'</div>';return h+(u.pin?'<span id="eapin" data-p="'+esc(u.pin)+'" style="font-size:26px;font-weight:800;letter-spacing:5px;color:#1B3F8F">••••••</span> <button class="btn sm gr" style="width:auto;display:inline-block;padding:6px 12px" onclick="var e=document.getElementById(\'eapin\');e.textContent=e.textContent.indexOf(\'•\')>-1?e.dataset.p:\'••••••\'">👁</button>':'<span class="mut">'+T('Not saved for this account yet. Press New PIN once; after that the PIN is always shown here.','இந்தக் கணக்குக்கு PIN இன்னும் சேமிக்கப்படவில்லை. ஒருமுறை புதிய PIN உருவாக்கினால், அதன் பின் இங்கே எப்போதும் தெரியும்.')+'</span>')+'</div>'};
+const pinBox=u=>{const h='<div id="eapb" style="margin:10px 0;padding:10px;border:1px dashed #1B3F8F;border-radius:10px"><div class="mut">🔑 '+T('Current PIN','தற்போதைய PIN')+'</div>';return h+(u.pin?'<span id="eapin" data-p="'+esc(u.pin)+'" style="font-size:26px;font-weight:800;letter-spacing:5px;color:#1B3F8F">••••••</span> <button class="btn sm gr" style="width:auto;display:inline-block;padding:6px 12px" onclick="var e=document.getElementById(\'eapin\');e.textContent=e.textContent.indexOf(\'•\')>-1?e.dataset.p:\'••••••\'">👁</button>':'<span class="mut">'+T('Not saved for this account yet. Press New PIN once; after that the PIN is always shown here.','இந்தக் கணக்குக்கு PIN இன்னும் சேமிக்கப்படவில்லை. ஒருமுறை புதிய PIN உருவாக்கினால், அதன் பின் இங்கே எப்போதும் தெரியும்.')+'</span>')+'</div>'};
 function eaMenu(ph,sid){
  const u=acctOf(ph),s=sid?STU.find(x=>x.id===sid):null;
  const b=(c,l,f)=>`<button class="btn sm ${c}" style="width:100%;margin-top:8px" onclick="${f}">${l}</button>`;
@@ -3159,6 +3159,23 @@ setTimeout(()=>{try{['alerts','home'].forEach(function(k){const o=V[k];if(!o)ret
 setTimeout(()=>{try{if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){const u=e.data&&e.data.yxgo;if(u&&String(u).indexOf('#apps')>-1&&ME&&ME.role==='owner')window.YX.tab('apps')})}catch(_){}
 if(location.hash==='#apps'){let n=0;const t=setInterval(function(){n++;if(ME&&ME.role==='owner'&&window.YX&&window.YX.tab){clearInterval(t);try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}window.YX.tab('apps')}else if(n>90)clearInterval(t)},1000)}},500);
 setTimeout(()=>{let n=0;const t=setInterval(()=>{n++;if(ME&&ME.role==='owner'){clearInterval(t);const f=async()=>{try{const q=await getDocs(query(collection(fs,'applications'),where('status','==','new')));APN=q.size}catch(e){}};f();setInterval(f,300000)}else if(n>40)clearInterval(t)},1500)},300);
+}
+
+/* ===== Stage 63: owner-only saved PIN (stored in 'pins', readable by owner only) ===== */
+{
+const _mk63=mkUser;
+mkUser=async function(ph,name,role,v,pin0){
+ const pin=await _mk63.apply(this,arguments);
+ try{await setDoc(doc(fs,'pins',ph),{pin,role,name,at:serverTimestamp()})}catch(e){}
+ return pin;
+};
+const fillPin=async ph=>{try{
+ if(!ME||ME.role!=='owner')return;
+ const d=await _getDoc(doc(fs,'pins',ph));const b=document.getElementById('eapb');
+ if(!b||!d.exists())return;const p=String(d.data().pin||'');if(!/^\d{4,6}$/.test(p))return;
+ b.innerHTML='<div class="mut">🔑 '+T('Current PIN','தற்போதைய PIN')+'</div><span id="eapin" data-p="'+p+'" style="font-size:26px;font-weight:800;letter-spacing:5px;color:#1B3F8F">••••••</span> <button class="btn sm gr" style="width:auto;display:inline-block;padding:6px 12px" onclick="var e=document.getElementById(\'eapin\');e.textContent=e.textContent.indexOf(\'•\')>-1?e.dataset.p:\'••••••\'">👁</button>';
+}catch(e){}};
+setTimeout(()=>{const o=window.YX.eaMenu;if(!o)return;window.YX.eaMenu=function(ph,sid){const r=o.apply(this,arguments);fillPin(ph);return r}},700);
 }
 
 /* ===== Stage 22: push notifications ===== */
