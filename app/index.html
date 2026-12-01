@@ -3381,6 +3381,7 @@ setTimeout(()=>{
    try{await updateDoc(doc(fs,'students',id),{archived:true,active:false,leftAt:s.leftAt||today(),deletedAt:today()});if(Y.eaClose)Y.eaClose();await V.acc()}catch(e){alert(String(e))}
    return;
   }
+  if(k==='soff'||k==='son'){try{await updateDoc(doc(fs,'students',id),{leftAt:k==='soff'?today():''})}catch(e){}}
   return o.apply(this,arguments);
  };
 },1000);
