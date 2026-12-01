@@ -3325,6 +3325,123 @@ setTimeout(function w(n){const Y=window.YX;
 },1500);
 }
 
+/* ===== Stage 67: relieved students/parents (owner order 02-Dec-2026): Deactivate/Delete = relieved from that date; records kept 3 months; Erase button; parent still sees relieved child ===== */
+{
+const FSU='https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const KEEP67=['id','name','cls','parentName','parentPhone','school','leftAt','deletedAt','archived','purged','active','at','by','test'];
+const stus67=async()=>{const q=await getDocs(collection(fs,'students'));const L=[];q.forEach(d=>L.push({id:d.id,...d.data()}));return L};
+const relS67=async()=>(await stus67()).filter(s=>s.active===false).sort((a,b)=>String(b.leftAt||'').localeCompare(String(a.leftAt||'')));
+const ov67=html=>{const o=document.getElementById('rel67m');if(o)o.remove();const m=document.createElement('div');m.id='rel67m';m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,25,50,.55);display:flex;align-items:center;justify-content:center;padding:16px';m.innerHTML='<div style="background:#fff;color:#1a2540;border-radius:16px;max-width:380px;width:100%;max-height:85vh;overflow:auto;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)">'+html+'<button class="btn gr" style="width:100%;margin-top:12px" onclick="document.getElementById(\'rel67m\').remove()">'+T('Close','மூடு')+'</button></div>';document.body.appendChild(m)};
+const jd67=s=>{try{const j=joinD(s);return j?String(j):''}catch(e){return ''}};
+const view67=async id=>{
+ const s=(await stus67()).find(x=>x.id===id);if(!s)return;
+ const row=(k,v)=>v?'<tr><td style="padding:4px 6px;color:#5d6985">'+k+'</td><td style="padding:4px 6px"><b>'+esc(v)+'</b></td></tr>':'';
+ const rec=[];const q=await getDocs(query(collection(fs,'att'),where('sid','==',id)));q.forEach(d=>rec.push(d.data()));rec.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const mk=await getDocs(query(collection(fs,'marks'),where('sid','==',id)));
+ const j=jd67(s);
+ ov67('<div style="font-weight:800;font-size:17px">'+esc(s.name||'')+'</div><div class="mut">'+T('Relieved student','விடுவிக்கப்பட்ட மாணவர்')+(s.archived?' · '+T('deleted','நீக்கப்பட்டது'):' · '+T('deactivated','நிறுத்தப்பட்டது'))+'</div><table style="width:100%;margin-top:8px;font-size:14px">'+row(T('Class','வகுப்பு'),s.cls)+row(T('School','பள்ளி'),s.school)+row(T('Parent','பெற்றோர்'),s.parentName)+row(T('Parent mobile','பெற்றோர் மொபைல்'),s.parentPhone)+row(T('Joined','சேர்ந்தது'),j?fmtD(j.length===7?j+'-01':j):'')+row(T('Relieved on','விடுவிக்கப்பட்ட தேதி'),s.leftAt?fmtD(s.leftAt):'')+'</table>'+(s.purged?'<p class="mut">'+T('Older records were removed after 3 months.','3 மாதத்துக்குப் பின் பழைய பதிவுகள் நீக்கப்பட்டன.')+'</p>':'')+'<h3 style="margin:12px 0 4px;font-size:14px">'+T('Attendance records','வருகைப் பதிவுகள்')+' ('+rec.length+')</h3><div style="max-height:180px;overflow:auto;font-size:13px">'+(rec.slice(0,60).map(x=>'<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #eef1f7"><span>'+fmtD(x.date)+'</span><span>'+esc(x.st||'')+' '+(x.in||'')+(x.out?' → '+x.out:'')+'</span></div>').join('')||'<span class="mut">-</span>')+'</div><div class="mut" style="margin-top:6px">'+T('Marks records','மதிப்பெண் பதிவுகள்')+': '+mk.size+'</div>');
+};
+const erase67=async s=>{
+ const FSM=await import(FSU);
+ for(const c of ['att','marks','remarks','pay']){const q=await getDocs(query(collection(fs,c),where('sid','==',s.id)));for(const d of q.docs)await deleteDoc(d.ref)}
+ const strip={purged:true};Object.keys(s).forEach(k=>{if(!KEEP67.includes(k))strip[k]=FSM.deleteField()});
+ await updateDoc(doc(fs,'students',s.id),strip);
+ try{const all=await stus67();if(!all.some(x=>x.parentPhone===s.parentPhone&&!x.purged)){const q=await getDocs(query(collection(fs,'users'),where('phone','==',s.parentPhone)));for(const d of q.docs){const x=d.data();if(x.role==='parent'&&x.active!==false)await updateDoc(d.ref,{active:false,leftAt:today()})}}}catch(e){}
+};
+const purge67=async()=>{const cut=pAddD(today(),-92);for(const s of await relS67()){if(!s.leftAt||s.leftAt>=cut||s.purged)continue;await erase67(s)}};
+let busy67=false;
+const paint67=async()=>{
+ if(busy67)return;const w=document.getElementById('eaw');if(!w)return;
+ const on=w.querySelector('.tabs button.on');if(!on||!/Parents|பெற்றோர்/.test(on.textContent)||w.querySelector('#rel67'))return;
+ busy67=true;
+ try{
+  const R=await relS67();const ids=new Set(R.map(x=>x.id));
+  w.querySelectorAll('tbody tr').forEach(tr=>{const b=tr.querySelector('button[onclick*="eaMenu"]');const m=b&&/eaMenu\('([^']*)','([^']*)'\)/.exec(b.getAttribute('onclick')||'');if(m&&ids.has(m[2]))tr.remove()});
+  [...w.children].forEach(c=>{if(!c.classList.contains('card')||c.id==='rel67'||c.id==='tm68')return;const n=c.querySelectorAll('tbody tr').length;if(!c.querySelector('tbody'))return;if(!n)c.remove();else{const sp=c.querySelector('span.mut');if(sp)sp.textContent=n+' '+T('students','மாணவர்கள்')}});
+  if(!w.querySelector('#rel67')){const tdS='padding:7px 6px;border-bottom:1px solid rgba(0,0,0,.07)',thS='text-align:left;padding:6px;font-size:12px;color:#5d6985';
+   w.insertAdjacentHTML('beforeend','<div class="card" id="rel67" style="padding:8px"><h2 style="margin:2px 4px 6px">🗂 '+T('Relieved Students','விடுவிக்கப்பட்ட மாணவர்கள்')+' ('+R.length+')</h2>'+(R.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:560px"><thead><tr><th style="'+thS+'">'+T('Student','மாணவர்')+'</th><th style="'+thS+'">'+T('Class','வகுப்பு')+'</th><th style="'+thS+'">'+T('Parent mobile','பெற்றோர் மொபைல்')+'</th><th style="'+thS+'">'+T('Joined','சேர்ந்தது')+'</th><th style="'+thS+'">'+T('Relieved','விடுவிப்பு')+'</th><th></th></tr></thead><tbody>'+R.map(x=>{const j=jd67(x);return '<tr><td style="'+tdS+'"><b>'+esc(x.name||'')+'</b></td><td style="'+tdS+'">'+esc(x.cls||'')+'</td><td style="'+tdS+'">'+esc(x.parentPhone||'')+'</td><td style="'+tdS+'">'+(j?fmtD(j.length===7?j+'-01':j):'—')+'</td><td style="'+tdS+'">'+(x.leftAt?fmtD(x.leftAt):'—')+'</td><td style="'+tdS+';white-space:nowrap"><button class="btn sm gr" style="padding:5px 9px" onclick="window.YX.rel67v(\''+x.id+'\')">👁 '+T('View','பார்')+'</button>'+(x.archived||x.purged?'':' <button class="btn sm" style="padding:5px 9px" onclick="window.YX.eaMenu(\''+esc(x.parentPhone||'')+'\',\''+x.id+'\')">⚙</button>')+(x.purged?' <span class="mut">'+T('Erased','அழிக்கப்பட்டது')+'</span>':' <button class="btn sm" style="padding:5px 9px;background:#c0392b;color:#fff" onclick="window.YX.rel67e(\''+x.id+'\')">🗑 '+T('Erase data','டேட்டா அழி')+'</button>')+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="mut" style="margin:4px">-</p>')+'</div>')}
+ }catch(e){}
+ busy67=false;
+};
+new MutationObserver(()=>{setTimeout(paint67,60)}).observe(document.body,{childList:true,subtree:true});
+const _ls67=loadStu;
+loadStu=async function(){const r=await _ls67.apply(this,arguments);try{if(!isStaff())STU=STU.filter(s=>!s.purged)}catch(e){}return r};
+const _vh67=V.home;
+V.home=async function(){const r=await _vh67.apply(this,arguments);try{if(ME&&ME.role==='parent'){[...$('v').querySelectorAll('.sc2')].forEach((c,i)=>{const s=STU[i];if(!s||s.active!==false||c.querySelector('.rl67'))return;c.insertAdjacentHTML('beforeend','<div class="rl67 mut" style="margin-top:6px;font-size:12px;color:#d64545">🗂 '+T('Relieved','விடுவிக்கப்பட்டது')+(s.leftAt?' · '+fmtD(s.leftAt):'')+'</div>')})}}catch(e){}return r};
+setTimeout(function w(n){if(!ME||ME.role!=='owner'||!auth.currentUser){if((n||0)<40)setTimeout(()=>w((n||0)+1),1500);return}purge67().catch(()=>{})},18000);
+setTimeout(()=>{
+ const Y=window.YX;Y.rel67v=view67;
+ Y.rel67e=async id=>{const s=(await stus67()).find(x=>x.id===id);if(!s)return;if(!confirm(T('Erase all data of this student? Only name, class and parent details will remain. This cannot be undone.','இந்த மாணவரின் எல்லா டேட்டாவையும் அழிக்கவா? பெயர், வகுப்பு, பெற்றோர் விவரம் மட்டும் இருக்கும். திரும்பப் பெற முடியாது.')))return;try{await erase67(s)}catch(e){alert(String(e))}document.getElementById('rel67')?.remove();paint67()};
+ const o=Y.eaDo;if(!o)return;
+ Y.eaDo=async function(k,id){
+  if(k==='sdel'){
+   const s=STU.find(x=>x.id===id);if(!s)return o.apply(this,arguments);
+   if(s.active!==false)return alert(T('Deactivate first.','முதலில் நிறுத்தவும்.'));
+   if(!confirm(T('Delete student '+s.name+'? Login records stay in "Relieved Students" for 3 months, then only name, class and parent details remain.','மாணவர் '+s.name+' ஐ நீக்கவா? பதிவுகள் "விடுவிக்கப்பட்ட மாணவர்கள்" பட்டியலில் 3 மாதம் இருக்கும்; அதன் பின் பெயர், வகுப்பு, பெற்றோர் விவரம் மட்டும் இருக்கும்.')))return;
+   try{await updateDoc(doc(fs,'students',id),{archived:true,active:false,leftAt:s.leftAt||today(),deletedAt:today()});if(Y.eaClose)Y.eaClose();await V.acc()}catch(e){alert(String(e))}
+   return;
+  }
+  return o.apply(this,arguments);
+ };
+},1000);
+}
+
+/* ===== Stage 68: Test mode (owner order 02-Dec-2026): accounts made while Test mode is ON are stamped test:true; one button erases only those ===== */
+{
+const FSU='https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+let TM=null,TP=new Set(),busy=false;
+const ref=()=>doc(fs,'meta','testmode');
+const loadTM=async()=>{try{const d=await _getDoc(ref());TM=d.exists()?d.data():{on:false}}catch(e){TM={on:false}}return TM};
+const stamp=async()=>{
+ try{if(!TM||!TM.on||!TM.sinceMs||!ME||ME.role!=='owner')return;
+  for(const c of ['users','students']){const q=await getDocs(collection(fs,c));for(const d of q.docs){const x=d.data();if(x.role==='owner'||x.test!==undefined)continue;if(x.at&&x.at.seconds&&x.at.seconds*1000>=TM.sinceMs-5000)await updateDoc(d.ref,{test:true})}}
+ }catch(e){}
+};
+const tests=async()=>{const U=[],S=[];(await getDocs(collection(fs,'users'))).forEach(d=>{const x=d.data();if(x.role!=='owner'&&x.test===true)U.push({id:d.id,...x})});(await getDocs(collection(fs,'students'))).forEach(d=>{const x=d.data();if(x.test===true)S.push({id:d.id,...x})});TP=new Set(U.map(u=>u.phone).concat(S.map(s=>s.parentPhone)));return {U,S}};
+const delAll=async()=>{
+ const {U,S}=await tests();
+ if(!U.length&&!S.length)return alert(T('No test data found.','சோதனை டேட்டா எதுவும் இல்லை.'));
+ const ph=new Set(U.map(u=>u.phone));
+ if(!confirm(T('Erase ALL test data? '+ph.size+' accounts and '+S.length+' students with everything linked to them will be deleted for ever. Real accounts are not touched.',ph.size+' கணக்குகள் மற்றும் '+S.length+' மாணவர்களின் எல்லா டேட்டாவையும் நிரந்தரமாக அழிக்கவா? நிஜ கணக்குகள் தொடப்படாது.')))return;
+ try{
+  for(const u of U){
+   try{await deleteDoc(doc(fs,'sal',u.id))}catch(e){}
+   for(const c of ['satt','leaves']){const q=await getDocs(query(collection(fs,c),where('uid','==',u.id)));for(const d of q.docs)await deleteDoc(d.ref)}
+   await deleteDoc(doc(fs,'users',u.id));
+  }
+  for(const p of ph){for(const c of ['pins','idproof','parentReq']){try{await deleteDoc(doc(fs,c,p))}catch(e){}}}
+  for(const s of S){
+   for(const c of ['att','marks','remarks','pay']){const q=await getDocs(query(collection(fs,c),where('sid','==',s.id)));for(const d of q.docs)await deleteDoc(d.ref)}
+   await deleteDoc(doc(fs,'students',s.id));
+  }
+  alert(T('Test data erased.','சோதனை டேட்டா அழிக்கப்பட்டது.'));
+ }catch(e){alert(String(e))}
+ try{await V.acc()}catch(e){}
+};
+const toggle=async()=>{
+ await loadTM();
+ try{
+  if(TM.on){await stamp();await setDoc(ref(),{on:false,offAt:Date.now()})}
+  else{if(!confirm(T('Turn Test mode ON? Every account you create from now will be marked 🧪 test.','Test mode ON செய்யவா? இனி நீங்கள் உருவாக்கும் ஒவ்வொரு கணக்கும் 🧪 test என குறிக்கப்படும்.')))return;await setDoc(ref(),{on:true,sinceMs:Date.now()})}
+ }catch(e){return alert(String(e))}
+ await loadTM();document.getElementById('tm68')?.remove();paint();
+};
+const paint=async()=>{
+ if(busy)return;const w=document.getElementById('eaw');if(!w||!ME||ME.role!=='owner')return;
+ busy=true;
+ try{
+  if(!TM)await loadTM();
+  if(!w.querySelector('#tm68')){const n=(await tests()).U.length;
+   w.insertAdjacentHTML('afterbegin','<div class="card" id="tm68" style="padding:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>🧪 Test mode: '+(TM.on?'<span style="color:#d64545">ON</span>':'OFF')+'</b><button class="btn sm gr" style="padding:5px 10px" onclick="window.YX.tm68t()">'+(TM.on?T('Turn OFF','OFF செய்')+'':T('Turn ON','ON செய்'))+'</button><button class="btn sm" style="padding:5px 10px;background:#c0392b;color:#fff" onclick="window.YX.tm68d()">🗑 '+T('Delete all test data','சோதனை டேட்டா அனைத்தையும் அழி')+' ('+n+')</button></div>')}
+  w.querySelectorAll('tbody tr').forEach(tr=>{const cells=[...tr.children].map(c=>c.textContent.trim());if(cells.some(c=>c.indexOf('🧪')>-1))return;const p=cells.find(c=>TP.has(c));if(p){const b=tr.querySelector('b');if(b)b.insertAdjacentText('beforeend',' 🧪')}});
+ }catch(e){}
+ busy=false;
+};
+new MutationObserver(()=>{setTimeout(paint,80)}).observe(document.body,{childList:true,subtree:true});
+setInterval(()=>{if(TM&&TM.on)stamp()},15000);
+setTimeout(()=>{window.YX.tm68t=toggle;window.YX.tm68d=delAll},900);
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
