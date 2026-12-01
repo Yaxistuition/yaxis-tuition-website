@@ -2536,7 +2536,7 @@ setTimeout(()=>{window.YX.manageAcc=manage},250);
 const _mk45=mkUser;
 mkUser=async function(ph,name,role,v,pin0){
  let last=null;const v0=v||1;
- for(let i=0;i<6&&v0+i<=6;i++){
+ for(let i=0;i<6&&v0+i<=60;i++){
   try{return await _mk45.call(this,ph,name,role,v0+i,pin0)}
   catch(e){
    last=e;if(!(e&&(e.code||'')).includes('email-already-in-use'))throw e;
@@ -2545,7 +2545,7 @@ mkUser=async function(ph,name,role,v,pin0){
    if(live)throw e;
   }
  }
- throw last;
+ throw last||new Error('Could not create login. Try again.');
 };
 }
 
@@ -3098,6 +3098,13 @@ setTimeout(()=>{const Y=window.YX;
 /* ===== Stage 60: joining date is mandatory when creating a teacher account ===== */
 setTimeout(()=>{const Y=window.YX,o=Y.mkAcc;if(!o)return;Y.mkAcc=async function(){try{const e=document.getElementById('xdj');if(e&&!e.value){const dt=e.closest('details');if(dt)dt.open=true;const m=document.getElementById('m2'),t=T('Date of joining is required for a teacher account.','ஆசிரியர் கணக்குக்கு சேர்ந்த தேதி கட்டாயம்.');if(m)m.innerHTML='<div class="msg err">'+t+'</div>';else alert(t);try{e.scrollIntoView({block:'center'});e.focus()}catch(_){}return}}catch(_){}return o.apply(this,arguments)}},900);
 
+/* ===== Stage 61: marks push — teacher save -> owner; owner publish -> parents ===== */
+setTimeout(()=>{try{const Y=window.YX,sv=Y.saveMk,pb=Y.pubEx;if(!sv||!pb)return;
+Y.saveMk=async function(){const e=EXS.find(x=>x.id===EXID);const r=await sv.apply(this,arguments);
+try{if(e&&ME&&ME.role!=='owner'&&e.status!=='published'&&window.__notify&&Object.keys(MK).length>0){const n=Object.keys(MK).length;await window.__notify(['8056564791'],'Y Axis – மதிப்பெண்கள் ஒப்புதலுக்கு','Class '+e.cls+' · '+e.subject+' ('+e.name+') – '+n+' மதிப்பெண்கள் சேமிக்கப்பட்டன. ஒப்புதல் அளித்து வெளியிடவும்.')}}catch(_){}return r};
+Y.pubEx=async function(){const e=EXS.find(x=>x.id===EXID),mk=Object.assign({},MK),was=e&&e.status;const r=await pb.apply(this,arguments);
+try{const e2=EXS.find(x=>x.id===EXID);if(e&&was!=='published'&&e2&&e2.status==='published'&&window.__notify){for(const sid of Object.keys(mk)){const s=STU.find(x=>x.id===sid),m=mk[sid];if(!s||!s.parentPhone||!m)continue;const sc=m.ab?'வரவில்லை (A)':m.m+'/'+e.max;await window.__notify([s.parentPhone],'Y Axis – மதிப்பெண்','உங்கள் குழந்தை '+s.name+' – '+e.subject+' ('+e.name+') மதிப்பெண்: '+sc+'.\nY Axis டியூஷன் மேலூர். நன்றி.')}}}catch(_){}return r};
+}catch(_){}},900);
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
