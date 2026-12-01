@@ -1814,8 +1814,9 @@ const mm=s=>Math.floor(s/60)+'h '+pad(s%60)+'m';
 const mins=(i,o)=>{if(!i||!o)return 0;const a=i.split(':'),b=o.split(':'),v=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);return v>0?v:0};
 let TV='m',TD='',TGR=null,TDR=null;
 const av=(p,n,s)=>p?`<img src="${p}" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover;flex:none">`:`<span class="av2" style="width:${s}px;height:${s}px;flex:none">${esc((n||'?').trim().charAt(0).toUpperCase())}</span>`;
-document.head.insertAdjacentHTML('beforeend','<style>.ag td.PL{color:#b86a10;background:#fff1d6;font-weight:700}.ag td.UL{color:#555;background:#e6e6ea;font-weight:700}.ag td.s{padding:3px 8px;white-space:nowrap}.ag th.s{padding:3px 8px;white-space:nowrap}.ag td.nl{text-align:left;position:sticky;left:0;background:#fff;min-width:110px;white-space:nowrap;font-weight:700;color:var(--pri);cursor:pointer}</style>');
-const stN=s=>({P:['Present','வந்தார்','ok'],PL:['Paid leave','ஊதிய விடுப்பு','ok'],UL:['Unpaid leave','ஊதியமற்ற விடுப்பு','off'],A:['Absent','வரவில்லை','off'],H:['Holiday','விடுமுறை','']})[s];
+document.head.insertAdjacentHTML('beforeend','<style>.ag td.PL{color:#b86a10;background:#fff1d6;font-weight:700}.ag td.UL{color:#555;background:#e6e6ea;font-weight:700}
+td.R{color:#6b3fc4;background:#efe9ff;font-weight:700}.ag td.s{padding:3px 8px;white-space:nowrap}.ag th.s{padding:3px 8px;white-space:nowrap}.ag td.nl{text-align:left;position:sticky;left:0;background:#fff;min-width:110px;white-space:nowrap;font-weight:700;color:var(--pri);cursor:pointer}</style>');
+const stN=s=>({P:['Present','வந்தார்','ok'],PL:['Paid leave','ஊதிய விடுப்பு','ok'],UL:['Unpaid leave','ஊதியமற்ற விடுப்பு','off'],A:['Absent','வரவில்லை','off'],H:['Holiday','விடுமுறை',''],R:['Relieved','விடுவிக்கப்பட்டார்','off']})[s];
 async function tchRep(){
  const cur=today().slice(0,7),m=attM.v||(attM.v=cur),td=today();
  await prep(m);
@@ -1831,7 +1832,7 @@ async function tchRep(){
   $('v').innerHTML=top+`<div class="card"><label>${T('Date','தேதி')}</label><input type="date" value="${D}" max="${td}" onchange="window.YX.tchD(this.value)">${ho?`<p class="mut">🎉 ${esc(ho.name)}</p>`:''}
   <h3 style="margin:12px 0 6px">${fmtD(D)}</h3>
   <div style="overflow-x:auto"><table class="xt" style="width:100%"><tr><th>${T('Teacher','ஆசிரியர்')}</th><th>${T('Status','நிலை')}</th><th>${T('In','வருகை')}</th><th>${T('Out','புறப்பாடு')}</th><th>${T('Hours','மணி')}</th></tr>${(()=>{const dr=[['Teacher','Status','In','Out','Hours']];const h=TCH.map(t=>{const r=R.find(x=>x.uid===t.uid),l=LV.find(x=>x.uid===t.uid&&x.date===D&&x.status==='approved');
-   const st=r?'P':l?(l.type==='paid'?'PL':'UL'):ho?'H':D>td?'':'A',sn=st?T(stN(st)[0],stN(st)[1]):'–',hh=r&&r.in&&r.out?mm(mins(r.in,r.out)):'–';dr.push([t.name,sn,r&&r.in||'–',r&&r.out||'–',hh]);
+   const Lr=(window.__L66||{})[t.uid],st=Lr&&D>=Lr?'R':r?'P':l?(l.type==='paid'?'PL':'UL'):ho?'H':D>td?'':'A',sn=st?T(stN(st)[0],stN(st)[1]):'–',hh=r&&r.in&&r.out?mm(mins(r.in,r.out)):'–';dr.push([t.name,sn,r&&r.in||'–',r&&r.out||'–',hh]);
    return `<tr onclick="window.YX.tchOpen('${t.uid}')" style="cursor:pointer"><td style="text-align:left"><span style="display:inline-flex;align-items:center;gap:6px">${av(t.photo,t.name,24)}${esc(t.name)}</span></td><td>${st?`<span class="tag ${stN(st)[2]}">${sn}</span>`:'–'}</td><td>${r&&r.in||'–'}</td><td>${r&&r.out||'–'}</td><td>${hh}</td></tr>`}).join('');TDR={D,rows:dr};return h||`<tr><td colspan="5" class="mut">${T('No teachers yet. Create them in Manage Accounts.','ஆசிரியர் இல்லை. கணக்குகளில் உருவாக்கவும்.')}</td></tr>`})()}</table></div>
   <p class="mut">✎ ${T('Owner: tap any day / row to correct attendance (status, in & out time).','உரிமையாளர்: எந்த நாளையும் / வரிசையையும் தொட்டு வருகையைத் திருத்தலாம் (நிலை, வருகை & புறப்பாடு நேரம்).')}</p>
   <div class="ab"><button class="btn sm gr" onclick="window.YX.tchDP()">📄 ${T('Export PDF','PDF ஏற்றுமதி')}</button></div></div>`;
@@ -1841,9 +1842,9 @@ async function tchRep(){
  let body='',rows=[['Teacher'].concat(Array.from({length:n},(_,i)=>i+1),['Present','Paid leave','Unpaid leave','Absent','Hours'])];
  TCH.forEach(t=>{let p=0,pl=0,ul=0,a=0,mn=0,tds='',r=[t.name];
   for(let i=1;i<=n;i++){const d=m+'-'+pad(i);let c='';
-   if(d<=td&&!(t.doj&&d<t.doj)&&!((window.__L66||{})[t.uid]&&d>window.__L66[t.uid])){const x=P[t.uid+'|'+d],lt=LM[t.uid+'|'+d];
+   const Lr=(window.__L66||{})[t.uid];if(Lr&&d>=Lr)c='R';else if(d<=td&&!(t.doj&&d<t.doj)){const x=P[t.uid+'|'+d],lt=LM[t.uid+'|'+d];
     if(x){c='P';p++;mn+=mins(x.in,x.out)}else if(lt==='paid'){c='PL';pl++}else if(lt==='unpaid'){c='UL';ul++}else if(hs.has(d)||(SET.sun==='holiday'&&dow(d)===0))c='H';else{c='A';a++}}
-   tds+=`<td class="${c}" onclick="window.YX.tchOpen('${t.uid}')">${c}</td>`;r.push(c)}
+   tds+=`<td class="${c}" title="${c==='R'?'Relieved':''}" onclick="window.YX.tchOpen('${t.uid}')">${c||(t.doj&&d<t.doj?'–':'')}</td>`;r.push(c||(t.doj&&d<t.doj?'–':''))}
   r.push(p,pl,ul,a,mm(mn));rows.push(r);
   body+=`<tr><td class="nl" onclick="window.YX.tchOpen('${t.uid}')">${esc(t.name)}</td>${tds}<td class="s">${p}</td><td class="s">${pl}</td><td class="s">${ul}</td><td class="s">${a}</td><td class="s">${mm(mn)}</td></tr>`});
  if(!TCH.length){let tds='';for(let i=1;i<=n;i++)tds+='<td></td>';body=`<tr><td class="nl">–</td>${tds}<td class="s">0</td><td class="s">0</td><td class="s">0</td><td class="s">0</td><td class="s">0h 00m</td></tr>`}
@@ -3075,7 +3076,7 @@ setTimeout(function w(n){
 let PM59='';
 const cur59=()=>today().slice(0,7);
 const isPast59=m=>/^\d{4}-\d{2}$/.test(m||'')&&m<cur59();
-const inM59=(joined,left,active,m)=>{const j=String(joined||'').slice(0,7);if(j&&j>m)return false;if(active!==false)return true;return !!left&&String(left).slice(0,7)>=m};
+const inM59=(joined,left,active,m)=>{const j=String(joined||'').slice(0,7);if(j&&j>m)return false;if(active!==false)return true;return !!left&&String(left)>m+'-01'};
 const restore59=()=>{try{STU.forEach(s=>{if('_a0' in s){s.active=s._a0;delete s._a0}})}catch(e){}PM59=''};
 const _ls59=loadStu;
 loadStu=async function(){const r=await _ls59.apply(this,arguments);
@@ -3280,11 +3281,11 @@ const ctx66=()=>{try{const cur=today().slice(0,7);
  if(TAB==='att'&&ATAB==='t')return TV66==='d'?{d:TD66||today()}:{m:(attM&&attM.v)||cur};
  if(TAB==='cal')return CALD?{d:CALD}:{m:CALM||cur};
  if(TAB==='pay')return {m:PM||cur};
-}catch(e){}return {d:today()}};
+}catch(e){}return null};
 const _lt66=loadTch;
 loadTch=async function(){const r=await _lt66.apply(this,arguments);
  try{
-  if(!ME||ME.role!=='owner')return r;
+  if(!ME||ME.role!=='owner'||!ctx66())return r;
   const q=await getDocs(collection(fs,'users')),by={};
   q.forEach(d=>{const x=d.data();if(x.role!=='teacher')return;(by[x.phone]=by[x.phone]||[]).push({id:d.id,...x})});
   const L={},add=[],c=ctx66(),have=new Set(TCH.map(t=>t.phone));
@@ -3296,7 +3297,7 @@ loadTch=async function(){const r=await _lt66.apply(this,arguments);
    if(g.some(u=>u.purged)||have.has(ph))continue;
    const pk=k=>{for(const u of g)if(u[k])return u[k];return ''},doj=pk('doj');
    if(doj&&((c.d&&doj>c.d)||(c.m&&doj>mEnd(c.m))))continue;
-   if(c.d?left>=c.d:left>=c.m+'-01')add.push({uid:g[0].id,name:g[0].name||'',phone:ph,photo:pk('photo'),doj,cf:pk('cf'),ct:pk('ct')});
+   if(left>(c.d?c.d.slice(0,7):c.m)+'-01')add.push({uid:g[0].id,name:g[0].name||'',phone:ph,photo:pk('photo'),doj,cf:pk('cf'),ct:pk('ct')});
   }
   window.__L66=L;
   if(add.length){TCH=TCH.concat(add);TCH.sort((a,b)=>a.name.localeCompare(b.name))}
@@ -3306,13 +3307,13 @@ const _pc66=payCalc;
 payCalc=function(t,m){
  const r=_pc66(t,m);
  try{
-  const Lf=(window.__L66||{})[t&&t.uid];if(!Lf||Lf>=mEnd(m)||Lf<m+'-01')return r;
+  const Lf=(window.__L66||{})[t&&t.uid];if(!Lf||Lf>mEnd(m)||Lf<=m+'-01')return r;
   const sal=r.sal,wd=wdays(m),up=mEnd(m)<today()?mEnd(m):today(),doj=t.doj&&t.doj>m+'-01'?t.doj:'';
-  const past=wd.filter(d=>d<=up&&d<=Lf&&(!doj||d>=doj));
+  const past=wd.filter(d=>d<=up&&d<Lf&&(!doj||d>=doj));
   const pres=new Set(SATM.filter(x=>x.uid===t.uid&&x.date.startsWith(m)).map(x=>x.date));
   const lvd={};LV.filter(l=>l.uid===t.uid&&l.status==='approved'&&l.date.startsWith(m)).forEach(l=>lvd[l.date]=l.type);
   const present=past.filter(d=>pres.has(d)).length,pl=past.filter(d=>!pres.has(d)&&lvd[d]==='paid').length,ul=past.filter(d=>!pres.has(d)&&lvd[d]==='unpaid').length,ua=past.filter(d=>!pres.has(d)&&!lvd[d]).length;
-  const pre=doj?wd.filter(d=>d<doj).length:0,post=wd.filter(d=>d>Lf).length;
+  const pre=doj?wd.filter(d=>d<doj).length:0,post=wd.filter(d=>d>=Lf).length;
   const daily=r.div?sal/r.div:0,dedU=Math.round(daily*ul),dedA=Math.round(daily*ua),dedP=wd.length?Math.round(sal*(pre+post)/wd.length):0,ded=Math.min(sal,dedU+dedA+dedP);
   return {...r,present,pl,ul,ua,dedU,dedA,pre,post,ded,pay:Math.max(0,Math.round(sal-ded)),rows:past.map(d=>({d,e:SATM.find(x=>x.uid===t.uid&&x.date===d),st:pres.has(d)?'P':lvd[d]==='paid'?'PL':lvd[d]==='unpaid'?'UL':'A'}))};
  }catch(e){return r}
