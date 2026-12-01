@@ -100,7 +100,7 @@ header .hdr{display:flex;align-items:center;gap:8px}header .av{display:inline-fl
 .mchips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}.mchips button{border:0;background:#e3e8f3;color:var(--pri);padding:9px 4px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;width:auto;margin:0;box-shadow:none}.mchips button.on{background:var(--pri);color:#fff}
 .ring{width:132px;height:132px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}.ring>div{width:96px;height:96px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--pri)}.ring small{font-size:11px;font-weight:600;color:var(--mut)}
 .rcap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.pill{display:inline-block;background:#ffe3e3;color:#d64545;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;margin:2px 3px 2px 0}
-.ag{overflow:auto;max-height:70vh}.ag table{border-collapse:collapse;font-size:11.5px;width:max-content;min-width:100%}.ag td,.ag th{border:1px solid #edf0f7;padding:3px 5px;text-align:center;min-width:24px}.ag th{background:#eef2fa;color:#5d6985;position:sticky;top:0}.ag .n{text-align:left;position:sticky;left:0;background:#fff;min-width:110px;white-space:nowrap;font-weight:600}.ag th.n{background:#eef2fa;z-index:2}.ag .cl td{background:#e3f6e4;color:#1B8F1E;font-weight:700;text-align:left}.ag td.P{color:#1B8F1E;background:#f1fbf1}.ag td.A{color:#d64545;background:#ffeeee;font-weight:700}.ag td.H{color:#b86a10;background:#fff6e5}
+.ag{overflow:auto;max-height:70vh}.ag table{border-collapse:collapse;font-size:11.5px;width:max-content;min-width:100%}.ag td,.ag th{border:1px solid #edf0f7;padding:3px 5px;text-align:center;min-width:24px}.ag th{background:#eef2fa;color:#5d6985;position:sticky;top:0}.ag .n{text-align:left;position:sticky;left:0;background:#fff;min-width:110px;white-space:nowrap;font-weight:600}.ag th.n{background:#eef2fa;z-index:2}.ag .cl td{background:#e3f6e4;color:#1B8F1E;font-weight:700;text-align:left}.ag td.P{color:#1B8F1E;background:#f1fbf1}.ag td.A{color:#d64545;background:#ffeeee;font-weight:700}.ag td.H{color:#b86a10;background:#fff6e5}td.R{color:#6b3fc4;background:#efe9ff;font-weight:700}
 .av2{width:40px;height:40px;border-radius:50%;background:#12306B;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;font-size:17px}
 .sc2{background:#fff;border:1px solid #e6eaf3;border-radius:16px;padding:12px;margin-bottom:8px}.sc2 .t1{display:flex;align-items:center;gap:10px}.sc2 .t1 b{display:block}.sc2 .t2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
 .sc2 button{width:auto;margin:0;border:0;border-radius:9px;padding:7px 11px;font-size:12.5px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;box-shadow:none}.sc2 .gb{background:#1B8F1E}.sc2 .rb{background:#d64545}.sc2 .ob{background:var(--pri)}
@@ -900,12 +900,13 @@ async function attRep(){
  await loadStu();await loadAtt(today());await loadHol();
  const cur=today().slice(0,7),m=attM.v||(attM.v=cur);
  const act=STU.filter(s=>s.active!==false).sort((a,b)=>CLASSES.indexOf(a.cls)-CLASSES.indexOf(b.cls)||(a.name||'').localeCompare(b.name||''));
+ const actG=STU.filter(s=>s.active!==false||(s.leftAt&&s.leftAt>m+'-01'&&!s.purged)).sort((a,b)=>CLASSES.indexOf(a.cls)-CLASSES.indexOf(b.cls)||(a.name||'').localeCompare(b.name||''));
  const pr=act.filter(s=>ATT[s.id]&&ATT[s.id].st==='P').length,ab=act.length-pr,pct=act.length?Math.round(pr*100/act.length):0;
  const A={};try{const q=await getDocs(query(collection(fs,'att'),where('date','>=',m+'-01'),where('date','<=',m+'-31')));q.forEach(d=>{const x=d.data();A[x.sid+'|'+x.date]=x.st})}catch(e){}
  const n=dim(m),td=today(),hs=new Set(HOL.map(x=>x.date));
- const cell=(s,i)=>{const d=m+'-'+pad(i);if(d>td)return ['',''];const v=A[s.id+'|'+d];return v==='P'?['P','P']:v==='A'?['A','A']:hs.has(d)?['H','H']:['','']};
+ const cell=(s,i)=>{const d=m+'-'+pad(i);if(s.leftAt&&d>=s.leftAt&&(s._a0===false||s.active===false))return ['R','R'];if(d>td)return ['',''];{const j0=String(joinD(s)||''),j1=j0.length===7?j0+'-01':j0;if(j1&&d<j1)return ['–',''];}const v=A[s.id+'|'+d];return v==='P'?['P','P']:v==='A'?['A','A']:hs.has(d)?['H','H']:['','']};
  let body='',last='',rows=[['Student','Class'].concat(Array.from({length:n},(_,i)=>i+1),['Present','Absent'])];
- act.forEach(s=>{
+ actG.forEach(s=>{
   if(s.cls!==last){last=s.cls;body+=`<tr class="cl"><td colspan="${n+1}">${T('CLASS','வகுப்பு')} ${esc(s.cls)}</td></tr>`}
   let p=0,a=0,r=[s.name,s.cls],tds='';
   for(let i=1;i<=n;i++){const c=cell(s,i);if(c[0]==='P')p++;if(c[0]==='A')a++;tds+=`<td class="${c[1]}">${c[0]}</td>`;r.push(c[0])}
@@ -3299,6 +3300,7 @@ loadTch=async function(){const r=await _lt66.apply(this,arguments);
    if(left>(c.d?c.d.slice(0,7):c.m)+'-01')add.push({uid:g[0].id,name:g[0].name||'',phone:ph,photo:pk('photo'),doj,cf:pk('cf'),ct:pk('ct')});
   }
   window.__L66=L;
+  TCH=TCH.filter(t=>!t.doj||(c.d?t.doj<=c.d:t.doj<=mEnd(c.m)));
   if(add.length){TCH=TCH.concat(add);TCH.sort((a,b)=>a.name.localeCompare(b.name))}
  }catch(e){}
  return r};
