@@ -3233,7 +3233,7 @@ const _rl=reqLeave;
 reqLeave=async function(){const n=LV.length,d=gv('lv_d');await _rl.apply(this,arguments);try{if(LV.length>n)notify([OWNER_PHONE],'Y Axis – விடுப்பு',ME.name+' விடுப்புக் கோரிக்கை — '+d)}catch(e){}};
 const _la=lvAct2;
 lvAct2=async function(id,st){const l=LV.find(x=>x.id===id),o=l&&l.status;await _la.apply(this,arguments);
- try{const l2=LV.find(x=>x.id===id);if(l&&l2&&l2.status===st&&o!==st){const d=await getDoc(doc(fs,'users',l.uid));if(d.exists())notify([d.data().phone],'Y Axis – விடுப்பு','உங்கள் விடுப்பு ('+l.date+') '+(st==='approved'?'ஒப்புதல் அளிக்கப்பட்டது ✔':'நிராகரிக்கப்பட்டது'))}}catch(e){}};
+ /* duplicate removed (owner order 01-Dec-2026): the teacher is already notified by the YX-level wrapper (Stage 'owner decides leave') */try{const l2=LV.find(x=>x.id===id);if(0&&l&&l2&&l2.status===st&&o!==st){const d=await getDoc(doc(fs,'users',l.uid));if(d.exists())notify([d.data().phone],'Y Axis – விடுப்பு','உங்கள் விடுப்பு ('+l.date+') '+(st==='approved'?'ஒப்புதல் அளிக்கப்பட்டது ✔':'நிராகரிக்கப்பட்டது'))}}catch(e){}};
 const _ep=ensureParentReq;
 ensureParentReq=async function(pp,pn,sn){await _ep.apply(this,arguments);try{if(ME.role==='teacher')notify([OWNER_PHONE],'Y Axis – புதிய மாணவர்',ME.name+' — '+sn+' மாணவரைச் சேர்த்தார். பெற்றோர் உள்நுழைவு உருவாக்கவும்.')}catch(e){}};
 const _an=addNt;
