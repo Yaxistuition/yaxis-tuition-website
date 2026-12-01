@@ -1814,8 +1814,7 @@ const mm=s=>Math.floor(s/60)+'h '+pad(s%60)+'m';
 const mins=(i,o)=>{if(!i||!o)return 0;const a=i.split(':'),b=o.split(':'),v=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);return v>0?v:0};
 let TV='m',TD='',TGR=null,TDR=null;
 const av=(p,n,s)=>p?`<img src="${p}" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover;flex:none">`:`<span class="av2" style="width:${s}px;height:${s}px;flex:none">${esc((n||'?').trim().charAt(0).toUpperCase())}</span>`;
-document.head.insertAdjacentHTML('beforeend','<style>.ag td.PL{color:#b86a10;background:#fff1d6;font-weight:700}.ag td.UL{color:#555;background:#e6e6ea;font-weight:700}
-td.R{color:#6b3fc4;background:#efe9ff;font-weight:700}.ag td.s{padding:3px 8px;white-space:nowrap}.ag th.s{padding:3px 8px;white-space:nowrap}.ag td.nl{text-align:left;position:sticky;left:0;background:#fff;min-width:110px;white-space:nowrap;font-weight:700;color:var(--pri);cursor:pointer}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.ag td.PL{color:#b86a10;background:#fff1d6;font-weight:700}.ag td.UL{color:#555;background:#e6e6ea;font-weight:700}td.R{color:#6b3fc4;background:#efe9ff;font-weight:700}.ag td.s{padding:3px 8px;white-space:nowrap}.ag th.s{padding:3px 8px;white-space:nowrap}.ag td.nl{text-align:left;position:sticky;left:0;background:#fff;min-width:110px;white-space:nowrap;font-weight:700;color:var(--pri);cursor:pointer}</style>');
 const stN=s=>({P:['Present','வந்தார்','ok'],PL:['Paid leave','ஊதிய விடுப்பு','ok'],UL:['Unpaid leave','ஊதியமற்ற விடுப்பு','off'],A:['Absent','வரவில்லை','off'],H:['Holiday','விடுமுறை',''],R:['Relieved','விடுவிக்கப்பட்டார்','off']})[s];
 async function tchRep(){
  const cur=today().slice(0,7),m=attM.v||(attM.v=cur),td=today();
