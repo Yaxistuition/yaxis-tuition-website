@@ -27,72 +27,73 @@
 <nav id="nv" aria-label="Main"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="programmes.html">Academic Programmes</a><a href="gallery.html">Gallery</a><a href="contact.html">Contact Us</a><a href="enquiry.html">Enquiry</a><a href="vacancies.html" class="on">Vacancies</a></nav><button id="lg" type="button" aria-label="தமிழுக்கு மாற்று"><span class="on">EN</span><span>தமிழ்</span></button></div></header>
 <main id="main" class="pg">
 <style>
-.vh{background:linear-gradient(135deg,#0a2560 0%,#14429a 60%,#2a6fd6 100%);color:#fff;padding:46px 0 0;position:relative;overflow:hidden}
-.vh:before{content:"";position:absolute;right:-90px;top:-90px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.07)}
-.vh:after{content:"";position:absolute;left:-70px;bottom:-110px;width:260px;height:260px;border-radius:50%;background:rgba(79,174,20,.18)}
+.vh{background:#0a2560;color:#fff;padding:46px 0 0;position:relative;overflow:hidden}
+.vh:before{content:"";position:absolute;right:-90px;top:-90px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.06)}
+.vh:after{content:"";position:absolute;left:-70px;bottom:-110px;width:260px;height:260px;border-radius:50%;background:rgba(79,174,20,.22)}
 .vh .in{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;max-width:1000px;margin:0 auto;position:relative;z-index:1}
 .vh .tx{padding-bottom:50px;flex:1}
-.vh .bd{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:99px;font-size:.85rem;font-weight:600;letter-spacing:.04em}
+.vh .bd{display:inline-block;background:#4fae14;color:#fff;padding:6px 14px;border-radius:99px;font-size:.85rem;font-weight:600;letter-spacing:.04em}
 .vh h1{color:#fff;font-size:clamp(2rem,5vw,3.2rem);margin:14px 0 10px;line-height:1.1}
-.vh p{color:#dbe7ff;max-width:46ch;margin:0}
+.vh p{color:#fff;opacity:.92;max-width:54ch;margin:0;line-height:1.7}
 .vh svg{width:min(300px,38vw);height:auto;flex:none;display:block}
 .vw{max-width:1000px;margin:-26px auto 0;position:relative;z-index:2}
-.vi{background:var(--w,#fff);border-radius:18px;padding:22px 24px;box-shadow:0 6px 24px rgba(10,37,96,.12);margin-bottom:18px}
-.vi p{margin:0;line-height:1.7}
+.vi{background:var(--w,#fff);border-radius:18px;padding:22px 24px;box-shadow:0 6px 24px rgba(10,37,96,.12)}
 .vg{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
-.vp{background:var(--w,#fff);border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(10,37,96,.12);border-top:5px solid var(--g,#4fae14)}
-.vp.b{border-top-color:var(--n,#0a2560)}
-.vp .ic{width:52px;height:52px;border-radius:14px;background:var(--g2,#e8f5dc);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:12px}
+.vp{background:var(--w,#fff);border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(10,37,96,.12);border-top:5px solid #4fae14}
+.vp.b{border-top-color:#0a2560}
+.vp .ic{min-width:52px;height:52px;padding:0 10px;box-sizing:border-box;border-radius:14px;background:var(--g2,#e8f5dc);color:var(--n,#0a2560);display:inline-flex;align-items:center;justify-content:center;font:700 1.05rem Poppins,sans-serif;margin-bottom:12px}
 .vp h2{margin:0 0 4px;font-size:1.35rem}
-.vp .cl{display:inline-block;background:var(--n,#0a2560);color:#fff;border-radius:99px;padding:4px 14px;font-weight:600;font-size:.9rem;margin:6px 0 12px}
+.vp .cl{display:inline-block;background:#0a2560;color:#fff;border-radius:99px;padding:4px 14px;font-weight:600;font-size:.9rem;margin:6px 0 12px}
 .vp ul{list-style:none;margin:0;padding:0}
 .vp li{padding:6px 0 6px 26px;position:relative;line-height:1.5}
-.vp li:before{content:"✔";position:absolute;left:0;color:var(--g,#4fae14);font-weight:700}
+.vp li:before{content:"✔";position:absolute;left:0;color:#4fae14;font-weight:700}
 .vm{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
-.vm .vi{margin:0;display:flex;gap:14px;align-items:flex-start}
-.vm .ic{font-size:26px;line-height:1}
-.vm b{display:block;margin-bottom:2px}
-.vc{text-align:center;background:linear-gradient(135deg,#0a2560,#14429a);color:#fff;border-radius:18px;padding:28px 20px;margin-bottom:10px}
+.vm .vi{display:flex;gap:14px;align-items:flex-start}
+.vm .ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--g2,#e8f5dc);display:flex;align-items:center;justify-content:center;color:var(--n,#0a2560)}
+.vm .ic svg{width:22px;height:22px}
+.vm .ic.r{font:700 1.3rem Poppins,sans-serif}
+.vm b{display:block;margin-bottom:4px}
+.vm .vi div{line-height:1.65}
+.vc{text-align:center;background:#0a2560;color:#fff;border-radius:18px;padding:28px 20px;margin-bottom:10px}
 .vc h2{color:#fff;margin:0 0 6px}
-.vc p{color:#dbe7ff;margin:0 0 16px}
+.vc p{color:#fff;opacity:.9;margin:0 0 16px}
 .vc .btn{font-size:1.05rem;padding:15px 32px}
 @media(max-width:720px){.vg,.vm{grid-template-columns:1fr}.vh .in{flex-direction:column-reverse;align-items:center;text-align:center}.vh .tx{padding-bottom:20px}.vh svg{width:210px}.vh p{margin:auto}}
 </style>
 <div class="vh"><div class="in">
-<div class="tx"><span class="bd">WE ARE HIRING</span><h1>Female Teachers Wanted</h1><p>Y Axis Tuition Centre, Melur is looking for dedicated female teachers. If you enjoy teaching and caring for students, we would love to hear from you.</p></div>
+<div class="tx"><span class="bd">WE ARE HIRING</span><h1>Female Teachers Wanted</h1><p>Y Axis Tuition is a girls-focused tuition centre in Melur, where the learning and care of girls come first. For this caring environment, we are looking for dedicated female teachers. If you enjoy teaching and caring for students, we would love to hear from you. Apply today.</p></div>
 <svg viewBox="0 0 300 380" role="img" aria-label="Cartoon of a smiling teacher holding books and a notebook">
-<ellipse cx="150" cy="364" rx="95" ry="10" fill="#000" opacity=".15"/>
-<path d="M92 372 L100 290 H200 L208 372 Z" fill="#14429a"/>
-<path d="M104 300 H196 L204 372 H96 Z" fill="#1b57c4"/>
+<ellipse cx="150" cy="364" rx="95" ry="10" fill="#06183f" opacity=".35"/>
+<path d="M92 372 L100 290 H200 L208 372 Z" fill="#06183f"/>
+<path d="M104 300 H196 L204 372 H96 Z" fill="#0a2560" stroke="#fff" stroke-width="1" stroke-opacity=".3"/>
 <path d="M96 170 Q150 150 204 170 L214 300 H86 Z" fill="#4fae14"/>
 <path d="M118 160 L150 215 L182 160 Z" fill="#fff"/>
 <path d="M96 170 Q70 220 92 270" stroke="#e9a37a" stroke-width="22" fill="none" stroke-linecap="round"/>
 <rect x="132" y="128" width="36" height="34" rx="12" fill="#f2b48c"/>
 <circle cx="150" cy="96" r="52" fill="#f6bf98"/>
-<path d="M98 92 Q98 40 150 40 Q202 40 202 92 Q190 62 150 62 Q110 62 98 92 Z" fill="#2b1a14"/>
-<circle cx="150" cy="30" r="20" fill="#2b1a14"/>
-<circle cx="126" cy="100" r="6" fill="#2b1a14"/><circle cx="174" cy="100" r="6" fill="#2b1a14"/>
+<path d="M98 92 Q98 40 150 40 Q202 40 202 92 Q190 62 150 62 Q110 62 98 92 Z" fill="#06183f"/>
+<circle cx="150" cy="30" r="20" fill="#06183f"/>
+<circle cx="126" cy="100" r="6" fill="#06183f"/><circle cx="174" cy="100" r="6" fill="#06183f"/>
 <circle cx="128" cy="98" r="2" fill="#fff"/><circle cx="176" cy="98" r="2" fill="#fff"/>
-<circle cx="112" cy="118" r="8" fill="#ff9d8a" opacity=".6"/><circle cx="188" cy="118" r="8" fill="#ff9d8a" opacity=".6"/>
-<path d="M132 120 Q150 140 168 120 Q150 128 132 120 Z" fill="#c0392b"/>
+<path d="M132 120 Q150 140 168 120 Q150 128 132 120 Z" fill="#0a2560"/>
 <circle cx="150" cy="108" r="3" fill="#e08f68"/>
 <g fill="none" stroke="#0a2560" stroke-width="3"><circle cx="126" cy="100" r="15"/><circle cx="174" cy="100" r="15"/><path d="M141 100 H159"/></g>
 <path d="M204 176 Q232 215 210 262" stroke="#f2b48c" stroke-width="22" fill="none" stroke-linecap="round"/>
-<g transform="rotate(-8 190 250)"><rect x="150" y="226" width="78" height="54" rx="5" fill="#e74c3c"/><rect x="150" y="238" width="78" height="14" fill="#f1c40f"/><rect x="150" y="256" width="78" height="24" rx="5" fill="#3498db"/><rect x="156" y="226" width="66" height="6" fill="#fff" opacity=".5"/></g>
+<g transform="rotate(-8 190 250)"><rect x="150" y="226" width="78" height="54" rx="5" fill="#fff"/><rect x="150" y="238" width="78" height="14" fill="#4fae14"/><rect x="150" y="256" width="78" height="24" rx="5" fill="#0a2560" stroke="#fff" stroke-width="1.5"/><rect x="156" y="226" width="66" height="6" fill="#0a2560" opacity=".25"/></g>
 <rect x="60" y="238" width="62" height="78" rx="6" fill="#fff" stroke="#0a2560" stroke-width="3" transform="rotate(-10 90 276)"/>
-<g stroke="#9db3e0" stroke-width="3" transform="rotate(-10 90 276)"><path d="M70 256 H112"/><path d="M70 270 H112"/><path d="M70 284 H112"/><path d="M70 298 H100"/></g>
+<g stroke="#0a2560" stroke-opacity=".35" stroke-width="3" transform="rotate(-10 90 276)"><path d="M70 256 H112"/><path d="M70 270 H112"/><path d="M70 284 H112"/><path d="M70 298 H100"/></g>
 <circle cx="92" cy="268" r="11" fill="#f2b48c"/>
 <g transform="translate(236 70)"><circle r="22" fill="#fff"/><circle r="22" fill="none" stroke="#4fae14" stroke-width="4"/><path d="M-8 2 L-2 9 L10 -7" stroke="#4fae14" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
 </svg>
 </div></div>
 <section style="padding-top:0"><div class="wrap vw">
 <div class="vg">
-<div class="vp"><div class="ic">📚</div><h2>Teacher – Primary &amp; Middle School</h2><span class="cl">Classes 1 to 9</span><ul><li>Teach subject-wise <b>or</b> all subjects</li><li>Female candidates only</li><li>Caring and patient with young students</li></ul></div>
-<div class="vp b"><div class="ic">🎓</div><h2>Teacher – Secondary &amp; Higher Secondary</h2><span class="cl">Classes 10 to 12</span><ul><li>Teach subject-wise <b>or</b> all subjects</li><li>Female candidates only</li><li>Board exam guidance and revision support</li></ul></div>
+<div class="vp"><div class="ic">1 – 9</div><h2>Teacher – Primary &amp; Middle School</h2><span class="cl">Classes 1 to 9</span><ul><li>Teach subject-wise <b>or</b> all subjects</li><li>Female candidates only</li><li>Caring and patient with young students</li></ul></div>
+<div class="vp b"><div class="ic">10 – 12</div><h2>Teacher – Secondary &amp; Higher Secondary</h2><span class="cl">Classes 10 to 12</span><ul><li>Teach subject-wise <b>or</b> all subjects</li><li>Female candidates only</li><li>Board exam guidance and revision support</li></ul></div>
 </div>
 <div class="vm">
-<div class="vi"><span class="ic">📍</span><div><b>Location</b>Alagar Kovil Road, Melur, Madurai</div></div>
-<div class="vi"><span class="ic">💰</span><div><b>Salary</b>Depends on your experience. Your salary will be discussed with you.</div></div>
+<div class="vi"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>Location</b>Alagar Kovil Road, Melur, Madurai</div></div>
+<div class="vi"><span class="ic r">₹</span><div><b>Salary</b>Your monthly salary is decided based on your qualification, teaching experience, and the classes and subjects you handle. We offer a fair salary, and the exact amount will be discussed with you personally.</div></div>
 </div>
 <div class="vc"><h2>Ready to join our team?</h2><p>It takes only a few minutes. Name and mobile number are enough to apply.</p><a class="btn" href="/apply">Apply – Submit your application</a></div>
 </div></section>
