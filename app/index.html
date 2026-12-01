@@ -1040,7 +1040,7 @@ setTimeout(()=>Object.assign(window.YX,{attM:k=>{attM.v=k;V.att()},attX:()=>dlX(
 const genPin=()=>String(Math.floor(100000+Math.random()*900000));
 mkUser=async function(ph,name,role,v,pin0){
  const sec=initializeApp(cfg,'sec'+Date.now()),sa=getAuth(sec),pin=pin0||genPin();
- try{const c=await createUserWithEmailAndPassword(sa,mail(ph,v),pass(pin));await setDoc(doc(fs,'users',c.user.uid),{role,name,phone:ph,active:true,v,at:serverTimestamp()});return pin}
+ try{const c=await createUserWithEmailAndPassword(sa,mail(ph,v),pass(pin));await setDoc(doc(fs,'users',c.user.uid),{role,name,phone:ph,active:true,v,pin,at:serverTimestamp()});return pin}
  finally{try{await signOut(sa)}catch(e){}}
 };
 let ACAT='t',ACPIN='',ACIMG='';
@@ -2326,11 +2326,12 @@ function eaRender(){
 }
 const closeM=()=>{const m=document.getElementById('eam');if(m)m.remove()};
 const modal=html=>{closeM();const m=document.createElement('div');m.id='eam';m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,25,50,.55);display:flex;align-items:center;justify-content:center;padding:16px';m.innerHTML=`<div style="background:#fff;color:#1a2540;border-radius:16px;max-width:360px;width:100%;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)">${html}</div>`;document.body.appendChild(m)};
+const pinBox=u=>{const h='<div style="margin:10px 0;padding:10px;border:1px dashed #1B3F8F;border-radius:10px"><div class="mut">🔑 '+T('Current PIN','தற்போதைய PIN')+'</div>';return h+(u.pin?'<span id="eapin" data-p="'+esc(u.pin)+'" style="font-size:26px;font-weight:800;letter-spacing:5px;color:#1B3F8F">••••••</span> <button class="btn sm gr" style="width:auto;display:inline-block;padding:6px 12px" onclick="var e=document.getElementById(\'eapin\');e.textContent=e.textContent.indexOf(\'•\')>-1?e.dataset.p:\'••••••\'">👁</button>':'<span class="mut">'+T('Not saved for this account yet. Press New PIN once; after that the PIN is always shown here.','இந்தக் கணக்குக்கு PIN இன்னும் சேமிக்கப்படவில்லை. ஒருமுறை புதிய PIN உருவாக்கினால், அதன் பின் இங்கே எப்போதும் தெரியும்.')+'</span>')+'</div>'};
 function eaMenu(ph,sid){
  const u=acctOf(ph),s=sid?STU.find(x=>x.id===sid):null;
  const b=(c,l,f)=>`<button class="btn sm ${c}" style="width:100%;margin-top:8px" onclick="${f}">${l}</button>`;
  let h=`<div style="font-weight:700;font-size:16px">${esc(u?u.name:(s?s.parentName:'')||ph)}</div><div class="mut" style="margin-bottom:6px">${esc(ph)}${s?' · '+esc(s.name)+' ('+T('Class','வகுப்பு')+' '+esc(s.cls)+')':''}</div><div>${badge(u)}</div>`;
- if(u){h+=u.active?b('','⏸ '+T('Deactivate account','கணக்கை நிறுத்து'),`window.YX.eaDo('off','${u.id}')`):b('','▶ '+T('Activate account','கணக்கை இயக்கு'),`window.YX.eaDo('on','${u.id}')`);
+ if(u){h+=pinBox(u);h+=u.active?b('','⏸ '+T('Deactivate account','கணக்கை நிறுத்து'),`window.YX.eaDo('off','${u.id}')`):b('','▶ '+T('Activate account','கணக்கை இயக்கு'),`window.YX.eaDo('on','${u.id}')`);
   if(!u.active)h+=b('gr','🗑 '+T('Delete account','கணக்கை நீக்கு'),`window.YX.eaDo('del','${esc(ph)}')`)}
  if(s){h+=`<hr style="margin:12px 0;border:0;border-top:1px solid #e1e6f0"><div class="mut">${T('Student','மாணவர்')}: ${esc(s.name)}</div>`;
   h+=s.active===false?b('','▶ '+T('Activate student','மாணவரை இயக்கு'),`window.YX.eaDo('son','${s.id}')`)+b('gr','🗑 '+T('Delete student (with all records)','மாணவரை நீக்கு (எல்லா பதிவுகளுடன்)'),`window.YX.eaDo('sdel','${s.id}')`):b('gr','⏸ '+T('Deactivate student','மாணவரை நிறுத்து'),`window.YX.eaDo('soff','${s.id}')`)}
@@ -2538,7 +2539,7 @@ setTimeout(()=>{window.YX.manageAcc=manage},250);
 const _mk45=mkUser;
 mkUser=async function(ph,name,role,v,pin0){
  let last=null;const v0=v||1;
- for(let i=0;i<6&&v0+i<=60;i++){
+ for(let i=0;i<6&&v0+i<=40;i++){
   try{return await _mk45.call(this,ph,name,role,v0+i,pin0)}
   catch(e){
    last=e;if(!(e&&(e.code||'')).includes('email-already-in-use'))throw e;
