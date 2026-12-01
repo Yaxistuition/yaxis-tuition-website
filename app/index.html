@@ -206,7 +206,7 @@ async function doLogin(){
  try{
   // try newest account first (after PIN resets the email gets a .vN suffix)
   let cred=null,last=null;
-  for(const v of [1,2,3,4,5,6]){
+  for(let v=1;v<=40;v++){
    try{cred=await signInWithEmailAndPassword(auth,mail(ph,v),pass(pn));break}catch(e){last=e;if(!(e.code||'').includes('invalid-credential')&&!(e.code||'').includes('user-not-found'))break}
   }
   if(!cred)throw last;
@@ -2355,7 +2355,7 @@ async function eaPin(ph,role,pname){
  if(!confirm(T('Generate a NEW PIN for '+nm+' ('+ph+')? The old PIN will stop working.'+(role==='teacher'?' Note: this creates a fresh login for the teacher.':''),ph+' எண்ணுக்கு ('+nm+') புதிய PIN உருவாக்கவா? பழைய PIN வேலை செய்யாது.'+(role==='teacher'?' குறிப்பு: ஆசிரியருக்கு புதிய உள்நுழைவு உருவாகும்.':''))))return;
  try{
   let v=u?(u.v||1)+1:1,pin=null;
-  for(let i=0;i<8&&!pin;i++,v++){try{pin=await mkUser(ph,nm,role,v)}catch(e){if(!((e&&e.code)||'').includes('email-already-in-use'))throw e||new Error('PIN reset failed')}}
+  for(let i=0;i<8&&!pin&&v<=40;i++,v++){try{pin=await mkUser(ph,nm,role,v)}catch(e){if(!((e&&e.code)||'').includes('email-already-in-use'))throw e||new Error('PIN reset failed')}}
   if(!pin)return alert(T('Too many resets for this number.','இந்த எண்ணுக்கு அதிக முறை மாற்றப்பட்டுவிட்டது.'));
   for(const o of USR.filter(x=>x.phone===ph&&x.role!=='owner'&&x.active))await updateDoc(doc(fs,'users',o.id),{active:false});
   const msg='Y Axis Tuition Centre\n'+T('Login link','உள்நுழைவு இணைப்பு')+': https://yaxistuition.com/app\n'+T('User name (mobile)','பயனர் பெயர் (மொபைல்)')+': '+ph+'\nPIN: '+pin;
