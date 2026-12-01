@@ -59,7 +59,7 @@ export async function onRequest(ctx){
     if(req.method==='OPTIONS')return new Response(null,{headers:H});
     if(req.method!=='POST')return J({ok:true,service:'yaxis-push'});
     if(!ORIGINS.includes(o))return J({error:'origin'},403);
-    if(new URL(req.url).pathname.endsWith('/apply')){try{const now=Date.now(),last=Number(await env.SUBS.get('rl:apply')||0);if(now-last<15000)return J({ok:true,skipped:1});await env.SUBS.put('rl:apply',String(now));let list=[];try{list=JSON.parse(await env.SUBS.get('s:'+OWNER)||'[]')}catch(e){}const msg={title:'Y Axis – புதிய வேலை விண்ணப்பம்',body:'ஒரு ஆசிரியர் விண்ணப்பம் அனுப்பியுள்ளார். Applications பகுதியில் பார்க்கவும்.',url:'/app/'};let sent=0;for(const s of list){try{const r=await sendOne(s,msg,JWK);if(r.ok)sent++}catch(e){}}return J({ok:true,sent})}catch(e){return J({ok:true})}}
+    if(new URL(req.url).pathname.endsWith('/apply')){try{const now=Date.now(),last=Number(await env.SUBS.get('rl:apply')||0);if(now-last<15000)return J({ok:true,skipped:1});await env.SUBS.put('rl:apply',String(now));let list=[];try{list=JSON.parse(await env.SUBS.get('s:'+OWNER)||'[]')}catch(e){}const msg={title:'Y Axis – புதிய ஆசிரியர் விண்ணப்பம்',body:'உங்களுக்கு ஆசிரியர் விண்ணப்பம் வந்துள்ளது. தொட்டுப் பார்க்கவும்.',url:'/app/#apps'};let sent=0;for(const s of list){try{const r=await sendOne(s,msg,JWK);if(r.ok)sent++}catch(e){}}return J({ok:true,sent})}catch(e){return J({ok:true})}}
     try{
       const url=new URL(req.url),b=await req.json(),pl=await verifyToken(b.token),me=phoneOf(pl);
       if(!me)return J({error:'phone'},401);
