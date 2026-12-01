@@ -3104,7 +3104,7 @@ Y.saveMk=async function(){const e=EXS.find(x=>x.id===EXID);const r=await sv.appl
 try{if(e&&ME&&ME.role!=='owner'&&e.status!=='published'&&window.__notify&&Object.keys(MK).length>0){const n=Object.keys(MK).length;await window.__notify(['8056564791'],'Y Axis – மதிப்பெண்கள் ஒப்புதலுக்கு','Class '+e.cls+' · '+e.subject+' ('+e.name+') – '+n+' மதிப்பெண்கள் சேமிக்கப்பட்டன. ஒப்புதல் அளித்து வெளியிடவும்.')}}catch(_){}return r};
 Y.pubEx=async function(){const e=EXS.find(x=>x.id===EXID),mk=Object.assign({},MK),was=e&&e.status;const r=await pb.apply(this,arguments);
 try{const e2=EXS.find(x=>x.id===EXID);if(e&&was!=='published'&&e2&&e2.status==='published'&&window.__notify){for(const sid of Object.keys(mk)){const s=STU.find(x=>x.id===sid),m=mk[sid];if(!s||!s.parentPhone||!m)continue;const sc=m.ab?'வரவில்லை (A)':m.m+'/'+e.max;await window.__notify([s.parentPhone],'Y Axis – மதிப்பெண்','உங்கள் குழந்தை '+s.name+' – '+e.subject+' ('+e.name+') மதிப்பெண்: '+sc+'.\nY Axis டியூஷன் மேலூர். நன்றி.')}}}catch(_){}return r};
-}catch(_){}},900);
+}catch(_){}},4000);
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
