@@ -156,7 +156,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,initializeFirestore,doc,getDoc as _getDoc,setDoc as _setDoc,collection,getDocs as _getDocs,updateDoc as _updateDoc,deleteDoc as _deleteDoc,writeBatch as _writeBatch,serverTimestamp,query,where,queryEqual} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const cfg={apiKey:"AIzaSyBbXwXd4lZh4iRUH2UGYWVpunrGOEt89JA",authDomain:"yaxis-tuition-ac94f.firebaseapp.com",projectId:"yaxis-tuition-ac94f",storageBucket:"yaxis-tuition-ac94f.firebasestorage.app",messagingSenderId:"1005729199924",appId:"1:1005729199924:web:16a9ea9403fa30fe649761"};
+const cfg={apiKey:"AIzaSyAaatjqqqmDz-70fi71kBLKqlAlxs1fFX8",authDomain:"yaxis-tuition-staging.firebaseapp.com",projectId:"yaxis-tuition-staging",storageBucket:"yaxis-tuition-staging.firebasestorage.app",messagingSenderId:"97631108144",appId:"1:97631108144:web:65f6081082b5f9dd1fc1f5"};
 const app=initializeApp(cfg),auth=getAuth(app),fs=initializeFirestore(app,{experimentalAutoDetectLongPolling:true,useFetchStreams:false});
 /* Stage 19: short in-memory read cache (30s). Any write by this device clears it. */
 const _TTL=30000;let _qc=[],_dc=new Map();
@@ -3512,4 +3512,5 @@ setTimeout(()=>{window.YX.pushOn=async()=>{const b=document.querySelector('#pnb 
  else if(p)p.innerHTML='<span>'+(r==='denied'||r==='default'?T('Permission was not given. Allow notifications in phone Settings, then try again.','அனுமதி கிடைக்கவில்லை. போன் Settings-ல் அறிவிப்புகளை அனுமதித்து மீண்டும் முயலவும்.'):T('Could not enable: ','இயக்க முடியவில்லை: ')+esc(r))+'</span><button class="btn sm acc" onclick="window.YX.pushOn()">'+T('Try again','மீண்டும்')+'</button>'}},90);
 }
 onAuthStateChanged(auth,async u=>{CK();if(busy)return;ME=null;route()});
-</script></body></html>
+</script><div style="position:fixed;left:0;bottom:0;z-index:99999;background:#d64545;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-top-right-radius:6px;pointer-events:none">STAGING</div>
+</body></html>
