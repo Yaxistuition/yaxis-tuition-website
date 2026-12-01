@@ -40,9 +40,9 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .btn:disabled{opacity:.6}
 .err{color:#d64545;font-size:13.5px;margin-top:6px;min-height:0}
 .hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}
-.sheetbg{position:fixed;inset:0;background:rgba(10,20,45,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.sheetbg{position:fixed;inset:0;background:rgba(10,20,45,.5);display:none;align-items:center;justify-content:center;z-index:50}
 .sheetbg.show{display:flex}
-.sheet{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet{background:#fff;width:100%;max-width:400px;margin:0 16px;border-radius:20px;padding:16px;box-shadow:0 12px 40px rgba(10,20,45,.35)}
 .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .sh b{font-size:16px}
 .sh button{border:0;background:none;color:#1b4fb8;font:inherit;font-weight:700;font-size:16px;padding:6px 4px}
@@ -76,16 +76,16 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 <div class="dobrow"><button type="button" class="dob" id="dobb">Tap to select</button><div class="age" id="age">Age: –</div></div>
 <label for="ql">Qualification <small>(e.g. B.Sc, B.Ed, M.A)</small></label>
 <input id="ql" type="text" maxlength="120" placeholder="Your qualification">
-<label>Subjects you can teach</label>
-<div class="chips" id="subj"></div>
 <label>Classes you can teach</label>
 <div class="chips cls" id="cls"></div>
+<label>Subjects you can teach</label>
+<div class="chips" id="subj"></div>
 <label for="ex">Experience</label>
 <select id="ex"><option value="">Select</option><option>Fresher</option><option>Less than 1 year</option><option>1–2 years</option><option>2–5 years</option><option>5–10 years</option><option>More than 10 years</option></select>
 <label for="ad">Address <small>(area / town)</small></label>
 <textarea id="ad" maxlength="300" placeholder="Where do you live?"></textarea>
 <label for="sl">Expected salary <small>(₹ per month)</small></label>
-<input id="sl" type="number" inputmode="numeric" min="0" max="500000" placeholder="e.g. 8000">
+<input id="sl" type="number" inputmode="numeric" min="0" max="500000" placeholder="e.g. 4000">
 <label for="jn">When can you join?</label>
 <select id="jn"><option value="">Select</option><option>Immediately</option><option>Within 1 week</option><option>Within 15 days</option><option>Within 1 month</option><option>After 1 month</option></select>
 <label for="ab">About you <small>(optional – anything you would like to tell us)</small></label>
