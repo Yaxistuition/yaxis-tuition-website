@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a2560">
+<title>Teacher Application | Y Axis Tuition, Melur</title>
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif;background:#eef3fb;color:#14213d;line-height:1.45}
+.top{background:#0a2560;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.top img{height:44px;width:auto;background:#fff;border-radius:10px;padding:4px}
+.top b{font-size:17px;display:block}.top span{font-size:12.5px;opacity:.85}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 14px rgba(10,37,96,.08);margin-bottom:14px}
+h1{font-size:22px;margin:4px 0 6px;color:#0a2560}
+.sub{margin:0 0 4px;color:#4a5a78;font-size:14.5px}
+label{display:block;font-weight:600;font-size:14.5px;margin:16px 0 6px}
+label small{font-weight:400;color:#6b7a96}
+.req{color:#d64545}
+input[type=text],input[type=tel],input[type=number],select,textarea,.dob{width:100%;font:inherit;font-size:16px;padding:12px 13px;border:1.5px solid #cfd9ec;border-radius:12px;background:#fff;color:#14213d;appearance:none;-webkit-appearance:none}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#1b4fb8;box-shadow:0 0 0 3px rgba(27,79,184,.15)}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' fill='none' stroke='%236b7a96' stroke-width='2'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+.dobrow{display:flex;gap:10px;align-items:stretch}
+.dob{cursor:pointer;text-align:left;flex:1;color:#6b7a96}
+.dob.has{color:#14213d}
+.age{min-width:92px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#e7f0ff;color:#0a2560;font-weight:700;font-size:14.5px;padding:0 10px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid #cfd9ec;background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:14.5px;cursor:pointer;color:#14213d;-webkit-tap-highlight-color:transparent}
+.chip.on{background:#1b4fb8;border-color:#1b4fb8;color:#fff;font-weight:600}
+.chips.cls .chip{min-width:46px;text-align:center;padding:9px 0}
+.file{border:1.5px dashed #9db3dd;border-radius:12px;padding:14px;background:#f7faff;font-size:14px}
+.file input{width:100%;font-size:14px}
+.fnote{font-size:12.5px;color:#6b7a96;margin-top:6px}
+.btn{width:100%;margin-top:22px;font:inherit;font-size:17px;font-weight:700;color:#fff;background:#1b4fb8;border:0;border-radius:14px;padding:15px;cursor:pointer}
+.btn:disabled{opacity:.6}
+.err{color:#d64545;font-size:13.5px;margin-top:6px;min-height:0}
+.hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}
+.sheetbg{position:fixed;inset:0;background:rgba(10,20,45,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.sheetbg.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sh b{font-size:16px}
+.sh button{border:0;background:none;color:#1b4fb8;font:inherit;font-weight:700;font-size:16px;padding:6px 4px}
+.wheels{position:relative;display:flex;gap:6px;height:200px}
+.wheels:before{content:"";position:absolute;left:0;right:0;top:80px;height:40px;background:#e7f0ff;border-radius:10px;z-index:0}
+.col{position:relative;z-index:1;flex:1;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:80px 0}
+.col::-webkit-scrollbar{display:none}
+.col div{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;font-size:18px;color:#14213d}
+.popbg{position:fixed;inset:0;background:rgba(10,20,45,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.popbg.show{display:flex}
+.pop{background:#fff;border-radius:20px;padding:26px 22px;max-width:380px;text-align:center}
+.pop .em{font-size:48px}
+.pop h2{margin:8px 0;color:#0a2560;font-size:21px}
+.pop p{margin:6px 0 0;color:#4a5a78;font-size:15.5px}
+.pop button{margin-top:18px;border:0;background:#1b4fb8;color:#fff;border-radius:12px;padding:12px 28px;font:inherit;font-weight:700;font-size:16px}
+</style>
+</head>
+<body>
+<div class="top"><img src="/assets/images/logo.png" alt="Y Axis Tuition"><div><b>Y Axis Tuition Centre</b><span>Alagar Kovil Road, Melur · Madurai</span></div></div>
+<div class="wrap">
+<div class="card">
+<h1>Teacher Application</h1>
+<p class="sub">We are looking for <b>female teachers</b> for Classes 1–9 and 10–12. Please fill in the form. Only name and mobile number are required.</p>
+</div>
+<form id="fm" class="card" novalidate autocomplete="off">
+<label for="nm">Full name <span class="req">*</span></label>
+<input id="nm" type="text" maxlength="100" autocomplete="name" placeholder="Your full name">
+<label for="ph">Mobile number (WhatsApp) <span class="req">*</span></label>
+<input id="ph" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number">
+<label>Date of birth</label>
+<div class="dobrow"><button type="button" class="dob" id="dobb">Tap to select</button><div class="age" id="age">Age: –</div></div>
+<label for="ql">Qualification <small>(e.g. B.Sc, B.Ed, M.A)</small></label>
+<input id="ql" type="text" maxlength="120" placeholder="Your qualification">
+<label>Subjects you can teach</label>
+<div class="chips" id="subj"></div>
+<label>Classes you can teach</label>
+<div class="chips cls" id="cls"></div>
+<label for="ex">Experience</label>
+<select id="ex"><option value="">Select</option><option>Fresher</option><option>Less than 1 year</option><option>1–2 years</option><option>2–5 years</option><option>5–10 years</option><option>More than 10 years</option></select>
+<label for="ad">Address <small>(area / town)</small></label>
+<textarea id="ad" maxlength="300" placeholder="Where do you live?"></textarea>
+<label for="sl">Expected salary <small>(₹ per month)</small></label>
+<input id="sl" type="number" inputmode="numeric" min="0" max="500000" placeholder="e.g. 8000">
+<label for="jn">When can you join?</label>
+<select id="jn"><option value="">Select</option><option>Immediately</option><option>Within 1 week</option><option>Within 15 days</option><option>Within 1 month</option><option>After 1 month</option></select>
+<label>Attach your CV <small>(PDF or photo)</small></label>
+<div class="file"><input id="cv" type="file" accept="application/pdf,image/*"><div class="fnote" id="cvn">PDF up to 600 KB, or a clear photo of your CV.</div></div>
+<input class="hp" id="bf" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="err" id="er" role="alert"></div>
+<button class="btn" id="sb" type="submit">Submit application</button>
+</form>
+</div>
+
+<div class="sheetbg" id="sbg"><div class="sheet"><div class="sh"><button type="button" id="dcl">Cancel</button><b>Date of birth</b><button type="button" id="dok">Done</button></div><div class="wheels"><div class="col" id="cd"></div><div class="col" id="cm"></div><div class="col" id="cy"></div></div></div></div>
+<div class="popbg" id="pbg"><div class="pop"><div class="em">🎉</div><h2>Congratulations!</h2><p>Your application has been sent to the owner.</p><p><b>Y Axis Tuition</b> will contact you very soon.</p><p>Best wishes!</p><button type="button" id="pok">OK</button></div></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var PROJ='yaxis-tuition-ac94f',URL_='https://firestore.googleapis.com/v1/projects/'+PROJ+'/databases/(default)/documents/applications';
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var SUBJ=['Tamil','English','Maths','Science','Social Science','Physics','Chemistry','Biology','Commerce','Computer','Other'];
+var sel={subj:{},cls:{}},dob=null,cv=null;
+function chips(id,list,key,label){var b=$(id);list.forEach(function(v){var c=document.createElement('button');c.type='button';c.className='chip';c.textContent=label?label(v):v;c.onclick=function(){if(sel[key][v]){delete sel[key][v];c.classList.remove('on')}else{sel[key][v]=1;c.classList.add('on')}};b.appendChild(c)})}
+chips('subj',SUBJ,'subj');
+var CL=[];for(var i=1;i<=12;i++)CL.push(i);chips('cls',CL,'cls');
+/* ---- date of birth: three scrolling wheels in one pop-up ---- */
+var now=new Date(),Y1=now.getFullYear()-16,Y0=now.getFullYear()-70;
+function fill(id,arr){var c=$(id);c.innerHTML='';arr.forEach(function(t){var d=document.createElement('div');d.textContent=t;c.appendChild(d)})}
+var days=[];for(i=1;i<=31;i++)days.push(i);var yrs=[];for(i=Y1;i>=Y0;i--)yrs.push(i);
+fill('cd',days);fill('cm',MON);fill('cy',yrs);
+function idx(id){return Math.round($(id).scrollTop/40)}
+function setW(d,m,y){$('cd').scrollTop=(d-1)*40;$('cm').scrollTop=m*40;$('cy').scrollTop=(Y1-y)*40}
+function readW(){var d=Math.min(31,Math.max(1,idx('cd')+1)),m=Math.min(11,Math.max(0,idx('cm'))),y=Y1-Math.min(yrs.length-1,Math.max(0,idx('cy')));var dm=new Date(y,m+1,0).getDate();if(d>dm)d=dm;return{d:d,m:m,y:y}}
+function age(o){var a=now.getFullYear()-o.y;if(now.getMonth()<o.m||(now.getMonth()===o.m&&now.getDate()<o.d))a--;return a}
+$('dobb').onclick=function(){$('sbg').classList.add('show');var o=dob||{d:1,m:0,y:1995};setTimeout(function(){setW(o.d,o.m,o.y)},30)};
+$('dcl').onclick=function(){$('sbg').classList.remove('show')};
+$('dok').onclick=function(){dob=readW();$('sbg').classList.remove('show');$('dobb').textContent=dob.d+' '+MON[dob.m]+' '+dob.y;$('dobb').classList.add('has');$('age').textContent='Age: '+age(dob)+' yrs'};
+/* ---- CV: pdf (<=600 KB) or image (compressed) ---- */
+function b64(buf){var s='',u=new Uint8Array(buf);for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+$('cv').onchange=function(){cv=null;var f=this.files[0];$('er').textContent='';if(!f){$('cvn').textContent='PDF up to 600 KB, or a clear photo of your CV.';return}
+ if(f.type==='application/pdf'){if(f.size>600*1024){$('cvn').textContent='This PDF is too large. Please choose a PDF under 600 KB or attach a photo of your CV.';this.value='';return}
+  var r=new FileReader();r.onload=function(){cv={name:f.name,type:'application/pdf',data:b64(r.result)};$('cvn').textContent='✔ '+f.name};r.readAsArrayBuffer(f)}
+ else if(/^image\//.test(f.type)){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=.7,u=c.toDataURL('image/jpeg',q);while(u.length>800000&&q>.25){q-=.1;u=c.toDataURL('image/jpeg',q)}cv={name:f.name,type:'image/jpeg',data:u.split(',')[1]};$('cvn').textContent='✔ '+f.name};im.onerror=function(){$('cvn').textContent='Could not read this image. Please try another.'};im.src=fr.result};fr.readAsDataURL(f)}
+ else{$('cvn').textContent='Please attach a PDF or an image.';this.value=''}};
+/* ---- submit ---- */
+function S(v){return{stringValue:String(v)}}
+function err(t){$('er').textContent=t}
+$('fm').onsubmit=function(e){e.preventDefault();err('');
+ var nm=$('nm').value.trim(),ph=$('ph').value.replace(/\D/g,'');
+ if($('bf').value)return;
+ if(nm.length<2){err('Please enter your name.');$('nm').focus();return}
+ if(!/^[6-9]\d{9}$/.test(ph)){err('Please enter a valid 10-digit mobile number.');$('ph').focus();return}
+ var f={name:S(nm),phone:S(ph),status:S('new'),at:{timestampValue:new Date().toISOString()}};
+ if(dob){f.dob=S(dob.y+'-'+('0'+(dob.m+1)).slice(-2)+'-'+('0'+dob.d).slice(-2));f.age={integerValue:String(age(dob))}}
+ var q=$('ql').value.trim();if(q)f.qualification=S(q);
+ var s=Object.keys(sel.subj);if(s.length)f.subjects=S(s.join(', '));
+ var c=Object.keys(sel.cls).map(Number).sort(function(a,b){return a-b});if(c.length)f.classes=S(c.join(', '));
+ if($('ex').value)f.experience=S($('ex').value);
+ var a=$('ad').value.trim();if(a)f.address=S(a);
+ var sl=$('sl').value.trim();if(sl)f.salary=S(sl);
+ if($('jn').value)f.joinWhen=S($('jn').value);
+ if(cv){f.cvName=S(cv.name);f.cvType=S(cv.type);f.cvData=S(cv.data)}
+ var btn=$('sb');btn.disabled=true;btn.textContent='Sending…';
+ fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})}).then(function(r){
+  if(!r.ok)throw new Error('send');
+  try{fetch('/push/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(function(){})}catch(x){}
+  $('pbg').classList.add('show');$('fm').reset();dob=null;cv=null;sel={subj:{},cls:{}};document.querySelectorAll('.chip.on').forEach(function(x){x.classList.remove('on')});$('dobb').textContent='Tap to select';$('dobb').classList.remove('has');$('age').textContent='Age: –';$('cvn').textContent='PDF up to 600 KB, or a clear photo of your CV.';
+ }).catch(function(){err('Could not send. Please check your internet and try again. If the CV is large, try a smaller file.')}).then(function(){btn.disabled=false;btn.textContent='Submit application'})};
+$('pok').onclick=function(){$('pbg').classList.remove('show')};
+})();
+</script>
+</body>
+</html>
