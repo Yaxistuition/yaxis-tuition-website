@@ -88,6 +88,8 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 <input id="sl" type="number" inputmode="numeric" min="0" max="500000" placeholder="e.g. 8000">
 <label for="jn">When can you join?</label>
 <select id="jn"><option value="">Select</option><option>Immediately</option><option>Within 1 week</option><option>Within 15 days</option><option>Within 1 month</option><option>After 1 month</option></select>
+<label for="ab">About you <small>(optional – anything you would like to tell us)</small></label>
+<textarea id="ab" maxlength="1000" placeholder="Write a few lines about yourself, your teaching style or anything else you want us to know"></textarea>
 <label>Attach your CV <small>(PDF or photo)</small></label>
 <div class="file"><input id="cv" type="file" accept="application/pdf,image/*"><div class="fnote" id="cvn">PDF up to 600 KB, or a clear photo of your CV.</div></div>
 <input class="hp" id="bf" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -104,9 +106,9 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 var $=function(i){return document.getElementById(i)};
 var PROJ='yaxis-tuition-ac94f',URL_='https://firestore.googleapis.com/v1/projects/'+PROJ+'/databases/(default)/documents/applications';
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-var SUBJ=['Tamil','English','Maths','Science','Social Science','Physics','Chemistry','Biology','Commerce','Computer','Other'];
+var SUBJ=['All subjects','Tamil','English','Maths','Science','Social Science','Physics','Chemistry','Biology','Commerce','Computer','Other'];
 var sel={subj:{},cls:{}},dob=null,cv=null;
-function chips(id,list,key,label){var b=$(id);list.forEach(function(v){var c=document.createElement('button');c.type='button';c.className='chip';c.textContent=label?label(v):v;c.onclick=function(){if(sel[key][v]){delete sel[key][v];c.classList.remove('on')}else{sel[key][v]=1;c.classList.add('on')}};b.appendChild(c)})}
+function chips(id,list,key,label){var b=$(id);list.forEach(function(v){var c=document.createElement('button');c.type='button';c.className='chip';c.textContent=label?label(v):v;c.onclick=function(){if(sel[key][v]){delete sel[key][v];c.classList.remove('on')}else{sel[key][v]=1;c.classList.add('on');if(key==='subj'){[].forEach.call(b.children,function(o){var t=o.textContent;if((v==='All subjects'&&t!==v)||(v!=='All subjects'&&t==='All subjects')){delete sel[key][t];o.classList.remove('on')}})}}};b.appendChild(c)})}
 chips('subj',SUBJ,'subj');
 var CL=[];for(var i=1;i<=12;i++)CL.push(i);chips('cls',CL,'cls');
 /* ---- date of birth: three scrolling wheels in one pop-up ---- */
@@ -145,6 +147,7 @@ $('fm').onsubmit=function(e){e.preventDefault();err('');
  var a=$('ad').value.trim();if(a)f.address=S(a);
  var sl=$('sl').value.trim();if(sl)f.salary=S(sl);
  if($('jn').value)f.joinWhen=S($('jn').value);
+ var ab=$('ab').value.trim();if(ab)f.about=S(ab);
  if(cv){f.cvName=S(cv.name);f.cvType=S(cv.type);f.cvData=S(cv.data)}
  var btn=$('sb');btn.disabled=true;btn.textContent='Sending…';
  fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})}).then(function(r){
