@@ -3107,6 +3107,39 @@ try{if(e&&ME&&ME.role!=='owner'&&e.status!=='published'&&window.__notify&&Object
 Y.pubEx=async function(){const e=EXS.find(x=>x.id===EXID),mk=Object.assign({},MK),was=e&&e.status;const r=await pb.apply(this,arguments);
 try{const e2=EXS.find(x=>x.id===EXID);if(e&&was!=='published'&&e2&&e2.status==='published'&&window.__notify){for(const sid of Object.keys(mk)){const s=STU.find(x=>x.id===sid),m=mk[sid];if(!s||!s.parentPhone||!m)continue;const sc=m.ab?'வரவில்லை (A)':m.m+'/'+e.max;await window.__notify([s.parentPhone],'Y Axis – மதிப்பெண்','உங்கள் குழந்தை '+s.name+' – '+e.subject+' ('+e.name+') மதிப்பெண்: '+sc+'.\nY Axis டியூஷன் மேலூர். நன்றி.')}}}catch(_){}return r};
 }catch(_){}},4000);
+/* ===== Stage 62: Applications — teacher job applications from /apply (owner only) ===== */
+{
+let APL=[],APID='',APN=0;
+const _nv62=navItems;navItems=function(){const r=_nv62();if(ME&&ME.role==='owner'&&!r.some(x=>x[0]==='apps'))r.push(['apps','📥',T('Applications','விண்ணப்பங்கள்')+(APN>0?' ('+APN+')':'')]);return r};
+const row62=(k,v)=>v?`<div style="margin:9px 0"><div class="mut" style="font-size:12.5px">${k}</div><div style="font-size:15.5px;white-space:pre-wrap;word-break:break-word">${esc(String(v))}</div></div>`:'';
+const when62=a=>{try{return a.at&&a.at.toDate?a.at.toDate().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):''}catch(e){return ''}};
+const dobT=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return '';const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return +m[3]+' '+M[+m[2]-1]+' '+m[1]};
+V.apps=async()=>{
+ if(!ME||ME.role!=='owner'){$('v').innerHTML='';return}
+ $('v').innerHTML='<div class="card"><div class="mut">…</div></div>';
+ try{const q=await getDocs(collection(fs,'applications'));APL=[];q.forEach(d=>APL.push(Object.assign({id:d.id},d.data())))}catch(e){$('v').innerHTML='<div class="card"><div class="msg err">'+esc(errText(e))+'</div></div>';return}
+ APL.sort((a,b)=>((b.at&&b.at.seconds)||0)-((a.at&&a.at.seconds)||0));
+ APN=APL.filter(a=>a.status==='new').length;
+ if(APID){const a=APL.find(x=>x.id===APID);if(a)return det62(a);APID=''}
+ $('v').innerHTML=`<div class="card"><b>${T('Teacher applications','ஆசிரியர் விண்ணப்பங்கள்')} (${APL.length})</b><div class="mut" style="margin:4px 0 8px">${T('Link to share: yaxistuition.com/apply','பகிர வேண்டிய லிங்க்: yaxistuition.com/apply')}</div>`+(APL.length?APL.map(a=>`<div class="row" style="cursor:pointer" onclick="window.YX.apOpen('${a.id}')"><b>${esc(a.name||'')}<br><span class="mut">${esc(a.phone||'')}${when62(a)?' · '+when62(a):''}</span></b>${a.status==='new'?`<span class="tag ok">${T('New','புதியது')}</span>`:''}<span style="font-size:20px">›</span></div>`).join(''):`<p class="mut">${T('No applications yet.','விண்ணப்பங்கள் இன்னும் வரவில்லை.')}</p>`)+'</div>';
+};
+const det62=a=>{
+ const cv=a.cvData?(a.cvType==='application/pdf'?`<button class="btn" onclick="window.YX.apCv('${a.id}')">📄 ${T('Open CV (PDF)','CV பார்க்க (PDF)')}</button>`:`<img alt="CV" style="max-width:100%;border-radius:10px;margin:6px 0" src="data:${esc(a.cvType||'image/jpeg')};base64,${a.cvData}"><button class="btn" onclick="window.YX.apCv('${a.id}')">🖼 ${T('Open CV image','CV படத்தை திற')}</button>`):`<div class="mut">${T('No CV attached.','CV இணைக்கப்படவில்லை.')}</div>`;
+ const ph=esc(a.phone||'');
+ $('v').innerHTML=`<button class="btn sm gr" onclick="window.YX.apBack()">‹ ${T('Back','பின்செல்')}</button><div class="card" style="margin-top:10px"><h2 style="margin:0 0 4px">${esc(a.name||'')}</h2><div class="mut">${when62(a)}</div>
+ <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap"><a class="btn" style="text-decoration:none;background:#1f9d55" target="_blank" rel="noopener" href="https://wa.me/91${ph}">💬 WhatsApp</a><a class="btn" style="text-decoration:none" href="tel:+91${ph}">📞 ${T('Call','அழை')}</a></div>
+ ${row62(T('Mobile','மொபைல்'),a.phone)}${row62(T('Date of birth','பிறந்த தேதி'),dobT(a.dob)+(a.age!=null?' ('+T('Age','வயது')+' '+a.age+')':''))}${row62(T('Qualification','தகுதி'),a.qualification)}${row62(T('Subjects','பாடங்கள்'),a.subjects)}${row62(T('Classes','வகுப்புகள்'),a.classes)}${row62(T('Experience','அனுபவம்'),a.experience)}${row62(T('Address','முகவரி'),a.address)}${row62(T('Expected salary (₹/month)','எதிர்பார்க்கும் சம்பளம் (₹/மாதம்)'),a.salary)}${row62(T('Can join','எப்போது சேரலாம்'),a.joinWhen)}
+ <div style="margin-top:12px"><div class="mut" style="font-size:12.5px">CV</div>${cv}</div></div>
+ <button class="btn gr" style="width:100%;margin-top:4px;color:#d64545" onclick="window.YX.apDel('${a.id}')">🗑 ${T('Delete this application','இந்த விண்ணப்பத்தை நீக்கு')}</button>`;
+};
+const open62=async id=>{APID=id;const a=APL.find(x=>x.id===id);if(a&&a.status==='new'){try{await updateDoc(doc(fs,'applications',id),{status:'seen'});a.status='seen';APN=Math.max(0,APN-1)}catch(e){}}if(a)det62(a)};
+const back62=()=>{APID='';V.apps()};
+const cv62=id=>{const a=APL.find(x=>x.id===id);if(!a||!a.cvData)return;try{const bin=atob(a.cvData),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([u],{type:a.cvType||'application/octet-stream'}));const l=document.createElement('a');l.href=url;l.target='_blank';l.rel='noopener';document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),500)}catch(e){alert(errText(e))}};
+const del62=async id=>{if(!confirm(T('Delete this application permanently?','இந்த விண்ணப்பத்தை நிரந்தரமாக நீக்கவா?')))return;try{await deleteDoc(doc(fs,'applications',id));APID='';await V.apps()}catch(e){alert(errText(e))}};
+setTimeout(()=>Object.assign(window.YX,{apOpen:open62,apBack:back62,apCv:cv62,apDel:del62}),200);
+setTimeout(()=>{let n=0;const t=setInterval(()=>{n++;if(ME&&ME.role==='owner'){clearInterval(t);const f=async()=>{try{const q=await getDocs(query(collection(fs,'applications'),where('status','==','new')));APN=q.size}catch(e){}};f();setInterval(f,300000)}else if(n>40)clearInterval(t)},1500)},300);
+}
+
 /* ===== Stage 22: push notifications ===== */
 {
 const PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
