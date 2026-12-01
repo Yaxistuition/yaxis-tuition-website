@@ -3390,7 +3390,7 @@ setTimeout(()=>{
 {
 const FSU='https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 let TM=null,TP=new Set(),busy=false;
-const ref=()=>doc(fs,'meta','testmode');
+const ref=()=>doc(fs,'pins','_testmode');
 const loadTM=async()=>{try{const d=await _getDoc(ref());TM=d.exists()?d.data():{on:false}}catch(e){TM={on:false}}return TM};
 const stamp=async()=>{
  try{if(!TM||!TM.on||!TM.sinceMs||!ME||ME.role!=='owner')return;
