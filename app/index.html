@@ -2349,12 +2349,13 @@ async function eaDo(k,id){
   closeM();await eaLoad();eaRender();
  }catch(e){alert(errText(e))}
 }
+/* LOCKED (owner order, 01-Dec-2026): New PIN / reset PIN for parent AND teacher accounts (eaPin, mkUser, Stage 45) is final. Do NOT modify without asking the owner and getting his explicit permission. */
 async function eaPin(ph,role,pname){
  const u=acctOf(ph),nm=u?u.name:(pname||T('Parent','பெற்றோர்'));
  if(!confirm(T('Generate a NEW PIN for '+nm+' ('+ph+')? The old PIN will stop working.'+(role==='teacher'?' Note: this creates a fresh login for the teacher.':''),ph+' எண்ணுக்கு ('+nm+') புதிய PIN உருவாக்கவா? பழைய PIN வேலை செய்யாது.'+(role==='teacher'?' குறிப்பு: ஆசிரியருக்கு புதிய உள்நுழைவு உருவாகும்.':''))))return;
  try{
   let v=u?(u.v||1)+1:1,pin=null;
-  for(let i=0;i<8&&!pin;i++,v++){try{pin=await mkUser(ph,nm,role,v)}catch(e){if(!(e.code||'').includes('email-already-in-use'))throw e}}
+  for(let i=0;i<8&&!pin;i++,v++){try{pin=await mkUser(ph,nm,role,v)}catch(e){if(!((e&&e.code)||'').includes('email-already-in-use'))throw e||new Error('PIN reset failed')}}
   if(!pin)return alert(T('Too many resets for this number.','இந்த எண்ணுக்கு அதிக முறை மாற்றப்பட்டுவிட்டது.'));
   for(const o of USR.filter(x=>x.phone===ph&&x.role!=='owner'&&x.active))await updateDoc(doc(fs,'users',o.id),{active:false});
   const msg='Y Axis Tuition Centre\n'+T('Login link','உள்நுழைவு இணைப்பு')+': https://yaxistuition.com/app\n'+T('User name (mobile)','பயனர் பெயர் (மொபைல்)')+': '+ph+'\nPIN: '+pin;
@@ -2531,6 +2532,7 @@ new MutationObserver(()=>{try{
 setTimeout(()=>{window.YX.manageAcc=manage},250);
 }
 
+/* LOCKED (owner order, 01-Dec-2026): New PIN / reset PIN for parent AND teacher accounts (eaPin, mkUser, Stage 45) is final. Do NOT modify without asking the owner and getting his explicit permission. */
 /* ===== Stage 45: re-registering a number after its account was deleted ===== */
 {
 const _mk45=mkUser;
