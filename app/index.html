@@ -1040,7 +1040,7 @@ setTimeout(()=>Object.assign(window.YX,{attM:k=>{attM.v=k;V.att()},attX:()=>dlX(
 const genPin=()=>String(Math.floor(100000+Math.random()*900000));
 mkUser=async function(ph,name,role,v,pin0){
  const sec=initializeApp(cfg,'sec'+Date.now()),sa=getAuth(sec),pin=pin0||genPin();
- try{const c=await createUserWithEmailAndPassword(sa,mail(ph,v),pass(pin));await setDoc(doc(fs,'users',c.user.uid),{role,name,phone:ph,active:true,v,pin,at:serverTimestamp()});return pin}
+ try{const c=await createUserWithEmailAndPassword(sa,mail(ph,v),pass(pin));await setDoc(doc(fs,'users',c.user.uid),{role,name,phone:ph,active:true,v,at:serverTimestamp()});return pin}
  finally{try{await signOut(sa)}catch(e){}}
 };
 let ACAT='t',ACPIN='',ACIMG='';
