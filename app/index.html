@@ -3183,7 +3183,7 @@ setTimeout(()=>{const o=window.YX.eaMenu;if(!o)return;window.YX.eaMenu=function(
 const SKIP64=['id','role','name','phone','active','v','at','pin'];
 const carry64=async ph=>{
  const q=await getDocs(query(collection(fs,'users'),where('phone','==',ph)));const all=[];q.forEach(d=>all.push({id:d.id,...d.data()}));
- const L=all.filter(u=>u.role!=='owner').sort((a,b)=>(b.v||1)-(a.v||1));
+ const L=all.filter(u=>u.role!=='owner'&&!u.archived).sort((a,b)=>(b.v||1)-(a.v||1));
  if(L.length<2)return;const nu=L[0],prev=L.slice(1).filter(u=>u.role===nu.role);if(!prev.length)return;
  const e={};for(const p of prev)for(const k of Object.keys(p)){if(SKIP64.includes(k)||e[k]!==undefined||(nu[k]!==undefined&&nu[k]!==null&&nu[k]!==''))continue;const x=p[k];if(x!==undefined&&x!==null&&x!=='')e[k]=x}
  if(Object.keys(e).length)await updateDoc(doc(fs,'users',nu.id),e);
@@ -3199,6 +3199,75 @@ const carry64=async ph=>{
 window.__carry64=carry64;
 const _mk64=mkUser;
 mkUser=async function(ph,name,role,v,pin0){const pin=await _mk64.apply(this,arguments);try{await carry64(ph)}catch(e){}return pin};
+}
+
+/* ===== Stage 65: relieved teachers (owner order 01-Dec-2026): Deactivate/Delete = relieved from that date; profile + records kept; live lists exclude; purge after 6 months ===== */
+{
+const FS65='https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const KEEP65=['id','role','name','phone','subj','doj','leftAt','deletedAt','archived','purged','v','active','at'];
+const users65=async()=>{const q=await getDocs(collection(fs,'users'));const L=[];q.forEach(d=>L.push({id:d.id,...d.data()}));return L};
+const relieved65=async()=>{const L=(await users65()).filter(u=>u.role==='teacher'),by={};L.forEach(u=>(by[u.phone]=by[u.phone]||[]).push(u));
+ const out=[];for(const ph in by){const g=by[ph].sort((a,b)=>(b.v||1)-(a.v||1));if(g.some(u=>u.active))continue;const nu=Object.assign({},g[g.length-1]);for(let i=g.length-1;i>=0;i--)Object.keys(g[i]).forEach(k=>{if(g[i][k]!==undefined&&g[i][k]!==null&&g[i][k]!=='')nu[k]=g[i][k]});
+  nu.id=g[0].id;nu.phone=ph;nu.name=g[0].name;nu.archived=g.some(u=>u.archived);nu.leftAt=g.map(u=>u.leftAt).filter(Boolean).sort().pop()||'';nu.all=g;out.push(nu)}
+ return out.sort((a,b)=>String(b.leftAt).localeCompare(String(a.leftAt)))};
+const ov65=html=>{const o=document.getElementById('rel65m');if(o)o.remove();const m=document.createElement('div');m.id='rel65m';m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,25,50,.55);display:flex;align-items:center;justify-content:center;padding:16px';m.innerHTML='<div style="background:#fff;color:#1a2540;border-radius:16px;max-width:380px;width:100%;max-height:85vh;overflow:auto;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)">'+html+'<button class="btn gr" style="width:100%;margin-top:12px" onclick="document.getElementById(\'rel65m\').remove()">'+T('Close','மூடு')+'</button></div>';document.body.appendChild(m)};
+const view65=async ph=>{
+ const r=(await relieved65()).find(x=>x.phone===ph);if(!r)return;
+ const row=(k,v)=>v?'<tr><td style="padding:4px 6px;color:#5d6985">'+k+'</td><td style="padding:4px 6px"><b>'+esc(v)+'</b></td></tr>':'';
+ let recs=[];for(const u of r.all){const q=await getDocs(query(collection(fs,'satt'),where('uid','==',u.id)));q.forEach(d=>recs.push(d.data()))}
+ recs.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const lv=[];for(const u of r.all){const q=await getDocs(query(collection(fs,'leaves'),where('uid','==',u.id)));q.forEach(d=>lv.push(d.data()))}
+ const cls=r.cf&&r.ct?r.cf+' – '+r.ct:'';
+ ov65('<div style="font-weight:800;font-size:17px">'+esc(r.name||'')+'</div><div class="mut">'+T('Relieved teacher','விடுவிக்கப்பட்ட ஆசிரியர்')+(r.archived?' · '+T('deleted','நீக்கப்பட்டது'):' · '+T('deactivated','நிறுத்தப்பட்டது'))+'</div><table style="width:100%;margin-top:8px;font-size:14px">'+row(T('Mobile','மொபைல்'),r.phone)+row(T('Joined','சேர்ந்த தேதி'),r.doj?fmtD(r.doj):'')+row(T('Relieved on','விடுவிக்கப்பட்ட தேதி'),r.leftAt?fmtD(r.leftAt):'')+row(T('Subjects','பாடங்கள்'),r.subj)+row(T('Classes','வகுப்புகள்'),cls)+row(T('Qualification','தகுதி'),r.qual)+row(T('Date of birth','பிறந்த தேதி'),r.dob?fmtD(r.dob):'')+row(T('Address','முகவரி'),r.addr)+row(T('Alt. mobile','மாற்று மொபைல்'),r.alt)+row('UPI',r.upi)+'</table>'+(r.purged?'<p class="mut">'+T('Older records were removed after 6 months.','6 மாதத்துக்குப் பின் பழைய பதிவுகள் நீக்கப்பட்டன.')+'</p>':'')+'<h3 style="margin:12px 0 4px;font-size:14px">'+T('Attendance records','வருகைப் பதிவுகள்')+' ('+recs.length+')</h3><div style="max-height:180px;overflow:auto;font-size:13px">'+(recs.slice(0,60).map(x=>'<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #eef1f7"><span>'+fmtD(x.date)+'</span><span>'+(x.in||'')+(x.out?' → '+x.out:'')+'</span></div>').join('')||'<span class="mut">-</span>')+'</div><div class="mut" style="margin-top:6px">'+T('Leave records','விடுப்புப் பதிவுகள்')+': '+lv.length+'</div>');
+};
+let busy65=false;
+const paint65=async()=>{
+ if(busy65)return;const w=document.getElementById('eaw');if(!w)return;
+ const on=w.querySelector('.tabs button.on');if(!on||!/Teachers|ஆசிரியர்கள்/.test(on.textContent)||w.querySelector('#rel65'))return;
+ busy65=true;
+ try{
+  const R=await relieved65();const set=new Set(R.map(x=>x.phone));
+  const card=w.querySelector('.card');
+  if(card){card.querySelectorAll('tbody tr').forEach(tr=>{const td=tr.children[1];if(td&&set.has(td.textContent.trim()))tr.remove()});
+   const c=card.querySelector('.mut');if(c){const n=card.querySelectorAll('tbody tr').length;c.textContent=n+' '+T('teachers','ஆசிரியர்கள்')}}
+  if(!w.querySelector('#rel65'))w.insertAdjacentHTML('beforeend','<div class="card" id="rel65" style="padding:8px"><h2 style="margin:2px 4px 6px">🗂 '+T('Relieved Teachers','விடுவிக்கப்பட்ட ஆசிரியர்கள்')+' ('+R.length+')</h2>'+(R.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:420px"><thead><tr><th style="text-align:left;padding:6px;font-size:12px;color:#5d6985">'+T('Name','பெயர்')+'</th><th style="text-align:left;padding:6px;font-size:12px;color:#5d6985">'+T('Mobile','மொபைல்')+'</th><th style="text-align:left;padding:6px;font-size:12px;color:#5d6985">'+T('Joined','சேர்ந்தது')+'</th><th style="text-align:left;padding:6px;font-size:12px;color:#5d6985">'+T('Relieved','விடுவிப்பு')+'</th><th></th></tr></thead><tbody>'+R.map(x=>'<tr><td style="padding:7px 6px;border-bottom:1px solid rgba(0,0,0,.07)"><b>'+esc(x.name||'')+'</b></td><td style="padding:7px 6px;border-bottom:1px solid rgba(0,0,0,.07)">'+esc(x.phone)+'</td><td style="padding:7px 6px;border-bottom:1px solid rgba(0,0,0,.07)">'+(x.doj?fmtD(x.doj):'—')+'</td><td style="padding:7px 6px;border-bottom:1px solid rgba(0,0,0,.07)">'+(x.leftAt?fmtD(x.leftAt):'—')+'</td><td style="padding:7px 6px;border-bottom:1px solid rgba(0,0,0,.07);white-space:nowrap"><button class="btn sm gr" style="padding:5px 9px" onclick="window.YX.rel65v(\''+esc(x.phone)+'\')">👁 '+T('View','பார்')+'</button>'+(x.archived?'':' <button class="btn sm" style="padding:5px 9px" onclick="window.YX.eaMenu(\''+esc(x.phone)+'\',\'\')">⚙</button>')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="mut" style="margin:4px">-</p>')+'</div>');
+ }catch(e){}
+ busy65=false;
+};
+new MutationObserver(()=>{setTimeout(paint65,60)}).observe(document.body,{childList:true,subtree:true});
+const purge65=async()=>{
+ const cut=pAddD(today(),-183),FSM=await import(FS65);
+ for(const r of await relieved65()){
+  if(!r.leftAt||r.leftAt>=cut||r.purged)continue;
+  for(const u of r.all){
+   try{await deleteDoc(doc(fs,'sal',u.id))}catch(e){}
+   for(const c of ['satt','leaves']){const q=await getDocs(query(collection(fs,c),where('uid','==',u.id)));for(const d of q.docs)await deleteDoc(d.ref)}
+  }
+  try{await deleteDoc(doc(fs,'idproof',r.phone))}catch(e){}
+  const head=r.all[0],strip={purged:true};Object.keys(head).forEach(k=>{if(!KEEP65.includes(k))strip[k]=FSM.deleteField()});
+  await updateDoc(doc(fs,'users',head.id),strip);
+  for(const u of r.all.slice(1))await deleteDoc(doc(fs,'users',u.id));
+ }
+};
+setTimeout(function w(n){if(!ME||ME.role!=='owner'||!auth.currentUser){if((n||0)<40)setTimeout(()=>w((n||0)+1),1500);return}purge65().catch(()=>{})},16000);
+setTimeout(()=>{
+ const Y=window.YX;Y.rel65v=view65;const o=Y.eaDo;if(!o)return;
+ Y.eaDo=async function(k,id){
+  if(k==='off'||k==='on'){const r=await o.apply(this,arguments);try{await updateDoc(doc(fs,'users',id),{leftAt:k==='on'?'':today()})}catch(e){}return r}
+  if(k==='del'){
+   const q=await getDocs(query(collection(fs,'users'),where('phone','==',id)));const L=[];q.forEach(d=>L.push({id:d.id,...d.data()}));
+   const T65=L.filter(u=>u.role==='teacher');
+   if(!T65.length)return o.apply(this,arguments);
+   if(L.some(u=>u.role!=='owner'&&u.active))return alert(T('Deactivate first.','முதலில் நிறுத்தவும்.'));
+   if(!confirm(T('Delete this teacher account? Login stops for ever. The profile and attendance stay in "Relieved Teachers" for 6 months.','இந்த ஆசிரியர் கணக்கை நீக்கவா? உள்நுழைவு நிரந்தரமாக நின்றுவிடும். விவரங்களும் வருகையும் "விடுவிக்கப்பட்ட ஆசிரியர்கள்" பட்டியலில் 6 மாதம் இருக்கும்.')))return;
+   const left=L.map(u=>u.leftAt).filter(Boolean).sort().pop()||today();
+   try{for(const u of T65)await updateDoc(doc(fs,'users',u.id),{archived:true,active:false,leftAt:left,deletedAt:today()});try{await deleteDoc(doc(fs,'pins',id))}catch(e){}
+    if(Y.eaClose)Y.eaClose();window.YX.tab('acc')}catch(e){alert(errText(e))}
+   return;
+  }
+  return o.apply(this,arguments);
+ };
+},900);
 }
 
 /* ===== Stage 22: push notifications ===== */
