@@ -1,5 +1,5 @@
 // Y Axis Tuition push relay (Cloudflare Pages Function, free). Needs KV binding SUBS and secret VAPID_JWK.
-const PROJECT='yaxis-tuition-ac94f',OWNER='8056564791',VAPID_PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
+const PROJECT='yaxis-tuition-staging',OWNER='8056564791',VAPID_PUB='BOHrKZ9DJOxjtE8g1EG5eZy4BghFxwnRlDe3f1D55gEgZngPjK2XUdNIMAaN4vYDsWdKiwTDG05oL_jhY4xEt4o';
 const ORIGINS=['https://yaxistuition.com','https://www.yaxistuition.com','https://yaxis-tuition-website.pages.dev'];
 const enc=new TextEncoder();
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
