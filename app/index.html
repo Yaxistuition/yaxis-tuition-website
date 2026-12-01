@@ -1841,7 +1841,7 @@ async function tchRep(){
  let body='',rows=[['Teacher'].concat(Array.from({length:n},(_,i)=>i+1),['Present','Paid leave','Unpaid leave','Absent','Hours'])];
  TCH.forEach(t=>{let p=0,pl=0,ul=0,a=0,mn=0,tds='',r=[t.name];
   for(let i=1;i<=n;i++){const d=m+'-'+pad(i);let c='';
-   if(d<=td&&!(t.doj&&d<t.doj)){const x=P[t.uid+'|'+d],lt=LM[t.uid+'|'+d];
+   if(d<=td&&!(t.doj&&d<t.doj)&&!((window.__L66||{})[t.uid]&&d>window.__L66[t.uid])){const x=P[t.uid+'|'+d],lt=LM[t.uid+'|'+d];
     if(x){c='P';p++;mn+=mins(x.in,x.out)}else if(lt==='paid'){c='PL';pl++}else if(lt==='unpaid'){c='UL';ul++}else if(hs.has(d)||(SET.sun==='holiday'&&dow(d)===0))c='H';else{c='A';a++}}
    tds+=`<td class="${c}" onclick="window.YX.tchOpen('${t.uid}')">${c}</td>`;r.push(c)}
   r.push(p,pl,ul,a,mm(mn));rows.push(r);
@@ -3270,6 +3270,59 @@ setTimeout(()=>{
   return o.apply(this,arguments);
  };
 },900);
+}
+
+/* ===== Stage 66: relieved teacher — day-level (owner order 01-Dec-2026): shown up to and including the relieve date, never after; payroll counts only up to that date ===== */
+{
+let TV66='m',TD66='';
+window.__L66={};
+const ctx66=()=>{try{const cur=today().slice(0,7);
+ if(TAB==='att'&&ATAB==='t')return TV66==='d'?{d:TD66||today()}:{m:(attM&&attM.v)||cur};
+ if(TAB==='cal')return CALD?{d:CALD}:{m:CALM||cur};
+ if(TAB==='pay')return {m:PM||cur};
+}catch(e){}return {d:today()}};
+const _lt66=loadTch;
+loadTch=async function(){const r=await _lt66.apply(this,arguments);
+ try{
+  if(!ME||ME.role!=='owner')return r;
+  const q=await getDocs(collection(fs,'users')),by={};
+  q.forEach(d=>{const x=d.data();if(x.role!=='teacher')return;(by[x.phone]=by[x.phone]||[]).push({id:d.id,...x})});
+  const L={},add=[],c=ctx66(),have=new Set(TCH.map(t=>t.phone));
+  for(const ph in by){
+   const g=by[ph].sort((a,b)=>(b.v||1)-(a.v||1));
+   if(g.some(u=>u.active!==false))continue;
+   const left=g.map(u=>u.leftAt).filter(Boolean).sort().pop();if(!left)continue;
+   g.forEach(u=>{L[u.id]=left});
+   if(g.some(u=>u.purged)||have.has(ph))continue;
+   const pk=k=>{for(const u of g)if(u[k])return u[k];return ''},doj=pk('doj');
+   if(doj&&((c.d&&doj>c.d)||(c.m&&doj>mEnd(c.m))))continue;
+   if(c.d?left>=c.d:left>=c.m+'-01')add.push({uid:g[0].id,name:g[0].name||'',phone:ph,photo:pk('photo'),doj,cf:pk('cf'),ct:pk('ct')});
+  }
+  window.__L66=L;
+  if(add.length){TCH=TCH.concat(add);TCH.sort((a,b)=>a.name.localeCompare(b.name))}
+ }catch(e){}
+ return r};
+const _pc66=payCalc;
+payCalc=function(t,m){
+ const r=_pc66(t,m);
+ try{
+  const Lf=(window.__L66||{})[t&&t.uid];if(!Lf||Lf>=mEnd(m)||Lf<m+'-01')return r;
+  const sal=r.sal,wd=wdays(m),up=mEnd(m)<today()?mEnd(m):today(),doj=t.doj&&t.doj>m+'-01'?t.doj:'';
+  const past=wd.filter(d=>d<=up&&d<=Lf&&(!doj||d>=doj));
+  const pres=new Set(SATM.filter(x=>x.uid===t.uid&&x.date.startsWith(m)).map(x=>x.date));
+  const lvd={};LV.filter(l=>l.uid===t.uid&&l.status==='approved'&&l.date.startsWith(m)).forEach(l=>lvd[l.date]=l.type);
+  const present=past.filter(d=>pres.has(d)).length,pl=past.filter(d=>!pres.has(d)&&lvd[d]==='paid').length,ul=past.filter(d=>!pres.has(d)&&lvd[d]==='unpaid').length,ua=past.filter(d=>!pres.has(d)&&!lvd[d]).length;
+  const pre=doj?wd.filter(d=>d<doj).length:0,post=wd.filter(d=>d>Lf).length;
+  const daily=r.div?sal/r.div:0,dedU=Math.round(daily*ul),dedA=Math.round(daily*ua),dedP=wd.length?Math.round(sal*(pre+post)/wd.length):0,ded=Math.min(sal,dedU+dedA+dedP);
+  return {...r,present,pl,ul,ua,dedU,dedA,pre,post,ded,pay:Math.max(0,Math.round(sal-ded)),rows:past.map(d=>({d,e:SATM.find(x=>x.uid===t.uid&&x.date===d),st:pres.has(d)?'P':lvd[d]==='paid'?'PL':lvd[d]==='unpaid'?'UL':'A'}))};
+ }catch(e){return r}
+};
+setTimeout(function w(n){const Y=window.YX;
+ if(!Y||!Y.tchV||!Y.tchD){if((n||0)<40)setTimeout(()=>w((n||0)+1),500);return}
+ const a=Y.tchV,b=Y.tchD;
+ Y.tchV=function(k){TV66=k;return a.apply(this,arguments)};
+ Y.tchD=function(x){TD66=x;return b.apply(this,arguments)};
+},1500);
 }
 
 /* ===== Stage 22: push notifications ===== */
