@@ -3527,6 +3527,8 @@ const css=document.createElement('style');
 css.textContent='.cd.gv{position:relative;box-shadow:inset 0 0 0 2px #7a3fc4;background:#f1e8ff!important}.cd.gv.ho{background:#e3d0ff!important}.cd.gv::after{content:"\\1F3DB";font-size:9px;position:absolute;top:1px;right:2px}';
 document.head.appendChild(css);
 let GVD='';
+const closeM=()=>{const m=document.getElementById('eam');if(m)m.remove()};
+const modal=html=>{closeM();const m=document.createElement('div');m.id='eam';m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,25,50,.55);display:flex;align-items:center;justify-content:center;padding:16px';m.innerHTML='<div style="background:#fff;color:#1a2540;border-radius:16px;max-width:380px;width:100%;max-height:92vh;overflow:auto;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)">'+html+'</div>';document.body.appendChild(m)};
 const audSel=id=>'<select id="'+id+'" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:8px"><option value="all">'+T('All (Parents + Teachers)','அனைவருக்கும் (பெற்றோர் + ஆசிரியர்)')+'</option><option value="parents">'+T('Parents only','பெற்றோருக்கு மட்டும்')+'</option><option value="teachers">'+T('Teachers only','ஆசிரியருக்கு மட்டும்')+'</option></select>';
 const defMsg=(d,kind)=>{const g=GV[d],ds=fmtD(d);
  if(kind==='work')return '📅 '+ds+' — '+g[1]+' (அரசு விடுமுறை). ஆனால் அன்று நமது Y Axis Tuition Centre வழக்கம்போல் இயங்கும் (வேலை நாள்). / Govt holiday ('+g[0]+'), but our centre will be OPEN as usual.';
