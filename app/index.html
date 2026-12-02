@@ -3516,6 +3516,84 @@ setTimeout(()=>{window.YX.pushOn=async()=>{const b=document.querySelector('#pnb 
 }
 /* Stage 69: guard against double-press on New PIN (wraps window.YX.eaPin; eaPin itself untouched) */
 setTimeout(()=>{try{const _ep=window.YX.eaPin;if(!_ep||_ep.__g69)return;let _eb=false;const g=async function(){if(_eb)return;_eb=true;const _ph=arguments[0],_rl=arguments[1];try{const _r=await _ep.apply(this,arguments);try{if(_rl!=='owner'&&_ph){const _s=await _getDocs(query(collection(fs,'users'),where('phone','==',String(_ph))));const _l=_s.docs.filter(d=>d.data().role!=='owner');let _m=0;_l.forEach(d=>{_m=Math.max(_m,d.data().v||1)});for(const d of _l){const x=d.data();if((x.v||1)<_m&&x.active)await updateDoc(doc(fs,'users',d.id),{active:false})}}}catch(e){}return _r}finally{setTimeout(()=>{_eb=false},8000)}};g.__g69=1;window.YX.eaPin=g}catch(e){}},600);
+/* ===== Stage 70: Tamil Nadu Govt holiday mirror on calendar (owner) + audience (All/Parents/Teachers) for notices ===== */
+{
+const L=[
+['2026-01-01',"New Year's Day",'ஆங்கிலப் புத்தாண்டு'],['2026-01-15','Pongal','பொங்கல்'],['2026-01-16','Thiruvalluvar Day','திருவள்ளுவர் தினம்'],['2026-01-17','Uzhavar Thirunal','உழவர் திருநாள்'],['2026-01-26','Republic Day','குடியரசு தினம்'],['2026-02-01','Thai Poosam','தைப்பூசம்'],['2026-03-19',"Telugu New Year's Day",'தெலுங்கு வருடப் பிறப்பு'],['2026-03-21','Ramzan (Id-ul-Fitr)','ரம்ஜான்'],['2026-03-31','Mahavir Jayanti','மகாவீர் ஜெயந்தி'],['2026-04-03','Good Friday','புனித வெள்ளி'],['2026-04-14',"Tamil New Year / Dr B.R. Ambedkar's Birthday",'தமிழ்ப் புத்தாண்டு / அம்பேத்கர் பிறந்தநாள்'],['2026-05-01','May Day','மே தினம்'],['2026-05-28','Bakrid (Id-ul-Zuha)','பக்ரீத்'],['2026-06-26','Muharram','முஹர்ரம்'],['2026-08-15','Independence Day','சுதந்திர தினம்'],['2026-08-26','Milad-un-Nabi','மிலாது நபி'],['2026-09-04','Krishna Jayanthi','கிருஷ்ண ஜெயந்தி'],['2026-09-14','Vinayakar Chathurthi','விநாயகர் சதுர்த்தி'],['2026-10-02','Gandhi Jayanti','காந்தி ஜெயந்தி'],['2026-10-19','Ayudha Pooja','ஆயுத பூஜை'],['2026-10-20','Vijaya Dasami','விஜயதசமி'],['2026-11-08','Deepavali','தீபாவளி'],['2026-12-25','Christmas','கிறிஸ்துமஸ்'],
+['2027-01-01',"New Year's Day",'ஆங்கிலப் புத்தாண்டு'],['2027-01-15','Pongal','பொங்கல்'],['2027-01-16','Thiruvalluvar Day','திருவள்ளுவர் தினம்'],['2027-01-17','Uzhavar Thirunal','உழவர் திருநாள்'],['2027-01-22','Thai Poosam','தைப்பூசம்'],['2027-01-26','Republic Day','குடியரசு தினம்'],['2027-03-10','Eid-ul-Fitr (Ramzan)','ரம்ஜான்'],['2027-03-26','Good Friday','புனித வெள்ளி'],['2027-04-07',"Telugu New Year's Day",'தெலுங்கு வருடப் பிறப்பு'],['2027-04-14',"Tamil New Year / Dr B.R. Ambedkar's Birthday",'தமிழ்ப் புத்தாண்டு / அம்பேத்கர் பிறந்தநாள்'],['2027-04-19','Mahavir Jayanti','மகாவீர் ஜெயந்தி'],['2027-05-01','May Day','மே தினம்'],['2027-05-17','Bakrid','பக்ரீத்'],['2027-06-15','Muharram','முஹர்ரம்'],['2027-08-15','Independence Day / Milad-un-Nabi','சுதந்திர தினம் / மிலாது நபி'],['2027-08-25','Krishna Jayanthi','கிருஷ்ண ஜெயந்தி'],['2027-09-04','Vinayakar Chathurthi','விநாயகர் சதுர்த்தி'],['2027-10-02','Gandhi Jayanti','காந்தி ஜெயந்தி'],['2027-10-08','Ayudha Pooja','ஆயுத பூஜை'],['2027-10-09','Vijaya Dasami','விஜயதசமி'],['2027-10-28','Deepavali','தீபாவளி'],['2027-12-25','Christmas','கிறிஸ்துமஸ்']];
+const GV={};L.forEach(x=>{GV[x[0]]=[x[1],x[2]]});
+const gn=d=>T(GV[d][0],GV[d][1]);
+const css=document.createElement('style');
+css.textContent='.cd.gv{position:relative;box-shadow:inset 0 0 0 2px #7a3fc4;background:#f1e8ff!important}.cd.gv.ho{background:#e3d0ff!important}.cd.gv::after{content:"\\1F3DB";font-size:9px;position:absolute;top:1px;right:2px}';
+document.head.appendChild(css);
+let GVD='';
+const audSel=id=>'<select id="'+id+'" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:8px"><option value="all">'+T('All (Parents + Teachers)','அனைவருக்கும் (பெற்றோர் + ஆசிரியர்)')+'</option><option value="parents">'+T('Parents only','பெற்றோருக்கு மட்டும்')+'</option><option value="teachers">'+T('Teachers only','ஆசிரியருக்கு மட்டும்')+'</option></select>';
+const defMsg=(d,kind)=>{const g=GV[d],ds=fmtD(d);
+ if(kind==='work')return '📅 '+ds+' — '+g[1]+' (அரசு விடுமுறை). ஆனால் அன்று நமது Y Axis Tuition Centre வழக்கம்போல் இயங்கும் (வேலை நாள்). / Govt holiday ('+g[0]+'), but our centre will be OPEN as usual.';
+ return '📅 '+ds+' — '+g[1]+' (அரசு விடுமுறை). அன்று Y Axis Tuition Centre-க்கும் விடுமுறை. / Holiday ('+g[0]+'): our centre will be CLOSED.'};
+const gvOpen=d=>{
+ const g=GV[d];if(!g||!ME||ME.role!=='owner')return;GVD=d;const ho=HOL.find(x=>x.date===d);
+ modal('<div style="font-weight:700;font-size:16px">🏛 '+fmtD(d)+'</div><div style="font-weight:700;margin:4px 0">'+esc(gn(d))+'</div><div class="mut">'+T('Declared a public holiday by the Tamil Nadu Government.','தமிழ்நாடு அரசு பொது விடுமுறையாக அறிவித்துள்ளது.')+'</div><div style="margin:8px 0">'+(ho?'<span class="tag off">'+T('Our centre: Holiday','நம் மையம்: விடுமுறை')+'</span>':'<span class="tag ok">'+T('Our centre: Working day (not yet declared a holiday)','நம் மையம்: வேலை நாள் (இன்னும் விடுமுறை அறிவிக்கவில்லை)')+'</span>')+'</div><label>'+T('Message (you can edit)','செய்தி (மாற்றலாம்)')+'</label><textarea id="gvm" rows="4" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:8px">'+esc(defMsg(d,'hol'))+'</textarea><label>'+T('Send to','யாருக்கு அனுப்ப')+'</label>'+audSel('gvu')+'<div id="gvr"></div><button class="btn" style="width:100%;margin-top:4px" onclick="window.YX.gvSend(\'hol\')">🎉 '+T('Declare holiday & send','நமக்கும் விடுமுறை அறிவி & அனுப்பு')+'</button><button class="btn gr" style="width:100%;margin-top:8px" onclick="window.YX.gvSend(\'work\')">📌 '+T('Working day (we are open) & send','வேலை நாள் (நாம் இயங்குவோம்) & அனுப்பு')+'</button><button class="btn gr" style="width:100%;margin-top:8px" onclick="window.YX.gvSend(\'msg\')">📣 '+T('Send message only','செய்தி மட்டும் அனுப்பு')+'</button><button class="btn gr" style="width:100%;margin-top:8px" onclick="window.YX.eaClose()">'+T('Close','மூடு')+'</button>');
+};
+const gvSend=async kind=>{
+ const d=GVD,g=GV[d],r=$('gvr'),msg=$('gvm')?$('gvm').value.trim():'',aud=$('gvu')?$('gvu').value:'all';
+ if(!d||!msg){if(r)r.innerHTML='<div class="msg err">'+T('Enter a message.','செய்தியை உள்ளிடவும்.')+'</div>';return}
+ try{
+  const ho=HOL.find(x=>x.date===d);
+  if(kind==='hol'&&!ho)await setDoc(doc(fs,'holidays',d),{date:d,name:g[1]});
+  if(kind==='work'&&ho)await deleteDoc(doc(fs,'holidays',d));
+  const title=(kind==='hol'?'விடுமுறை: ':kind==='work'?'வேலை நாள்: ':'அறிவிப்பு: ')+g[1];
+  await setDoc(doc(collection(fs,'notices')),{title,body:msg,date:today(),by:ME.name,aud,at:serverTimestamp()});
+  const s=await getDocs(collection(fs,'users')),ph=[];
+  s.forEach(x=>{const u=x.data();if(u.active===false)return;if((aud==='all'&&(u.role==='parent'||u.role==='teacher'))||(aud==='parents'&&u.role==='parent')||(aud==='teachers'&&u.role==='teacher'))ph.push(u.phone)});
+  try{await window.__notify(ph,'Y Axis – '+title,msg.slice(0,140))}catch(e){}
+  await loadHol();closeM();CALM=d.slice(0,7);CALD=d;V.cal();
+ }catch(e){if(r)r.innerHTML='<div class="msg err">'+esc(errText(e))+'</div>'}
+};
+const gvGo=d=>{CALM=d.slice(0,7);CALD=d;V.cal();setTimeout(()=>gvOpen(d),400)};
+const _c70=V.cal;
+V.cal=async function(){
+ await _c70.apply(this,arguments);
+ try{
+  if(!ME||ME.role!=='owner')return;
+  document.querySelectorAll('#v .cg button.cd').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/calD\('([^']+)'\)/);if(m&&GV[m[1]])b.classList.add('gv')});
+  const cg=document.querySelector('#v .cg');
+  if(cg&&!document.getElementById('gvl'))cg.parentElement.insertAdjacentHTML('beforeend','<p id="gvl" class="mut">🏛 <span style="background:#f1e8ff;border:2px solid #7a3fc4;padding:0 8px;border-radius:4px">&nbsp;</span> '+T('Tamil Nadu Govt holiday — tap the date for the reason and to inform everyone','தமிழ்நாடு அரசு விடுமுறை — தேதியைத் தொட்டால் காரணம் தெரியும்; அனைவருக்கும் அறிவிக்கலாம்')+'</p>');
+  const m=CALM||today().slice(0,7),y=m.slice(0,4),ks=Object.keys(GV).filter(k=>k.startsWith(y)).sort();
+  if(ks.length&&!document.getElementById('gvc'))$('v').insertAdjacentHTML('beforeend','<div class="card" id="gvc"><h2>🏛 '+T('Tamil Nadu Govt holidays','தமிழ்நாடு அரசு விடுமுறைகள்')+' '+y+' ('+ks.length+')</h2>'+ks.map(k=>'<div class="row" style="cursor:pointer" onclick="window.YX.gvGo(\''+k+'\')"><b>'+fmtD(k)+'<br><span class="mut">'+esc(gn(k))+'</span></b>'+(HOL.find(x=>x.date===k)?'<span class="tag off">'+T('Our holiday','நம் விடுமுறை')+'</span>':'<span class="tag">'+T('Govt','அரசு')+'</span>')+'</div>').join('')+'<p class="mut">'+T('Dates follow the official Tamil Nadu Government holiday list. Moon-based dates (Ramzan, Bakrid, Muharram, Milad-un-Nabi) may shift by a day.','தேதிகள் தமிழ்நாடு அரசின் அதிகாரப்பூர்வ விடுமுறைப் பட்டியலின்படி. பிறை சார்ந்த நாட்கள் (ரம்ஜான், பக்ரீத், முஹர்ரம், மிலாது நபி) ஒரு நாள் மாறலாம்.')+'</p></div>');
+ }catch(e){}
+};
+const _ln70=loadNot;
+loadNot=async function(){
+ await _ln70.apply(this,arguments);
+ try{if(ME&&ME.role!=='owner'){const need=ME.role==='parent'?'parents':ME.role==='teacher'?'teachers':'';NOT=NOT.filter(n=>!n.aud||n.aud==='all'||n.aud===need)}}catch(e){}
+};
+const _nv70=V.nt;
+V.nt=async function(){
+ await _nv70.apply(this,arguments);
+ try{if(ME&&ME.role==='owner'){const b=$('nb');if(b&&!$('nau'))b.insertAdjacentHTML('afterend','<label>'+T('Send to','யாருக்கு அனுப்ப')+'</label>'+audSel('nau'))}}catch(e){}
+};
+setTimeout(()=>{try{
+ const od=window.YX.calD;
+ window.YX.calD=function(d){const r=od.apply(this,arguments);if(ME&&ME.role==='owner'&&GV[d])setTimeout(()=>gvOpen(d),350);return r};
+ const oa=window.YX.addNt;
+ window.YX.addNt=async function(){
+  const sel=$('nau'),aud=sel?sel.value:'all';
+  if(!sel||aud==='all')return oa.apply(this,arguments);
+  const hd=$('nt')&&$('nt').closest('.card')&&$('nt').closest('.card').querySelector('h2');
+  if(hd&&/Edit|திருத்து/.test(hd.textContent))return m2(T('To change who receives a notice, post a new notice.','யாருக்குச் செல்ல வேண்டும் என்பதை மாற்ற புதிய அறிவிப்பை வெளியிடவும்.'));
+  const title=$('nt').value.trim(),body=$('nb').value.trim();if(!title)return m2(T('Enter a title.','தலைப்பை உள்ளிடவும்.'));
+  try{
+   await setDoc(doc(collection(fs,'notices')),{title,body,date:today(),by:ME.name,aud,at:serverTimestamp()});
+   const s=await getDocs(collection(fs,'users')),ph=[];
+   s.forEach(x=>{const u=x.data();if(u.active!==false&&u.role===(aud==='parents'?'parent':'teacher'))ph.push(u.phone)});
+   try{await window.__notify(ph,'Y Axis – அறிவிப்பு',title)}catch(e){}
+   await V[TAB]();
+  }catch(e){m2(errText(e))}
+ };
+ Object.assign(window.YX,{gvSend,gvGo});
+}catch(e){}},900);
+}
 onAuthStateChanged(auth,async u=>{CK();if(busy)return;ME=null;route()});
 </script><div style="position:fixed;left:0;bottom:0;z-index:99999;background:#d64545;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-top-right-radius:6px;pointer-events:none">STAGING</div>
 </body></html>
