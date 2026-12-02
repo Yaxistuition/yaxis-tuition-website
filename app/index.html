@@ -3492,10 +3492,10 @@ stOut2=async function(list){const b={};list.forEach(s=>{b[s.id]=JSON.stringify(A
  try{grp(list.filter(s=>s.active!==false&&ATT[s.id]&&JSON.stringify(ATT[s.id])!==b[s.id]).map(s=>()=>{const a=ATT[s.id];return notify([s.parentPhone],'Y Axis – வருகை',window.__gm(s,a.st==='A'?'A':'out',a.out))}))}catch(e){}};
 const _mp=mpub;
 mpub=async function(){const a=(MGV[MGK[MCUR]]||[]).slice();await _mp.apply(this,arguments);
- try{if(TAB!=='home'||!a.length)return;const seen=new Set(),L=[];for(const x of a){const s=STU.find(z=>z.id===x.sid);if(!s||seen.has(s.id))continue;seen.add(s.id);L.push(()=>notify([x.parentPhone||s.parentPhone],'Y Axis – மதிப்பெண்கள்',s.name+' — புதிய மதிப்பெண் அறிக்கை வெளியிடப்பட்டது. ஆப்பில் பார்க்கவும்.'))}grp(L)}catch(e){}};
+ try{return;if(TAB!=='home'||!a.length)return;const seen=new Set(),L=[];for(const x of a){const s=STU.find(z=>z.id===x.sid);if(!s||seen.has(s.id))continue;seen.add(s.id);L.push(()=>notify([x.parentPhone||s.parentPhone],'Y Axis – மதிப்பெண்கள்',s.name+' — புதிய மதிப்பெண் அறிக்கை வெளியிடப்பட்டது. ஆப்பில் பார்க்கவும்.'))}grp(L)}catch(e){}};
 const _pst=pgSaveTests;
 pgSaveTests=async function(){const sn=(STU.find(x=>x.id===PG.sid)||{}).name||'';await _pst.apply(this,arguments);
- try{const e=$('m2');if(ME.role==='teacher'&&!(e&&e.textContent.trim()))notify([OWNER_PHONE],'Y Axis – ஒப்புதல்',ME.name+' — '+sn+' மதிப்பெண்களைச் சேமித்தார். ஒப்புதலுக்குப் பார்க்கவும்.')}catch(e){}};
+ try{return;const e=$('m2');if(ME.role==='teacher'&&!(e&&e.textContent.trim()))notify([OWNER_PHONE],'Y Axis – ஒப்புதல்',ME.name+' — '+sn+' மதிப்பெண்களைச் சேமித்தார். ஒப்புதலுக்குப் பார்க்கவும்.')}catch(e){}};
 const _rl=reqLeave;
 reqLeave=async function(){const n=LV.length,d=gv('lv_d');await _rl.apply(this,arguments);try{if(LV.length>n)notify([OWNER_PHONE],'Y Axis – விடுப்பு',ME.name+' விடுப்புக் கோரிக்கை — '+d)}catch(e){}};
 const _la=lvAct2;
