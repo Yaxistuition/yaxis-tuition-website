@@ -100,7 +100,7 @@ header .hdr{display:flex;align-items:center;gap:8px}header .av{display:inline-fl
 .mchips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}.mchips button{border:0;background:#e3e8f3;color:var(--pri);padding:9px 4px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;width:auto;margin:0;box-shadow:none}.mchips button.on{background:var(--pri);color:#fff}
 .ring{width:132px;height:132px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}.ring>div{width:96px;height:96px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--pri)}.ring small{font-size:11px;font-weight:600;color:var(--mut)}
 .rcap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.pill{display:inline-block;background:#ffe3e3;color:#d64545;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;margin:2px 3px 2px 0}
-.ag{overflow:auto;max-height:70vh}.ag table{border-collapse:collapse;font-size:11.5px;width:max-content;min-width:100%}.ag td,.ag th{border:1px solid #edf0f7;padding:3px 5px;text-align:center;min-width:24px}.ag th{background:#eef2fa;color:#5d6985;position:sticky;top:0}.ag .n{text-align:left;position:sticky;left:0;background:#fff;min-width:110px;white-space:nowrap;font-weight:600}.ag th.n{background:#eef2fa;z-index:2}.ag .cl td{background:#e3f6e4;color:#1B8F1E;font-weight:700;text-align:left}.ag td.P{color:#1B8F1E;background:#f1fbf1}.ag td.A{color:#d64545;background:#ffeeee;font-weight:700}.ag td.H{color:#b86a10;background:#fff6e5}
+.ag{overflow:auto;max-height:70vh}.ag table{border-collapse:collapse;font-size:11.5px;width:max-content;min-width:100%}.ag td,.ag th{border:1px solid #edf0f7;padding:3px 5px;text-align:center;min-width:24px}.ag th{background:#eef2fa;color:#5d6985;position:sticky;top:0}.ag .n{text-align:left;position:sticky;left:0;background:#fff;min-width:110px;white-space:nowrap;font-weight:600}.ag th.n{background:#eef2fa;z-index:2}.ag .cl td{background:#e3f6e4;color:#1B8F1E;font-weight:700;text-align:left}.ag td.P{color:#1B8F1E;background:#f1fbf1}.ag td.A{color:#d64545;background:#ffeeee;font-weight:700}.ag td.H{color:#b86a10;background:#fff6e5}td.R{color:#6b3fc4;background:#efe9ff;font-weight:700}
 .av2{width:40px;height:40px;border-radius:50%;background:#12306B;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;font-size:17px}
 .sc2{background:#fff;border:1px solid #e6eaf3;border-radius:16px;padding:12px;margin-bottom:8px}.sc2 .t1{display:flex;align-items:center;gap:10px}.sc2 .t1 b{display:block}.sc2 .t2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
 .sc2 button{width:auto;margin:0;border:0;border-radius:9px;padding:7px 11px;font-size:12.5px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit;box-shadow:none}.sc2 .gb{background:#1B8F1E}.sc2 .rb{background:#d64545}.sc2 .ob{background:var(--pri)}
@@ -900,12 +900,13 @@ async function attRep(){
  await loadStu();await loadAtt(today());await loadHol();
  const cur=today().slice(0,7),m=attM.v||(attM.v=cur);
  const act=STU.filter(s=>s.active!==false).sort((a,b)=>CLASSES.indexOf(a.cls)-CLASSES.indexOf(b.cls)||(a.name||'').localeCompare(b.name||''));
+ const actG=STU.filter(s=>s.active!==false||(s.leftAt&&s.leftAt>m+'-01'&&!s.purged)).sort((a,b)=>CLASSES.indexOf(a.cls)-CLASSES.indexOf(b.cls)||(a.name||'').localeCompare(b.name||''));
  const pr=act.filter(s=>ATT[s.id]&&ATT[s.id].st==='P').length,ab=act.length-pr,pct=act.length?Math.round(pr*100/act.length):0;
  const A={};try{const q=await getDocs(query(collection(fs,'att'),where('date','>=',m+'-01'),where('date','<=',m+'-31')));q.forEach(d=>{const x=d.data();A[x.sid+'|'+x.date]=x.st})}catch(e){}
  const n=dim(m),td=today(),hs=new Set(HOL.map(x=>x.date));
- const cell=(s,i)=>{const d=m+'-'+pad(i);if(d>td)return ['',''];const v=A[s.id+'|'+d];return v==='P'?['P','P']:v==='A'?['A','A']:hs.has(d)?['H','H']:['','']};
+ const cell=(s,i)=>{const d=m+'-'+pad(i);if(s.leftAt&&d>=s.leftAt&&(s._a0===false||s.active===false))return ['R','R'];if(d>td)return ['',''];{const j0=String(joinD(s)||''),j1=j0.length===7?j0+'-01':j0;if(j1&&d<j1)return ['–',''];}const v=A[s.id+'|'+d];return v==='P'?['P','P']:v==='A'?['A','A']:hs.has(d)?['H','H']:['','']};
  let body='',last='',rows=[['Student','Class'].concat(Array.from({length:n},(_,i)=>i+1),['Present','Absent'])];
- act.forEach(s=>{
+ actG.forEach(s=>{
   if(s.cls!==last){last=s.cls;body+=`<tr class="cl"><td colspan="${n+1}">${T('CLASS','வகுப்பு')} ${esc(s.cls)}</td></tr>`}
   let p=0,a=0,r=[s.name,s.cls],tds='';
   for(let i=1;i<=n;i++){const c=cell(s,i);if(c[0]==='P')p++;if(c[0]==='A')a++;tds+=`<td class="${c[1]}">${c[0]}</td>`;r.push(c[0])}
@@ -1384,12 +1385,28 @@ function tabProg(s){
  h+=stCard(s)+`<div class="card"><div class="chd">${esc(P.label)}</div><p class="mut" style="margin-top:-6px">${fdy(P.from)} – ${fdy(P.to)}</p>${sumH([P.overall==null?'—':rnd(P.overall)+'%',T('Average marks','சராசரி மதிப்பெண்'),barC(P.overall)],[a.pct==null?'—':a.pct+'%',T('Attendance','வருகை')],[P.tests.length,T('Tests','தேர்வுகள்')])}</div>
  <div class="card"><b>${T('Subject-wise graph','பாடவாரி வரைபடம்')}</b>${barsH(P.subs)}`;
  if(PG.pm==='all'){const R=monthlyS(P.from,P.to);if(R.series.length&&R.labels.length>1)h+=`<div style="margin-top:12px"><b>${T('Month-by-month trend','மாதவாரி போக்கு')}</b>${chartH(R.labels,R.series)}${trendH(R.labels,R.series)}</div>`}
+ if(PG.pm==='all')h+=ovrH(s,P);
  h+=`</div><div class="card" style="border-left:4px solid #2a5bd7"><b>${T('Summary (automatic, from marks & attendance)','சுருக்கம் (மதிப்பெண் & வருகையிலிருந்து தானாக)')}</b><p style="margin:6px 0 0">${esc(autoNote(s,P,PG.pm))}</p></div>
  <div class="card rmd" style="border-left:4px solid #f2a900"><b>${T("Teacher's remark",'ஆசிரியர் ரிமார்க்')}</b><p style="margin:6px 0 0">${rk&&rk.t?esc(rk.t)+`<br><small class="mut">— ${esc(rk.by||'')}</small>`:`<span class="mut">${T('No remark yet.','இன்னும் ரிமார்க் இல்லை.')}</span>`}</p></div>`;
  if(!par)h+=`<div class="card"><b>${T("Teacher's remark",'ஆசிரியர் ரிமார்க்')}</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${RPH.map((x,i)=>`<button class="btn sm gr" style="font-size:12px" onclick="window.YX.pgRmAdd(${i})">${esc(x[L==='ta'?1:0])}</button>`).join('')}</div><textarea id="rm_t" rows="3">${rk?esc(rk.t||''):''}</textarea><button class="btn" style="background:#1B8F1E" onclick="window.YX.pgRmSave()">${T('Save remark','ரிமார்க் சேமி')}</button></div>`;
  if(!par)h=h.replace(/<div class="card rmd"[\s\S]*?<\/p><\/div>/,'');
  return h+`<button class="btn" style="background:#1B8F1E" onclick="window.YX.pgPdf()">📄 ${T('Report in PDF','PDF அறிக்கை')}</button>`;
 }
+/* Stage 71: overall (since joining) progress graph + month-wise marks */
+const kidSvg=(pc,gl)=>{const H=Math.round(28+pc*1.05),hp=pc>=75?1:pc>=50?2:3,sk='#f5c9a0',nv='#1B3F8F';let m,eb='',ex='',arm;
+ if(hp===1){m='<path d="M19 27 Q25 35 31 27 Z" fill="#fff" stroke="#8a4b2d" stroke-width="1"/>';ex='<circle cx="17.5" cy="26" r="2" fill="#ff9aa8" opacity=".7"/><circle cx="32.5" cy="26" r="2" fill="#ff9aa8" opacity=".7"/>';arm='<rect x="37" y="30" width="6" height="22" rx="3" fill="'+sk+'" transform="rotate(-150 40 36)"/><polygon points="45,6 46.6,10.6 51.5,10.8 47.6,13.8 49,18.5 45,15.8 41,18.5 42.4,13.8 38.5,10.8 43.4,10.6" fill="#ffc400" stroke="#e09b00" stroke-width=".6"/>'}
+ else if(hp===2){m='<path d="M20 28 Q25 32 30 28" fill="none" stroke="#8a4b2d" stroke-width="1.4" stroke-linecap="round"/>';arm='<rect x="36" y="36" width="6" height="22" rx="3" fill="'+sk+'"/>'}
+ else{m='<path d="M20.5 31 Q25 26.5 29.5 31" fill="none" stroke="#8a4b2d" stroke-width="1.4" stroke-linecap="round"/>';eb='<path d="M15.5 17.5 L21 19" stroke="#2b2230" stroke-width="1.2"/><path d="M34.5 17.5 L29 19" stroke="#2b2230" stroke-width="1.2"/>';ex='<path d="M31.5 25 q2 3.2 0 4.4 q-2-1.2 0-4.4z" fill="#6ab7ff"/>';arm='<rect x="36" y="36" width="6" height="22" rx="3" fill="'+sk+'"/>'}
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 100" width="'+Math.round(H*0.54)+'" height="'+H+'" style="display:block;margin:0 auto;width:'+Math.round(H*0.54)+'px;height:'+H+'px;max-width:none;overflow:visible"><rect x="8" y="36" width="6" height="22" rx="3" fill="'+sk+'"/>'+arm+'<rect x="14" y="34" width="22" height="30" rx="5" fill="#fff" stroke="#c9d3ea"/><path d="M25 35 L21.5 40 L25 54 L28.5 40Z" fill="'+nv+'"/>'+(gl?'<path d="M15 62 L35 62 L40 82 L10 82Z" fill="'+nv+'"/>':'<rect x="15" y="62" width="20" height="18" rx="3" fill="'+nv+'"/>')+'<rect x="17" y="'+(gl?82:78)+'" width="6" height="'+(gl?10:14)+'" fill="'+sk+'"/><rect x="27" y="'+(gl?82:78)+'" width="6" height="'+(gl?10:14)+'" fill="'+sk+'"/><ellipse cx="20" cy="94" rx="5.5" ry="3" fill="#333"/><ellipse cx="30" cy="94" rx="5.5" ry="3" fill="#333"/>'+(gl?'<ellipse cx="11" cy="28" rx="4.2" ry="10" fill="#2b2230"/><ellipse cx="39" cy="28" rx="4.2" ry="10" fill="#2b2230"/>':'')+'<circle cx="25" cy="22" r="12" fill="'+sk+'"/><path d="M13 21 Q12 6 25 6 Q38 6 37 21 Q31 12 25 13.5 Q19 12 13 21Z" fill="#2b2230"/>'+(gl?'<circle cx="12.5" cy="15" r="2.6" fill="#e5457a"/><circle cx="37.5" cy="15" r="2.6" fill="#e5457a"/>':'')+'<circle cx="20.5" cy="22" r="1.7" fill="#222"/><circle cx="29.5" cy="22" r="1.7" fill="#222"/>'+eb+ex+m+'</svg>'};
+const cartH=(R,gl)=>'<div style="overflow-x:auto;margin:8px 0 4px"><div style="display:flex;align-items:flex-end;gap:6px;min-width:'+(R.length*56)+'px;border-bottom:3px solid #7bc67e;padding:6px 4px 0;background:linear-gradient(#eaf4ff,#fff)">'+R.map(x=>'<div style="flex:1;min-width:50px;text-align:center"><div style="font-size:12px;font-weight:800;color:'+(x.pc>=75?'#1B8F1E':x.pc>=50?'#b7791f':'#d64545')+'">'+x.pc+'%</div>'+kidSvg(x.pc,gl)+'<div style="font-size:10px;color:#667394;padding:3px 0">'+mLab(x.k).replace(/ 20(\d\d)$/,' $1')+'</div></div>').join('')+'</div></div>';
+const cartG=L=>'<div style="overflow-x:auto;margin:8px 0 4px"><div style="display:flex;align-items:flex-end;gap:6px;min-width:'+(L.length*56)+'px;border-bottom:3px solid #7bc67e;padding:6px 4px 0;background:linear-gradient(#eaf4ff,#fff)">'+L.map(x=>'<div style="flex:1;min-width:50px;text-align:center"><div style="font-size:12px;font-weight:800;color:'+(x.pc>=75?'#1B8F1E':x.pc>=50?'#b7791f':'#d64545')+'">'+x.pc+'%</div>'+kidSvg(x.pc)+'<div style="font-size:10px;color:#667394;padding:3px 0;line-height:1.1">'+x.lb+'</div></div>').join('')+'</div></div>';
+/* Stage 71b: PDF fix - SVG drawings become images, progress cards split so pages are not left blank */
+const svgImg=h=>h.replace(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/g,(m,a,b)=>{const vb=(a.match(/viewBox="([^"]+)"/)||[])[1];if(!vb)return m;const q=vb.trim().split(/\s+/).map(Number);const wa=(a.match(/\swidth="(\d+(?:\.\d+)?)"/)||[])[1],ha=(a.match(/\sheight="(\d+(?:\.\d+)?)"/)||[])[1];const W=wa||q[2],H=ha||q[3];const sv='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" width="'+W+'" height="'+H+'">'+b+'</svg>';const st=wa?'display:block;margin:0 auto;width:'+W+'px;height:'+H+'px':'display:block;width:100%;max-width:560px;height:auto';return '<img alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv)+'" style="'+st+'">'});
+{const _o=prHtml;prHtml=function(title,html){html=svgImg(String(html));if(html.indexOf('border-left:4px solid #2a5bd7')>-1){html=html.replace('<div style="margin-top:10px"><b>','</div><div class="card"><div style="margin-top:0"><b>').replace('<div style="margin-top:14px"><b>','</div><div class="card"><div style="margin-top:0"><b>')}html=html.replace(/overflow-x:auto/g,'overflow:visible');return _o.call(this,title,html)}}
+const ovrH=(s,P)=>{try{const f=String(P.from||'').slice(0,7),e=String(P.to||'').slice(0,7),by={};PD.marks.forEach(x=>{if(x.ab||x.m==null||!(x.max>0))return;const k=String(x.date||'').slice(0,7);if(!k||k<f||k>e)return;(by[k]=by[k]||[]).push(x)});const ks=Object.keys(by).sort();if(!ks.length)return '';const R=ks.map(k=>{const l=by[k];return {k:k,pc:rnd(avg(l.map(pcn))),got:l.reduce((a,x)=>a+Number(x.m),0),mx:l.reduce((a,x)=>a+Number(x.max),0)}});const a=R[0].pc,b=R[R.length-1].pc,d=rnd(b-a);const col=d>0?'#1B8F1E':d<0?'#d64545':'#667394';const msg=R.length<2?T('Only one month of marks so far.','இதுவரை ஒரு மாதத்தின் மதிப்பெண் மட்டுமே உள்ளது.'):(d>0?'▲ +':d<0?'▼ ':'= ')+Math.abs(d)+'% '+T('since the first month','முதல் மாதத்திலிருந்து')+' ('+a+'% → '+b+'%)';
+ const bars=R.map(x=>'<div style="flex:1;min-width:0;text-align:center"><div style="font-size:11px;font-weight:700">'+x.pc+'%</div><div style="height:'+Math.max(3,x.pc)+'px;background:'+barC(x.pc)+';border-radius:4px 4px 0 0;margin:2px 3px 0"></div><div style="font-size:10px;color:#667394;margin-top:3px">'+mLab(x.k).replace(/ 20(\d\d)$/,' $1')+'</div></div>').join('');
+ const rows=R.map((x,i)=>{const dd=i?rnd(x.pc-R[i-1].pc):null;return '<tr><td>'+mLab(x.k)+'</td><td>'+x.got+' / '+x.mx+'</td><td>'+x.pc+'%'+(dd==null?'':dd>0?' <span style="color:#1B8F1E">▲'+dd+'</span>':dd<0?' <span style="color:#d64545">▼'+(-dd)+'</span>':'')+'</td></tr>'}).join('');
+ return '<div style="margin-top:14px"><b>'+T('Overall progress since joining','சேர்ந்தது முதல் ஒட்டுமொத்த முன்னேற்றம்')+'</b><p style="margin:6px 0;font-weight:700;color:'+col+'">'+msg+'</p>'+cartH(R,s&&s.gender==='girl')+'<table class="xt" style="margin-top:8px"><tr><th>'+T('Month','மாதம்')+'</th><th>'+T('Marks obtained','பெற்ற மதிப்பெண்')+'</th><th>%</th></tr>'+rows+'</table></div>'}catch(e){return ''}};
 const stCard=s=>`<div class="card"><div style="display:flex;gap:12px;align-items:center">${avt2(s,44)}<div><b>${esc(s.name)}</b><div class="mut">${T('Class','வகுப்பு')} ${esc(s.cls)}${s.school?' · '+esc(s.school):''}</div></div></div></div>`;
 const attC=p=>p==null?'#999':p>=90?'#1B8F1E':p>=75?'#b7791f':'#d64545';
 const wdD=d=>new Date(d+'T12:00:00').toLocaleDateString(L==='ta'?'ta-IN':'en-IN',{weekday:'short',day:'numeric',month:'short'});
@@ -1508,6 +1525,7 @@ function pgPdf(){
  const s=STU.find(x=>x.id===PG.sid),P=pData(s,PG.pm),rk=PD.rm[PG.pm],a=P.att;
  let h=stCard(s)+`<div class="card"><div class="chd">${esc(P.label)}</div><p class="mut">${fdy(P.from)} – ${fdy(P.to)}</p>${sumH([P.overall==null?'—':rnd(P.overall)+'%',T('Average marks','சராசரி மதிப்பெண்'),barC(P.overall)],[a.pct==null?'—':a.pct+'%',T('Attendance','வருகை')],[P.tests.length,T('Tests','தேர்வுகள்')])}</div><div class="card"><b>${T('Subject-wise graph','பாடவாரி வரைபடம்')}</b>${barsH(P.subs)}`;
  if(PG.pm==='all'){const R=monthlyS(P.from,P.to);if(R.series.length&&R.labels.length>1)h+=`<div style="margin-top:10px"><b>${T('Month-by-month trend','மாதவாரி போக்கு')}</b>${chartH(R.labels,R.series)}${trendH(R.labels,R.series)}</div>`}
+ if(PG.pm==='all')h+=ovrH(s,P);
  h+=`</div><div class="card" style="border-left:4px solid #2a5bd7"><b>${T('Summary (automatic, from marks & attendance)','சுருக்கம் (மதிப்பெண் & வருகையிலிருந்து தானாக)')}</b><p style="margin:6px 0 0">${esc(autoNote(s,P,PG.pm))}</p></div><div class="card" style="border-left:4px solid #f2a900"><b>${T("Teacher's remark",'ஆசிரியர் ரிமார்க்')}</b><p style="margin:6px 0 0">${rk&&rk.t?esc(rk.t):'—'}</p></div>`;
  prHtml(s.name+' — '+T('Progress report','முன்னேற்ற அறிக்கை')+' '+P.label,h);
 }
@@ -1579,7 +1597,7 @@ const _hm15=V.home;
 V.home=async()=>{
  if(ME.role!=='parent')return _hm15();
  await loadStu();
- $('v').innerHTML=`<h1 class="pgt">${T('Your children','உங்கள் குழந்தைகள்')}</h1>`+(STU.filter(s=>s.active!==false).map(s=>`<div class="card srow2" onclick="window.YX.pgOpen('${s.id}','day')">${avt2(s,40)}<div style="flex:1"><b>${esc(s.name)}</b><div class="mut">${T('Class','வகுப்பு')} ${esc(s.cls)}${s.school?' · '+esc(s.school):''}</div></div><span style="font-size:22px;color:#8a94ab">›</span></div>`).join('')||`<div class="card mut">${T('No student is linked to your mobile number yet. Please contact the centre.','உங்கள் மொபைல் எண்ணுடன் மாணவர் இணைக்கப்படவில்லை. மையத்தைத் தொடர்புகொள்ளவும்.')}</div>`)+`<p class="mut">${T('View only. Notifications for your children come to this login only.','பார்வைக்கு மட்டும். உங்கள் குழந்தைகளுக்கான அறிவிப்புகள் இந்த உள்நுழைவுக்கே வரும்.')}</p>`;
+ $('v').innerHTML=`<h1 class="pgt">${T('Your children','உங்கள் குழந்தைகள்')}</h1>`+(STU.filter(s=>s.active!==false||(s.leftAt&&String(s.leftAt).slice(0,7)>=today().slice(0,7))).map(s=>`<div class="card srow2" onclick="window.YX.pgOpen('${s.id}','day')">${avt2(s,40)}<div style="flex:1"><b>${esc(s.name)}</b><div class="mut">${T('Class','வகுப்பு')} ${esc(s.cls)}${s.school?' · '+esc(s.school):''}</div></div><span style="font-size:22px;color:#8a94ab">›</span></div>`).join('')||`<div class="card mut">${T('No student is linked to your mobile number yet. Please contact the centre.','உங்கள் மொபைல் எண்ணுடன் மாணவர் இணைக்கப்படவில்லை. மையத்தைத் தொடர்புகொள்ளவும்.')}</div>`)+`<p class="mut">${T('View only. Notifications for your children come to this login only.','பார்வைக்கு மட்டும். உங்கள் குழந்தைகளுக்கான அறிவிப்புகள் இந்த உள்நுழைவுக்கே வரும்.')}</p>`;
 };
 let SRT=null;
 async function srchTch(){if(SRT)return SRT;SRT=[];if(ME.role==='owner'){try{const us=await getDocs(collection(fs,'users'));us.forEach(d=>{const x=d.data();if(x.role==='teacher'&&x.active!==false)SRT.push({uid:d.id,name:x.name||'',phone:x.phone||''})})}catch(e){}}return SRT}
@@ -1814,8 +1832,8 @@ const mm=s=>Math.floor(s/60)+'h '+pad(s%60)+'m';
 const mins=(i,o)=>{if(!i||!o)return 0;const a=i.split(':'),b=o.split(':'),v=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);return v>0?v:0};
 let TV='m',TD='',TGR=null,TDR=null;
 const av=(p,n,s)=>p?`<img src="${p}" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover;flex:none">`:`<span class="av2" style="width:${s}px;height:${s}px;flex:none">${esc((n||'?').trim().charAt(0).toUpperCase())}</span>`;
-document.head.insertAdjacentHTML('beforeend','<style>.ag td.PL{color:#b86a10;background:#fff1d6;font-weight:700}.ag td.UL{color:#555;background:#e6e6ea;font-weight:700}.ag td.s{padding:3px 8px;white-space:nowrap}.ag th.s{padding:3px 8px;white-space:nowrap}.ag td.nl{text-align:left;position:sticky;left:0;background:#fff;min-width:110px;white-space:nowrap;font-weight:700;color:var(--pri);cursor:pointer}</style>');
-const stN=s=>({P:['Present','வந்தார்','ok'],PL:['Paid leave','ஊதிய விடுப்பு','ok'],UL:['Unpaid leave','ஊதியமற்ற விடுப்பு','off'],A:['Absent','வரவில்லை','off'],H:['Holiday','விடுமுறை','']})[s];
+document.head.insertAdjacentHTML('beforeend','<style>.ag td.PL{color:#b86a10;background:#fff1d6;font-weight:700}.ag td.UL{color:#555;background:#e6e6ea;font-weight:700}td.R{color:#6b3fc4;background:#efe9ff;font-weight:700}.ag td.s{padding:3px 8px;white-space:nowrap}.ag th.s{padding:3px 8px;white-space:nowrap}.ag td.nl{text-align:left;position:sticky;left:0;background:#fff;min-width:110px;white-space:nowrap;font-weight:700;color:var(--pri);cursor:pointer}</style>');
+const stN=s=>({P:['Present','வந்தார்','ok'],PL:['Paid leave','ஊதிய விடுப்பு','ok'],UL:['Unpaid leave','ஊதியமற்ற விடுப்பு','off'],A:['Absent','வரவில்லை','off'],H:['Holiday','விடுமுறை',''],R:['Relieved','விடுவிக்கப்பட்டார்','off']})[s];
 async function tchRep(){
  const cur=today().slice(0,7),m=attM.v||(attM.v=cur),td=today();
  await prep(m);
@@ -1831,7 +1849,7 @@ async function tchRep(){
   $('v').innerHTML=top+`<div class="card"><label>${T('Date','தேதி')}</label><input type="date" value="${D}" max="${td}" onchange="window.YX.tchD(this.value)">${ho?`<p class="mut">🎉 ${esc(ho.name)}</p>`:''}
   <h3 style="margin:12px 0 6px">${fmtD(D)}</h3>
   <div style="overflow-x:auto"><table class="xt" style="width:100%"><tr><th>${T('Teacher','ஆசிரியர்')}</th><th>${T('Status','நிலை')}</th><th>${T('In','வருகை')}</th><th>${T('Out','புறப்பாடு')}</th><th>${T('Hours','மணி')}</th></tr>${(()=>{const dr=[['Teacher','Status','In','Out','Hours']];const h=TCH.map(t=>{const r=R.find(x=>x.uid===t.uid),l=LV.find(x=>x.uid===t.uid&&x.date===D&&x.status==='approved');
-   const st=r?'P':l?(l.type==='paid'?'PL':'UL'):ho?'H':D>td?'':'A',sn=st?T(stN(st)[0],stN(st)[1]):'–',hh=r&&r.in&&r.out?mm(mins(r.in,r.out)):'–';dr.push([t.name,sn,r&&r.in||'–',r&&r.out||'–',hh]);
+   const Lr=(window.__L66||{})[t.uid],st=Lr&&D>=Lr?'R':r?'P':l?(l.type==='paid'?'PL':'UL'):ho?'H':D>td?'':'A',sn=st?T(stN(st)[0],stN(st)[1]):'–',hh=r&&r.in&&r.out?mm(mins(r.in,r.out)):'–';dr.push([t.name,sn,r&&r.in||'–',r&&r.out||'–',hh]);
    return `<tr onclick="window.YX.tchOpen('${t.uid}')" style="cursor:pointer"><td style="text-align:left"><span style="display:inline-flex;align-items:center;gap:6px">${av(t.photo,t.name,24)}${esc(t.name)}</span></td><td>${st?`<span class="tag ${stN(st)[2]}">${sn}</span>`:'–'}</td><td>${r&&r.in||'–'}</td><td>${r&&r.out||'–'}</td><td>${hh}</td></tr>`}).join('');TDR={D,rows:dr};return h||`<tr><td colspan="5" class="mut">${T('No teachers yet. Create them in Manage Accounts.','ஆசிரியர் இல்லை. கணக்குகளில் உருவாக்கவும்.')}</td></tr>`})()}</table></div>
   <p class="mut">✎ ${T('Owner: tap any day / row to correct attendance (status, in & out time).','உரிமையாளர்: எந்த நாளையும் / வரிசையையும் தொட்டு வருகையைத் திருத்தலாம் (நிலை, வருகை & புறப்பாடு நேரம்).')}</p>
   <div class="ab"><button class="btn sm gr" onclick="window.YX.tchDP()">📄 ${T('Export PDF','PDF ஏற்றுமதி')}</button></div></div>`;
@@ -1841,9 +1859,9 @@ async function tchRep(){
  let body='',rows=[['Teacher'].concat(Array.from({length:n},(_,i)=>i+1),['Present','Paid leave','Unpaid leave','Absent','Hours'])];
  TCH.forEach(t=>{let p=0,pl=0,ul=0,a=0,mn=0,tds='',r=[t.name];
   for(let i=1;i<=n;i++){const d=m+'-'+pad(i);let c='';
-   if(d<=td&&!(t.doj&&d<t.doj)&&!((window.__L66||{})[t.uid]&&d>window.__L66[t.uid])){const x=P[t.uid+'|'+d],lt=LM[t.uid+'|'+d];
+   const Lr=(window.__L66||{})[t.uid];if(Lr&&d>=Lr)c='R';else if(d<=td&&!(t.doj&&d<t.doj)){const x=P[t.uid+'|'+d],lt=LM[t.uid+'|'+d];
     if(x){c='P';p++;mn+=mins(x.in,x.out)}else if(lt==='paid'){c='PL';pl++}else if(lt==='unpaid'){c='UL';ul++}else if(hs.has(d)||(SET.sun==='holiday'&&dow(d)===0))c='H';else{c='A';a++}}
-   tds+=`<td class="${c}" onclick="window.YX.tchOpen('${t.uid}')">${c}</td>`;r.push(c)}
+   tds+=`<td class="${c}" title="${c==='R'?'Relieved':''}" onclick="window.YX.tchOpen('${t.uid}')">${c||(t.doj&&d<t.doj?'–':'')}</td>`;r.push(c||(t.doj&&d<t.doj?'–':''))}
   r.push(p,pl,ul,a,mm(mn));rows.push(r);
   body+=`<tr><td class="nl" onclick="window.YX.tchOpen('${t.uid}')">${esc(t.name)}</td>${tds}<td class="s">${p}</td><td class="s">${pl}</td><td class="s">${ul}</td><td class="s">${a}</td><td class="s">${mm(mn)}</td></tr>`});
  if(!TCH.length){let tds='';for(let i=1;i<=n;i++)tds+='<td></td>';body=`<tr><td class="nl">–</td>${tds}<td class="s">0</td><td class="s">0</td><td class="s">0</td><td class="s">0</td><td class="s">0h 00m</td></tr>`}
@@ -2005,7 +2023,7 @@ setTimeout(()=>{
 }
 /* ===== Stage 30: class-based fees (owner only) ===== */
 {
-const FEE=c=>{c=+c;return c>=1&&c<=5?500:c>=6&&c<=9?800:c===10?1000:c===11?1100:c===12?1200:0};
+const FEE=c=>{c=+c;return c>=1&&c<=5?1000:c>=6&&c<=8?1500:c===9||c===10?1800:c===11||c===12?2000:0};
 window.FEEF=FEE;let FF='all';
 const _td=tabDet;
 tabDet=function(s){let h=_td(s);if(ME&&ME.role==='owner'){const f=FEE(s.cls);h=h.replace('</table>',`<tr><th>${T('Monthly fee','மாத கட்டணம்')}</th><td><b>${f?rs(f):'—'}</b></td></tr></table>`)}return h};
@@ -3075,7 +3093,7 @@ setTimeout(function w(n){
 let PM59='';
 const cur59=()=>today().slice(0,7);
 const isPast59=m=>/^\d{4}-\d{2}$/.test(m||'')&&m<cur59();
-const inM59=(joined,left,active,m)=>{const j=String(joined||'').slice(0,7);if(j&&j>m)return false;if(active!==false)return true;return !!left&&String(left).slice(0,7)>=m};
+const inM59=(joined,left,active,m)=>{const j=String(joined||'').slice(0,7);if(j&&j>m)return false;if(active!==false)return true;return !!left&&String(left)>m+'-01'};
 const restore59=()=>{try{STU.forEach(s=>{if('_a0' in s){s.active=s._a0;delete s._a0}})}catch(e){}PM59=''};
 const _ls59=loadStu;
 loadStu=async function(){const r=await _ls59.apply(this,arguments);
@@ -3280,11 +3298,11 @@ const ctx66=()=>{try{const cur=today().slice(0,7);
  if(TAB==='att'&&ATAB==='t')return TV66==='d'?{d:TD66||today()}:{m:(attM&&attM.v)||cur};
  if(TAB==='cal')return CALD?{d:CALD}:{m:CALM||cur};
  if(TAB==='pay')return {m:PM||cur};
-}catch(e){}return {d:today()}};
+}catch(e){}return null};
 const _lt66=loadTch;
 loadTch=async function(){const r=await _lt66.apply(this,arguments);
  try{
-  if(!ME||ME.role!=='owner')return r;
+  if(!ME||ME.role!=='owner'||!ctx66())return r;
   const q=await getDocs(collection(fs,'users')),by={};
   q.forEach(d=>{const x=d.data();if(x.role!=='teacher')return;(by[x.phone]=by[x.phone]||[]).push({id:d.id,...x})});
   const L={},add=[],c=ctx66(),have=new Set(TCH.map(t=>t.phone));
@@ -3296,9 +3314,10 @@ loadTch=async function(){const r=await _lt66.apply(this,arguments);
    if(g.some(u=>u.purged)||have.has(ph))continue;
    const pk=k=>{for(const u of g)if(u[k])return u[k];return ''},doj=pk('doj');
    if(doj&&((c.d&&doj>c.d)||(c.m&&doj>mEnd(c.m))))continue;
-   if(c.d?left>=c.d:left>=c.m+'-01')add.push({uid:g[0].id,name:g[0].name||'',phone:ph,photo:pk('photo'),doj,cf:pk('cf'),ct:pk('ct')});
+   if(left>(c.d?c.d.slice(0,7):c.m)+'-01')add.push({uid:g[0].id,name:g[0].name||'',phone:ph,photo:pk('photo'),doj,cf:pk('cf'),ct:pk('ct')});
   }
   window.__L66=L;
+  TCH=TCH.filter(t=>!t.doj||(c.d?t.doj<=c.d:t.doj<=mEnd(c.m)));
   if(add.length){TCH=TCH.concat(add);TCH.sort((a,b)=>a.name.localeCompare(b.name))}
  }catch(e){}
  return r};
@@ -3306,13 +3325,13 @@ const _pc66=payCalc;
 payCalc=function(t,m){
  const r=_pc66(t,m);
  try{
-  const Lf=(window.__L66||{})[t&&t.uid];if(!Lf||Lf>=mEnd(m)||Lf<m+'-01')return r;
+  const Lf=(window.__L66||{})[t&&t.uid];if(!Lf||Lf>mEnd(m)||Lf<=m+'-01')return r;
   const sal=r.sal,wd=wdays(m),up=mEnd(m)<today()?mEnd(m):today(),doj=t.doj&&t.doj>m+'-01'?t.doj:'';
-  const past=wd.filter(d=>d<=up&&d<=Lf&&(!doj||d>=doj));
+  const past=wd.filter(d=>d<=up&&d<Lf&&(!doj||d>=doj));
   const pres=new Set(SATM.filter(x=>x.uid===t.uid&&x.date.startsWith(m)).map(x=>x.date));
   const lvd={};LV.filter(l=>l.uid===t.uid&&l.status==='approved'&&l.date.startsWith(m)).forEach(l=>lvd[l.date]=l.type);
   const present=past.filter(d=>pres.has(d)).length,pl=past.filter(d=>!pres.has(d)&&lvd[d]==='paid').length,ul=past.filter(d=>!pres.has(d)&&lvd[d]==='unpaid').length,ua=past.filter(d=>!pres.has(d)&&!lvd[d]).length;
-  const pre=doj?wd.filter(d=>d<doj).length:0,post=wd.filter(d=>d>Lf).length;
+  const pre=doj?wd.filter(d=>d<doj).length:0,post=wd.filter(d=>d>=Lf).length;
   const daily=r.div?sal/r.div:0,dedU=Math.round(daily*ul),dedA=Math.round(daily*ua),dedP=wd.length?Math.round(sal*(pre+post)/wd.length):0,ded=Math.min(sal,dedU+dedA+dedP);
   return {...r,present,pl,ul,ua,dedU,dedA,pre,post,ded,pay:Math.max(0,Math.round(sal-ded)),rows:past.map(d=>({d,e:SATM.find(x=>x.uid===t.uid&&x.date===d),st:pres.has(d)?'P':lvd[d]==='paid'?'PL':lvd[d]==='unpaid'?'UL':'A'}))};
  }catch(e){return r}
@@ -3381,6 +3400,7 @@ setTimeout(()=>{
    try{await updateDoc(doc(fs,'students',id),{archived:true,active:false,leftAt:s.leftAt||today(),deletedAt:today()});if(Y.eaClose)Y.eaClose();await V.acc()}catch(e){alert(String(e))}
    return;
   }
+  if(k==='soff'||k==='son'){try{await updateDoc(doc(fs,'students',id),{leftAt:k==='soff'?today():''})}catch(e){}}
   return o.apply(this,arguments);
  };
 },1000);
@@ -3489,10 +3509,10 @@ stOut2=async function(list){const b={};list.forEach(s=>{b[s.id]=JSON.stringify(A
  try{grp(list.filter(s=>s.active!==false&&ATT[s.id]&&JSON.stringify(ATT[s.id])!==b[s.id]).map(s=>()=>{const a=ATT[s.id];return notify([s.parentPhone],'Y Axis – வருகை',window.__gm(s,a.st==='A'?'A':'out',a.out))}))}catch(e){}};
 const _mp=mpub;
 mpub=async function(){const a=(MGV[MGK[MCUR]]||[]).slice();await _mp.apply(this,arguments);
- try{if(TAB!=='home'||!a.length)return;const seen=new Set(),L=[];for(const x of a){const s=STU.find(z=>z.id===x.sid);if(!s||seen.has(s.id))continue;seen.add(s.id);L.push(()=>notify([x.parentPhone||s.parentPhone],'Y Axis – மதிப்பெண்கள்',s.name+' — புதிய மதிப்பெண் அறிக்கை வெளியிடப்பட்டது. ஆப்பில் பார்க்கவும்.'))}grp(L)}catch(e){}};
+ try{return;if(TAB!=='home'||!a.length)return;const seen=new Set(),L=[];for(const x of a){const s=STU.find(z=>z.id===x.sid);if(!s||seen.has(s.id))continue;seen.add(s.id);L.push(()=>notify([x.parentPhone||s.parentPhone],'Y Axis – மதிப்பெண்கள்',s.name+' — புதிய மதிப்பெண் அறிக்கை வெளியிடப்பட்டது. ஆப்பில் பார்க்கவும்.'))}grp(L)}catch(e){}};
 const _pst=pgSaveTests;
 pgSaveTests=async function(){const sn=(STU.find(x=>x.id===PG.sid)||{}).name||'';await _pst.apply(this,arguments);
- try{const e=$('m2');if(ME.role==='teacher'&&!(e&&e.textContent.trim()))notify([OWNER_PHONE],'Y Axis – ஒப்புதல்',ME.name+' — '+sn+' மதிப்பெண்களைச் சேமித்தார். ஒப்புதலுக்குப் பார்க்கவும்.')}catch(e){}};
+ try{return;const e=$('m2');if(ME.role==='teacher'&&!(e&&e.textContent.trim()))notify([OWNER_PHONE],'Y Axis – ஒப்புதல்',ME.name+' — '+sn+' மதிப்பெண்களைச் சேமித்தார். ஒப்புதலுக்குப் பார்க்கவும்.')}catch(e){}};
 const _rl=reqLeave;
 reqLeave=async function(){const n=LV.length,d=gv('lv_d');await _rl.apply(this,arguments);try{if(LV.length>n)notify([OWNER_PHONE],'Y Axis – விடுப்பு',ME.name+' விடுப்புக் கோரிக்கை — '+d)}catch(e){}};
 const _la=lvAct2;
@@ -3511,5 +3531,122 @@ setTimeout(()=>{window.YX.pushOn=async()=>{const b=document.querySelector('#pnb 
   setTimeout(()=>{const q=$('pnb');if(q)q.remove()},6000)}
  else if(p)p.innerHTML='<span>'+(r==='denied'||r==='default'?T('Permission was not given. Allow notifications in phone Settings, then try again.','அனுமதி கிடைக்கவில்லை. போன் Settings-ல் அறிவிப்புகளை அனுமதித்து மீண்டும் முயலவும்.'):T('Could not enable: ','இயக்க முடியவில்லை: ')+esc(r))+'</span><button class="btn sm acc" onclick="window.YX.pushOn()">'+T('Try again','மீண்டும்')+'</button>'}},90);
 }
+/* Stage 69: guard against double-press on New PIN (wraps window.YX.eaPin; eaPin itself untouched) */
+setTimeout(()=>{try{const _ep=window.YX.eaPin;if(!_ep||_ep.__g69)return;let _eb=false;const g=async function(){if(_eb)return;_eb=true;const _ph=arguments[0],_rl=arguments[1];try{const _r=await _ep.apply(this,arguments);try{if(_rl!=='owner'&&_ph){const _s=await _getDocs(query(collection(fs,'users'),where('phone','==',String(_ph))));const _l=_s.docs.filter(d=>d.data().role!=='owner');let _m=0;_l.forEach(d=>{_m=Math.max(_m,d.data().v||1)});for(const d of _l){const x=d.data();if((x.v||1)<_m&&x.active)await updateDoc(doc(fs,'users',d.id),{active:false})}}}catch(e){}return _r}finally{setTimeout(()=>{_eb=false},8000)}};g.__g69=1;window.YX.eaPin=g}catch(e){}},600);
+/* ===== Stage 70: Tamil Nadu Govt holiday mirror on calendar (owner) + audience (All/Parents/Teachers) for notices ===== */
+{
+const L=[
+['2026-01-01',"New Year's Day",'ஆங்கிலப் புத்தாண்டு'],['2026-01-15','Pongal','பொங்கல்'],['2026-01-16','Thiruvalluvar Day','திருவள்ளுவர் தினம்'],['2026-01-17','Uzhavar Thirunal','உழவர் திருநாள்'],['2026-01-26','Republic Day','குடியரசு தினம்'],['2026-02-01','Thai Poosam','தைப்பூசம்'],['2026-03-19',"Telugu New Year's Day",'தெலுங்கு வருடப் பிறப்பு'],['2026-03-21','Ramzan (Id-ul-Fitr)','ரம்ஜான்'],['2026-03-31','Mahavir Jayanti','மகாவீர் ஜெயந்தி'],['2026-04-03','Good Friday','புனித வெள்ளி'],['2026-04-14',"Tamil New Year / Dr B.R. Ambedkar's Birthday",'தமிழ்ப் புத்தாண்டு / அம்பேத்கர் பிறந்தநாள்'],['2026-05-01','May Day','மே தினம்'],['2026-05-28','Bakrid (Id-ul-Zuha)','பக்ரீத்'],['2026-06-26','Muharram','முஹர்ரம்'],['2026-08-15','Independence Day','சுதந்திர தினம்'],['2026-08-26','Milad-un-Nabi','மிலாது நபி'],['2026-09-04','Krishna Jayanthi','கிருஷ்ண ஜெயந்தி'],['2026-09-14','Vinayakar Chathurthi','விநாயகர் சதுர்த்தி'],['2026-10-02','Gandhi Jayanti','காந்தி ஜெயந்தி'],['2026-10-19','Ayudha Pooja','ஆயுத பூஜை'],['2026-10-20','Vijaya Dasami','விஜயதசமி'],['2026-11-08','Deepavali','தீபாவளி'],['2026-12-25','Christmas','கிறிஸ்துமஸ்'],
+['2027-01-01',"New Year's Day",'ஆங்கிலப் புத்தாண்டு'],['2027-01-15','Pongal','பொங்கல்'],['2027-01-16','Thiruvalluvar Day','திருவள்ளுவர் தினம்'],['2027-01-17','Uzhavar Thirunal','உழவர் திருநாள்'],['2027-01-22','Thai Poosam','தைப்பூசம்'],['2027-01-26','Republic Day','குடியரசு தினம்'],['2027-03-10','Eid-ul-Fitr (Ramzan)','ரம்ஜான்'],['2027-03-26','Good Friday','புனித வெள்ளி'],['2027-04-07',"Telugu New Year's Day",'தெலுங்கு வருடப் பிறப்பு'],['2027-04-14',"Tamil New Year / Dr B.R. Ambedkar's Birthday",'தமிழ்ப் புத்தாண்டு / அம்பேத்கர் பிறந்தநாள்'],['2027-04-19','Mahavir Jayanti','மகாவீர் ஜெயந்தி'],['2027-05-01','May Day','மே தினம்'],['2027-05-17','Bakrid','பக்ரீத்'],['2027-06-15','Muharram','முஹர்ரம்'],['2027-08-15','Independence Day / Milad-un-Nabi','சுதந்திர தினம் / மிலாது நபி'],['2027-08-25','Krishna Jayanthi','கிருஷ்ண ஜெயந்தி'],['2027-09-04','Vinayakar Chathurthi','விநாயகர் சதுர்த்தி'],['2027-10-02','Gandhi Jayanti','காந்தி ஜெயந்தி'],['2027-10-08','Ayudha Pooja','ஆயுத பூஜை'],['2027-10-09','Vijaya Dasami','விஜயதசமி'],['2027-10-28','Deepavali','தீபாவளி'],['2027-12-25','Christmas','கிறிஸ்துமஸ்']];
+const GV={};L.forEach(x=>{GV[x[0]]=[x[1],x[2]]});
+const gn=d=>T(GV[d][0],GV[d][1]);
+const css=document.createElement('style');
+css.textContent='.cd.gv{position:relative;box-shadow:inset 0 0 0 2px #7a3fc4;background:#f1e8ff!important}.cd.gv.ho{background:#e3d0ff!important}.cd.gv::after{content:"\\1F3DB";font-size:9px;position:absolute;top:1px;right:2px}';
+document.head.appendChild(css);
+let GVD='';
+const closeM=()=>{const m=document.getElementById('eam');if(m)m.remove()};
+const modal=html=>{closeM();const m=document.createElement('div');m.id='eam';m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,25,50,.55);display:flex;align-items:center;justify-content:center;padding:16px';m.innerHTML='<div style="background:#fff;color:#1a2540;border-radius:16px;max-width:380px;width:100%;max-height:92vh;overflow:auto;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)">'+html+'</div>';document.body.appendChild(m)};
+const audSel=id=>'<select id="'+id+'" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:8px"><option value="all">'+T('All (Parents + Teachers)','அனைவருக்கும் (பெற்றோர் + ஆசிரியர்)')+'</option><option value="parents">'+T('Parents only','பெற்றோருக்கு மட்டும்')+'</option><option value="teachers">'+T('Teachers only','ஆசிரியருக்கு மட்டும்')+'</option></select>';
+const defMsg=(d,kind)=>{const g=GV[d],ds=fmtD(d);
+ if(kind==='work')return '📅 '+ds+' — '+g[1]+' (அரசு விடுமுறை). ஆனால் அன்று நமது Y Axis Tuition Centre வழக்கம்போல் இயங்கும் (வேலை நாள்). / Govt holiday ('+g[0]+'), but our centre will be OPEN as usual.';
+ return '📅 '+ds+' — '+g[1]+' (அரசு விடுமுறை). அன்று Y Axis Tuition Centre-க்கும் விடுமுறை. / Holiday ('+g[0]+'): our centre will be CLOSED.'};
+const gvOpen=d=>{
+ const g=GV[d];if(!g||!ME||ME.role!=='owner')return;GVD=d;const ho=HOL.find(x=>x.date===d);
+ modal('<div style="font-weight:700;font-size:16px">🏛 '+fmtD(d)+'</div><div style="font-weight:700;margin:4px 0">'+esc(gn(d))+'</div><div class="mut">'+T('Declared a public holiday by the Tamil Nadu Government.','தமிழ்நாடு அரசு பொது விடுமுறையாக அறிவித்துள்ளது.')+'</div><div style="margin:8px 0">'+(ho?'<span class="tag off">'+T('Our centre: Holiday','நம் மையம்: விடுமுறை')+'</span>':'<span class="tag ok">'+T('Our centre: Working day (not yet declared a holiday)','நம் மையம்: வேலை நாள் (இன்னும் விடுமுறை அறிவிக்கவில்லை)')+'</span>')+'</div><label>'+T('Message (you can edit)','செய்தி (மாற்றலாம்)')+'</label><textarea id="gvm" rows="4" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:8px">'+esc(defMsg(d,'hol'))+'</textarea><label>'+T('Send to','யாருக்கு அனுப்ப')+'</label>'+audSel('gvu')+'<div id="gvr"></div><button class="btn" style="width:100%;margin-top:4px" onclick="window.YX.gvSend(\'hol\')">🎉 '+T('Declare holiday & send','நமக்கும் விடுமுறை அறிவி & அனுப்பு')+'</button><button class="btn gr" style="width:100%;margin-top:8px" onclick="window.YX.gvSend(\'work\')">📌 '+T('Working day (we are open) & send','வேலை நாள் (நாம் இயங்குவோம்) & அனுப்பு')+'</button><button class="btn gr" style="width:100%;margin-top:8px" onclick="window.YX.gvSend(\'msg\')">📣 '+T('Send message only','செய்தி மட்டும் அனுப்பு')+'</button><button class="btn gr" style="width:100%;margin-top:8px" onclick="window.YX.eaClose()">'+T('Close','மூடு')+'</button>');
+};
+const gvSend=async kind=>{
+ const d=GVD,g=GV[d],r=$('gvr'),msg=$('gvm')?$('gvm').value.trim():'',aud=$('gvu')?$('gvu').value:'all';
+ if(!d||!msg){if(r)r.innerHTML='<div class="msg err">'+T('Enter a message.','செய்தியை உள்ளிடவும்.')+'</div>';return}
+ try{
+  const ho=HOL.find(x=>x.date===d);
+  if(kind==='hol'&&!ho)await setDoc(doc(fs,'holidays',d),{date:d,name:g[1]});
+  if(kind==='work'&&ho)await deleteDoc(doc(fs,'holidays',d));
+  const title=(kind==='hol'?'விடுமுறை: ':kind==='work'?'வேலை நாள்: ':'அறிவிப்பு: ')+g[1];
+  await setDoc(doc(collection(fs,'notices')),{title,body:msg,date:today(),by:ME.name,aud,at:serverTimestamp()});
+  const s=await getDocs(collection(fs,'users')),ph=[];
+  s.forEach(x=>{const u=x.data();if(u.active===false)return;if((aud==='all'&&(u.role==='parent'||u.role==='teacher'))||(aud==='parents'&&u.role==='parent')||(aud==='teachers'&&u.role==='teacher'))ph.push(u.phone)});
+  try{await window.__notify(ph,'Y Axis – '+title,msg.slice(0,140))}catch(e){}
+  await loadHol();closeM();CALM=d.slice(0,7);CALD=d;V.cal();
+ }catch(e){if(r)r.innerHTML='<div class="msg err">'+esc(errText(e))+'</div>'}
+};
+const gvGo=d=>{CALM=d.slice(0,7);CALD=d;V.cal();setTimeout(()=>gvOpen(d),400)};
+const _c70=V.cal;
+V.cal=async function(){
+ await _c70.apply(this,arguments);
+ try{
+  if(!ME||ME.role!=='owner')return;
+  document.querySelectorAll('#v .cg button.cd').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/calD\('([^']+)'\)/);if(m&&GV[m[1]])b.classList.add('gv')});
+  const cg=document.querySelector('#v .cg');
+  if(cg&&!document.getElementById('gvl'))cg.parentElement.insertAdjacentHTML('beforeend','<p id="gvl" class="mut">🏛 <span style="background:#f1e8ff;border:2px solid #7a3fc4;padding:0 8px;border-radius:4px">&nbsp;</span> '+T('Tamil Nadu Govt holiday — tap the date for the reason and to inform everyone','தமிழ்நாடு அரசு விடுமுறை — தேதியைத் தொட்டால் காரணம் தெரியும்; அனைவருக்கும் அறிவிக்கலாம்')+'</p>');
+  const m=CALM||today().slice(0,7),y=m.slice(0,4),ks=Object.keys(GV).filter(k=>k.startsWith(y)).sort();
+  if(ks.length&&!document.getElementById('gvc'))$('v').insertAdjacentHTML('beforeend','<div class="card" id="gvc"><h2>🏛 '+T('Tamil Nadu Govt holidays','தமிழ்நாடு அரசு விடுமுறைகள்')+' '+y+' ('+ks.length+')</h2>'+ks.map(k=>'<div class="row" style="cursor:pointer" onclick="window.YX.gvGo(\''+k+'\')"><b>'+fmtD(k)+'<br><span class="mut">'+esc(gn(k))+'</span></b>'+(HOL.find(x=>x.date===k)?'<span class="tag off">'+T('Our holiday','நம் விடுமுறை')+'</span>':'<span class="tag">'+T('Govt','அரசு')+'</span>')+'</div>').join('')+'<p class="mut">'+T('Dates follow the official Tamil Nadu Government holiday list. Moon-based dates (Ramzan, Bakrid, Muharram, Milad-un-Nabi) may shift by a day.','தேதிகள் தமிழ்நாடு அரசின் அதிகாரப்பூர்வ விடுமுறைப் பட்டியலின்படி. பிறை சார்ந்த நாட்கள் (ரம்ஜான், பக்ரீத், முஹர்ரம், மிலாது நபி) ஒரு நாள் மாறலாம்.')+'</p></div>');
+ }catch(e){}
+};
+const _ln70=loadNot;
+loadNot=async function(){
+ await _ln70.apply(this,arguments);
+ try{if(ME&&ME.role!=='owner'){const need=ME.role==='parent'?'parents':ME.role==='teacher'?'teachers':'';NOT=NOT.filter(n=>!n.aud||n.aud==='all'||n.aud===need)}}catch(e){}
+};
+const _nv70=V.nt;
+V.nt=async function(){
+ await _nv70.apply(this,arguments);
+ try{if(ME&&ME.role==='owner'){const b=$('nb');if(b&&!$('nau'))b.insertAdjacentHTML('afterend','<label>'+T('Send to','யாருக்கு அனுப்ப')+'</label>'+audSel('nau'))}}catch(e){}
+};
+setTimeout(()=>{try{
+ const od=window.YX.calD;
+ window.YX.calD=function(d){const r=od.apply(this,arguments);if(ME&&ME.role==='owner'&&GV[d])setTimeout(()=>gvOpen(d),350);return r};
+ const oa=window.YX.addNt;
+ window.YX.addNt=async function(){
+  const sel=$('nau'),aud=sel?sel.value:'all';
+  if(!sel||aud==='all')return oa.apply(this,arguments);
+  const hd=$('nt')&&$('nt').closest('.card')&&$('nt').closest('.card').querySelector('h2');
+  if(hd&&/Edit|திருத்து/.test(hd.textContent))return m2(T('To change who receives a notice, post a new notice.','யாருக்குச் செல்ல வேண்டும் என்பதை மாற்ற புதிய அறிவிப்பை வெளியிடவும்.'));
+  const title=$('nt').value.trim(),body=$('nb').value.trim();if(!title)return m2(T('Enter a title.','தலைப்பை உள்ளிடவும்.'));
+  try{
+   await setDoc(doc(collection(fs,'notices')),{title,body,date:today(),by:ME.name,aud,at:serverTimestamp()});
+   const s=await getDocs(collection(fs,'users')),ph=[];
+   s.forEach(x=>{const u=x.data();if(u.active!==false&&u.role===(aud==='parents'?'parent':'teacher'))ph.push(u.phone)});
+   try{await window.__notify(ph,'Y Axis – அறிவிப்பு',title)}catch(e){}
+   await V[TAB]();
+  }catch(e){m2(errText(e))}
+ };
+ Object.assign(window.YX,{gvSend,gvGo});
+}catch(e){}},900);
+}
+/* ===== Stage 72: official education news (owner only, CBSE via /news) ===== */
+{
+let NF=false,NC=0,LST=[];
+const sk='yx_news_seen';
+const gs=()=>{try{return localStorage.getItem(sk)||''}catch(e){return ''}};
+const ss=v=>{try{localStorage.setItem(sk,v)}catch(e){}};
+const ld=async()=>{const r=await fetch('/news/x?t='+Date.now());return await r.json()};
+const dmy=d=>String(d).split('-').reverse().join('-');
+const _nv72=navItems;
+navItems=function(){const r=_nv72();if(ME&&ME.role==='owner'){if(!r.some(x=>x[0]==='news'))r.push(['news','📰',T('News','செய்திகள்')+(NF?' 🔴':'')]);if(!NC){NC=1;ld().then(j=>{const m=((j&&j.items)||[]).reduce((a,x)=>x.date>a?x.date:a,'');if(m&&m>gs())NF=true}).catch(()=>{})}}return r};
+V.news=async function(){
+ if(!ME||ME.role!=='owner'){$('v').innerHTML='';return}
+ $('v').innerHTML='<div class="card"><h2>📰 '+T('Education news','கல்விச் செய்திகள்')+'</h2><div style="color:#667">'+T('Loading…','ஏற்றுகிறது…')+'</div></div>';
+ let j=null;try{j=await ld()}catch(e){}
+ const it=(j&&j.items)||[];LST=it;const seen=gs();
+ let h='<div class="card"><h2>📰 '+T('Education news','கல்விச் செய்திகள்')+'</h2><div style="color:#667;font-size:13px">'+T('CBSE circulars (official) and Tamil Nadu education headlines from well-known newspapers. Newspaper items are not government announcements: open the link and verify before relying on it.','CBSE அறிவிப்புகள் (அதிகாரப்பூர்வம்) மற்றும் அறியப்பட்ட செய்தித்தாள்களின் தமிழ்நாடு கல்விச் செய்தித் தலைப்புகள். செய்தித்தாள் செய்திகள் அரசு அறிவிப்பு அல்ல: நம்பும் முன் இணைப்பைத் திறந்து சரிபார்க்கவும்.')+'</div></div>';
+ if(!it.length)h+='<div class="card">'+T('News could not be loaded right now. Please try again later.','செய்திகளை இப்போது ஏற்ற முடியவில்லை. பின்னர் முயற்சிக்கவும்.')+'</div>';
+ it.forEach((x,i)=>{const nw=x.date>seen;h+='<div class="card"'+(nw?' style="border-left:4px solid #d64545"':'')+'><div style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><span class="tag">'+(x.kind==='press'?'📰 '+T('Newspaper','செய்தித்தாள்'):'🏛 '+T('Official','அதிகாரப்பூர்வம்'))+'</span><span class="tag">'+esc(x.srcName)+'</span><span style="color:#667;font-size:13px">'+dmy(x.date)+'</span>'+(nw?'<b style="color:#d64545">'+T('NEW','புதியது')+'</b>':'')+'</div><div style="font-weight:600;margin-bottom:8px">'+esc(x.title)+'</div><a class="btn sm" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+T('Open','திற')+'</a></div>'});
+ $('v').innerHTML='<div id="m2"></div>'+h;
+ const m=it.reduce((a,x)=>x.date>a?x.date:a,'');if(m)ss(m);NF=false;
+};
+async function newsSend(i,aud){
+ const x=LST[i];if(!x||!ME||ME.role!=='owner')return;
+ if(!confirm(aud==='parents'?T('Send this news to all parents?','இந்தச் செய்தியை எல்லாப் பெற்றோருக்கும் அனுப்பவா?'):T('Send this news to all teachers?','இந்தச் செய்தியை எல்லா ஆசிரியர்களுக்கும் அனுப்பவா?')))return;
+ try{
+  await setDoc(doc(collection(fs,'notices')),{title:'📰 '+x.title.slice(0,120),body:x.srcName+' ('+dmy(x.date)+'): '+x.url,date:today(),by:ME.name,aud,at:serverTimestamp()});
+  const s=await getDocs(collection(fs,'users')),ph=[];
+  s.forEach(d=>{const u=d.data();if(u.active!==false&&u.role===(aud==='parents'?'parent':'teacher'))ph.push(u.phone)});
+  try{await window.__notify(ph,'Y Axis – அறிவிப்பு','📰 '+x.title.slice(0,80))}catch(e){}
+  m2(T('Sent.','அனுப்பப்பட்டது.'),true);
+ }catch(e){m2(errText(e))}
+}
+setTimeout(()=>{try{Object.assign(window.YX,{newsSend})}catch(e){}},170);
+}
 onAuthStateChanged(auth,async u=>{CK();if(busy)return;ME=null;route()});
-</script></body></html>
+</script>
+</body></html>
