@@ -2023,7 +2023,7 @@ setTimeout(()=>{
 }
 /* ===== Stage 30: class-based fees (owner only) ===== */
 {
-const FEE=c=>{c=+c;return c>=1&&c<=5?500:c>=6&&c<=9?800:c===10?1000:c===11?1100:c===12?1200:0};
+const FEE=c=>{c=+c;return c>=1&&c<=5?1000:c>=6&&c<=8?1500:c===9||c===10?1800:c===11||c===12?2000:0};
 window.FEEF=FEE;let FF='all';
 const _td=tabDet;
 tabDet=function(s){let h=_td(s);if(ME&&ME.role==='owner'){const f=FEE(s.cls);h=h.replace('</table>',`<tr><th>${T('Monthly fee','மாத கட்டணம்')}</th><td><b>${f?rs(f):'—'}</b></td></tr></table>`)}return h};
