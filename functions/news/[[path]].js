@@ -3,7 +3,7 @@
 const SRC=[{id:'cbse',name:'CBSE',url:'https://www.cbse.gov.in/cbsenew/cbse.html'}];
 const PRESS_OK=['thehindu.com','dtnext.in','dinamalar.com','newindianexpress.com','timesofindia.indiatimes.com','indianexpress.com','hindustantimes.com','dinamani.com','dailythanthi.com','hindutamil.in'];
 const QS=['Tamil Nadu school education','Tamil Nadu SSLC HSC public exam','Tamil Nadu Samacheer textbook syllabus'];
-const UA={'User-Agent':'Mozilla/5.0 (compatible; YAxisNews/1.0)'};
+const UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36','Accept':'application/rss+xml, application/xml, text/xml, */*','Accept-Language':'en-IN,en;q=0.9'};
 const dec=s=>s.replace(/&amp;/g,'&').replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 async function cbse(s){
   const r=await fetch(s.url,{headers:UA,cf:{cacheTtl:1800,cacheEverything:true}});
@@ -19,7 +19,7 @@ async function cbse(s){
   }
   return out;
 }
-async function press(){
+async function pressGoogle(){
   const out=[],seen=new Set();
   for(const q of QS){
     const u='https://news.google.com/rss/search?q='+encodeURIComponent(q+' when:30d')+'&hl=en-IN&gl=IN&ceid=IN:en';
@@ -40,6 +40,31 @@ async function press(){
     }
   }
   return out;
+}
+async function pressBing(){
+  const out=[],seen=new Set();
+  for(const q of QS){
+    const u='https://www.bing.com/news/search?q='+encodeURIComponent(q)+'&format=rss&mkt=en-IN';
+    const r=await fetch(u,{headers:UA,cf:{cacheTtl:1800,cacheEverything:true}});
+    if(!r.ok)throw new Error('bing http '+r.status);
+    const x=await r.text();
+    for(const it of x.split('<item>').slice(1)){
+      const g=t=>{const m=it.match(new RegExp('<'+t+'>([\\s\\S]*?)</'+t+'>'));return m?m[1].replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g,'').trim():''};
+      const lk=dec(g('link'));let real='';try{real=new URL(lk).searchParams.get('url')||''}catch(e){}
+      let host='';try{host=new URL(real).hostname.replace(/^www\./,'')}catch(e){continue}
+      if(!PRESS_OK.some(d=>host===d||host.endsWith('.'+d)))continue;
+      const name=dec(g('News:Source')).trim()||host;const title=dec(g('title')).replace(/\s+/g,' ').trim();
+      const d=new Date(g('pubDate'));if(isNaN(d)||!title)continue;
+      const key=title.toLowerCase().slice(0,80);if(seen.has(key))continue;seen.add(key);
+      out.push({src:'press',kind:'press',srcName:name,title,url:real,date:d.toISOString().slice(0,10)});
+    }
+  }
+  return out;
+}
+async function press(){
+  let e1='';
+  try{const a=await pressGoogle();if(a.length)return a;e1='google: no items'}catch(e){e1=e.message}
+  try{return await pressBing()}catch(e){throw new Error(e1+' / '+e.message)}
 }
 export async function onRequest(){
   const hd={'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':'*','Cache-Control':'public, max-age=900'};
