@@ -3613,6 +3613,40 @@ setTimeout(()=>{try{
  Object.assign(window.YX,{gvSend,gvGo});
 }catch(e){}},900);
 }
+/* ===== Stage 72: official education news (owner only, CBSE via /news) ===== */
+{
+let NF=false,NC=0,LST=[];
+const sk='yx_news_seen';
+const gs=()=>{try{return localStorage.getItem(sk)||''}catch(e){return ''}};
+const ss=v=>{try{localStorage.setItem(sk,v)}catch(e){}};
+const ld=async()=>{const r=await fetch('/news/x?t='+Date.now());return await r.json()};
+const dmy=d=>String(d).split('-').reverse().join('-');
+const _nv72=navItems;
+navItems=function(){const r=_nv72();if(ME&&ME.role==='owner'){if(!r.some(x=>x[0]==='news'))r.push(['news','📰',T('News','செய்திகள்')+(NF?' 🔴':'')]);if(!NC){NC=1;ld().then(j=>{const m=((j&&j.items)||[]).reduce((a,x)=>x.date>a?x.date:a,'');if(m&&m>gs())NF=true}).catch(()=>{})}}return r};
+V.news=async function(){
+ if(!ME||ME.role!=='owner'){$('v').innerHTML='';return}
+ $('v').innerHTML='<div class="card"><h2>📰 '+T('Education news','கல்விச் செய்திகள்')+'</h2><div style="color:#667">'+T('Loading…','ஏற்றுகிறது…')+'</div></div>';
+ let j=null;try{j=await ld()}catch(e){}
+ const it=(j&&j.items)||[];LST=it;const seen=gs();
+ let h='<div class="card"><h2>📰 '+T('Education news','கல்விச் செய்திகள்')+'</h2><div style="color:#667;font-size:13px">'+T('Official sources only. Now: CBSE. Tamil Nadu sources will be added.','அதிகாரப்பூர்வ தளங்கள் மட்டும். இப்போது: CBSE. தமிழ்நாடு தளங்கள் பின்னர் சேர்க்கப்படும்.')+'</div></div>';
+ if(!it.length)h+='<div class="card">'+T('News could not be loaded right now. Please try again later.','செய்திகளை இப்போது ஏற்ற முடியவில்லை. பின்னர் முயற்சிக்கவும்.')+'</div>';
+ it.forEach((x,i)=>{const nw=x.date>seen;h+='<div class="card"'+(nw?' style="border-left:4px solid #d64545"':'')+'><div style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><span class="tag">'+esc(x.srcName)+'</span><span style="color:#667;font-size:13px">'+dmy(x.date)+'</span>'+(nw?'<b style="color:#d64545">'+T('NEW','புதியது')+'</b>':'')+'</div><div style="font-weight:600;margin-bottom:8px">'+esc(x.title)+'</div><a class="btn sm" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+T('Open','திற')+'</a> <button class="btn sm gr" onclick="window.YX.newsSend('+i+',\'parents\')">'+T('Send to parents','பெற்றோருக்கு அனுப்பு')+'</button> <button class="btn sm gr" onclick="window.YX.newsSend('+i+',\'teachers\')">'+T('Send to teachers','ஆசிரியருக்கு அனுப்பு')+'</button></div>'});
+ $('v').innerHTML=h;
+ const m=it.reduce((a,x)=>x.date>a?x.date:a,'');if(m)ss(m);NF=false;
+};
+async function newsSend(i,aud){
+ const x=LST[i];if(!x||!ME||ME.role!=='owner')return;
+ if(!confirm(aud==='parents'?T('Send this news to all parents?','இந்தச் செய்தியை எல்லாப் பெற்றோருக்கும் அனுப்பவா?'):T('Send this news to all teachers?','இந்தச் செய்தியை எல்லா ஆசிரியர்களுக்கும் அனுப்பவா?')))return;
+ try{
+  await setDoc(doc(collection(fs,'notices')),{title:'📰 '+x.title.slice(0,120),body:x.srcName+' ('+dmy(x.date)+'): '+x.url,date:today(),by:ME.name,aud,at:serverTimestamp()});
+  const s=await getDocs(collection(fs,'users')),ph=[];
+  s.forEach(d=>{const u=d.data();if(u.active!==false&&u.role===(aud==='parents'?'parent':'teacher'))ph.push(u.phone)});
+  try{await window.__notify(ph,'Y Axis – அறிவிப்பு','📰 '+x.title.slice(0,80))}catch(e){}
+  m2(T('Sent.','அனுப்பப்பட்டது.'),true);
+ }catch(e){m2(errText(e))}
+}
+setTimeout(()=>{try{Object.assign(window.YX,{newsSend})}catch(e){}},170);
+}
 onAuthStateChanged(auth,async u=>{CK();if(busy)return;ME=null;route()});
 </script><div style="position:fixed;left:0;bottom:0;z-index:99999;background:#d64545;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-top-right-radius:6px;pointer-events:none">STAGING</div>
 </body></html>
