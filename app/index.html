@@ -3631,7 +3631,7 @@ V.news=async function(){
  let h='<div class="card"><h2>📰 '+T('Education news','கல்விச் செய்திகள்')+'</h2><div style="color:#667;font-size:13px">'+T('Official sources only. Now: CBSE. Tamil Nadu sources will be added.','அதிகாரப்பூர்வ தளங்கள் மட்டும். இப்போது: CBSE. தமிழ்நாடு தளங்கள் பின்னர் சேர்க்கப்படும்.')+'</div></div>';
  if(!it.length)h+='<div class="card">'+T('News could not be loaded right now. Please try again later.','செய்திகளை இப்போது ஏற்ற முடியவில்லை. பின்னர் முயற்சிக்கவும்.')+'</div>';
  it.forEach((x,i)=>{const nw=x.date>seen;h+='<div class="card"'+(nw?' style="border-left:4px solid #d64545"':'')+'><div style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><span class="tag">'+esc(x.srcName)+'</span><span style="color:#667;font-size:13px">'+dmy(x.date)+'</span>'+(nw?'<b style="color:#d64545">'+T('NEW','புதியது')+'</b>':'')+'</div><div style="font-weight:600;margin-bottom:8px">'+esc(x.title)+'</div><a class="btn sm" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+T('Open','திற')+'</a> <button class="btn sm gr" onclick="window.YX.newsSend('+i+',\'parents\')">'+T('Send to parents','பெற்றோருக்கு அனுப்பு')+'</button> <button class="btn sm gr" onclick="window.YX.newsSend('+i+',\'teachers\')">'+T('Send to teachers','ஆசிரியருக்கு அனுப்பு')+'</button></div>'});
- $('v').innerHTML=h;
+ $('v').innerHTML='<div id="m2"></div>'+h;
  const m=it.reduce((a,x)=>x.date>a?x.date:a,'');if(m)ss(m);NF=false;
 };
 async function newsSend(i,aud){
