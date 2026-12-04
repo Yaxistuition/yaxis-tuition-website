@@ -5,7 +5,7 @@ const FEEDS=[
  {name:'The Hindu',url:'https://www.thehindu.com/education/feeder/default.rss',host:'https://www.thehindu.com/',all:true,max:15},
  {name:'The Hindu',url:'https://www.thehindu.com/news/national/tamil-nadu/feeder/default.rss',host:'https://www.thehindu.com/',all:false,max:15}
 ];
-const EDU=/school|student|exam|education|board|textbook|teacher|sslc|hsc|college|universit|neet|tnpsc|syllabus|curriculum|samacheer|scholarship/i;
+const EDU=/school|exam|textbook|teacher|sslc|hsc|plus[- ]two|curriculum|syllabus|samacheer|cbse|ncert|neet|tnpsc|scholarship|noon meal|students?\b/i;
 const UA={'User-Agent':'Mozilla/5.0 (compatible; YAxisNews/1.0)'};
 const dec=s=>s.replace(/<!\[CDATA\[|\]\]>/g,'').replace(/&amp;/g,'&').replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 async function cbse(s){
@@ -31,7 +31,7 @@ async function rss(f){
     const title=g('title'),link=g('link'),d=new Date(g('pubDate'));
     if(!title||!link||isNaN(d))continue;
     if(link.indexOf(f.host)!==0)continue;
-    if(!f.all&&!EDU.test(title))continue;
+    if(!EDU.test(title))continue;
     out.push({kind:'news',src:'hindu',srcName:f.name,title,url:link,date:d.toISOString().slice(0,10)});
   }
   return out;
