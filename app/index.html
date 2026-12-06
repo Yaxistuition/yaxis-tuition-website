@@ -2146,6 +2146,51 @@ async function acPrint(){
 }
 setTimeout(()=>{Object.assign(window.YX,{acSave,acAdd,acDel,acPrint,acMon:v=>{if(/^\d{4}-\d{2}$/.test(v)){AM=v;V.acct()}}})},160);
 }
+
+/* ===== Stage 73: Expense ledger (owner only, separate from Income & Expense) ===== */
+{
+let EXM='',EXD={};
+const _nv73=navItems;
+navItems=function(){const r=_nv73();if(ME&&ME.role==='owner'&&!r.some(x=>x[0]==='exl'))r.push(['exl','🧾',T('Expense Ledger','செலவுக் கணக்கு')]);return r};
+const xn=v=>{v=Number(String(v).replace(/[^\d]/g,''));return v>0&&v<100000000?v:0};
+const eref=m=>doc(fs,'payroll','exp_'+m);
+const eload=async m=>{try{const d=await getDoc(eref(m));return d.exists()&&Array.isArray(d.data().items)?d.data().items:[]}catch(e){return[]}};
+const eall=async()=>{const o={};const q=await getDocs(query(collection(fs,'payroll'),where('kind','==','exp')));q.forEach(d=>{const x=d.data();if(Array.isArray(x.items))o[d.id.slice(4)]=x.items});return o};
+const esum=a=>a.reduce((s,i)=>s+(Number(i.a)||0),0);
+const fdt=s=>{const p=String(s).split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:s};
+const bt='border:0;border-radius:10px;padding:10px 14px;font-weight:700;color:#fff;background:#2a5bd7;cursor:pointer';
+const th='style="text-align:left;border:1px solid #999;padding:6px;background:#eee"',thr='style="text-align:right;border:1px solid #999;padding:6px;background:#eee"',td='style="border:1px solid #999;padding:6px"',tdr='style="border:1px solid #999;padding:6px;text-align:right"';
+const tot=n=>'<div style="background:#fdeaea;border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;margin:12px 0"><span style="font-weight:700;font-size:16px">'+T('Total spent','மொத்த செலவு')+'</span><b style="font-size:26px;color:#d64545">'+rs(n)+'</b></div>';
+V.exl=async()=>{
+ if(!ME||ME.role!=='owner'){$('v').innerHTML='';return}
+ let all={};try{all=await eall()}catch(e){m2(errText(e))}
+ EXD=all;const cur=today().slice(0,7);
+ if(!EXM){
+  const ms=Object.keys(all);if(ms.indexOf(cur)<0)ms.push(cur);ms.sort().reverse();
+  const g=ms.reduce((s,m)=>s+esum(all[m]||[]),0);
+  $('v').innerHTML='<div class="card"><h2>'+T('Expense Ledger','செலவுக் கணக்கு')+'</h2><p class="mut">'+T('Business set-up and development expenses. Tap a month to see details.','தொழில் தொடக்க / வளர்ச்சிச் செலவுகள். விவரம் பார்க்க மாதத்தைத் தொடவும்.')+'</p>'+tot(g)+'<button style="'+bt+';width:100%;margin-bottom:12px" onclick="window.YX.exPrintAll()">📄 '+T('PDF of overall total','மொத்தச் செலவு PDF')+'</button>'+ms.map(m=>{const a=all[m]||[];return '<div onclick="window.YX.exOpen(\''+m+'\')" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;margin-bottom:8px;border:1px solid #d9deea;border-radius:12px;cursor:pointer"><div><b>'+mLab(m)+'</b><div class="mut" style="font-size:12px">'+a.length+' '+T('entries','பதிவுகள்')+'</div></div><b style="font-size:17px">'+rs(esum(a))+' ›</b></div>'}).join('')+'</div>';
+  return;
+ }
+ const a=(all[EXM]||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d))||String(y.id).localeCompare(String(x.id)));
+ const form=EXM===cur?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><input id="exN" maxlength="80" placeholder="'+T('Reason (e.g. paid the painter)','காரணம் (எ.கா. பெயிண்டருக்குக் கொடுத்தது)')+'" style="flex:2;min-width:160px"><input id="exA" inputmode="numeric" maxlength="9" placeholder="₹" style="flex:1;min-width:90px;text-align:right"><button style="'+bt+'" onclick="window.YX.exAdd()">＋ '+T('Add','சேர்')+'</button></div><div class="mut" style="font-size:12px">'+T('Date is added automatically: ','தேதி தானாகச் சேரும்: ')+fdt(today())+'</div>':'';
+ $('v').innerHTML='<div class="card"><button style="border:0;background:none;color:#2a5bd7;font-weight:700;padding:0;margin-bottom:6px;cursor:pointer" onclick="window.YX.exBack()">‹ '+T('All months','எல்லா மாதங்கள்')+'</button><h2>'+mLab(EXM)+'</h2>'+form+tot(esum(a))+(a.length?a.map(i=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #e6eaf3"><div style="flex:1"><div>'+esc(i.n)+'</div><div class="mut" style="font-size:12px">'+fdt(i.d)+'</div></div><b>'+rs(i.a)+'</b><button title="Delete" style="border:0;background:none;font-size:16px;cursor:pointer" onclick="window.YX.exDel(\''+i.id+'\')">🗑️</button></div>').join(''):'<p class="mut">'+T('No expenses yet.','இன்னும் செலவுகள் இல்லை.')+'</p>')+'<button style="'+bt+';width:100%;margin-top:14px" onclick="window.YX.exPrint()">📄 '+T('PDF of this month','இந்த மாத PDF')+'</button></div>';
+};
+const rows=a=>a.slice().sort((x,y)=>String(x.d).localeCompare(String(y.d))).map(i=>'<tr><td '+td+'>'+fdt(i.d)+'</td><td '+td+'>'+esc(i.n)+'</td><td '+tdr+'>'+rs(i.a)+'</td></tr>').join('');
+setTimeout(()=>{Object.assign(window.YX,{
+ exOpen:m=>{EXM=m;V.exl()},
+ exBack:()=>{EXM='';V.exl()},
+ exAdd:async()=>{try{const n=($('exN').value||'').trim().slice(0,80),a=xn($('exA').value);if(!n){m2(T('Enter the reason','காரணத்தை எழுதவும்'));return}if(!a){m2(T('Enter a valid amount','சரியான தொகையை எழுதவும்'));return}
+  const m=today().slice(0,7);const it=await eload(m);it.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:today(),n,a});
+  await setDoc(eref(m),{kind:'exp',month:m,items:it,at:serverTimestamp()});EXM=m;await V.exl()}catch(e){m2(errText(e))}},
+ exDel:async id=>{try{if(!confirm(T('Delete this expense entry?','இந்தச் செலவுப் பதிவை நீக்கவா?')))return;const it=(await eload(EXM)).filter(i=>i.id!==id);
+  await setDoc(eref(EXM),{kind:'exp',month:EXM,items:it,at:serverTimestamp()});await V.exl()}catch(e){m2(errText(e))}},
+ exPrint:()=>{const a=EXD[EXM]||[];prHtml(T('Expense Ledger','செலவுக் கணக்கு')+' · '+mLab(EXM),'<table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th '+th+'>'+T('Date','தேதி')+'</th><th '+th+'>'+T('Reason','காரணம்')+'</th><th '+thr+'>'+T('Amount','தொகை')+'</th></tr>'+rows(a)+'<tr><td '+td+' colspan="2"><b>'+T('Total','மொத்தம்')+'</b></td><td '+tdr+'><b>'+rs(esum(a))+'</b></td></tr></table>')},
+ exPrintAll:()=>{const ms=Object.keys(EXD).filter(m=>(EXD[m]||[]).length).sort();const g=ms.reduce((s,m)=>s+esum(EXD[m]),0);
+  const sm='<table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th '+th+'>'+T('Month','மாதம்')+'</th><th '+thr+'>'+T('Entries','பதிவுகள்')+'</th><th '+thr+'>'+T('Amount','தொகை')+'</th></tr>'+ms.map(m=>'<tr><td '+td+'>'+mLab(m)+'</td><td '+tdr+'>'+EXD[m].length+'</td><td '+tdr+'>'+rs(esum(EXD[m]))+'</td></tr>').join('')+'<tr><td '+td+' colspan="2"><b>'+T('Overall total','மொத்தம்')+'</b></td><td '+tdr+'><b>'+rs(g)+'</b></td></tr></table>';
+  const dt=ms.map(m=>'<h3 style="margin:14px 0 4px">'+mLab(m)+'</h3><table style="width:100%;border-collapse:collapse;font-size:12.5px">'+rows(EXD[m])+'<tr><td '+td+' colspan="2"><b>'+T('Month total','மாத மொத்தம்')+'</b></td><td '+tdr+'><b>'+rs(esum(EXD[m]))+'</b></td></tr></table>').join('');
+  prHtml(T('Expense Ledger · Overall','செலவுக் கணக்கு · மொத்தம்'),sm+dt)}
+})},160);
+}
 /* ===== Stage 36: consistent PDF (all devices) ===== */
 {
 const isMob=()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||navigator.standalone===true;
