@@ -3139,7 +3139,7 @@ if(false)setTimeout(function w(n){
 {
 let PM59='';
 const cur59=()=>today().slice(0,7);
-const isPast59=m=>/^\d{4}-\d{2}$/.test(m||'')&&m<cur59();
+const isPast59=m=>/^\d{4}-\d{2}$/.test(m||'')&&m<=cur59();
 const inM59=(joined,left,active,m,per)=>{if(Array.isArray(per)&&per.length)return per.some(p=>String(p.f||'').slice(0,7)<=m&&(!p.t||String(p.t)>m+'-01'));const j=String(joined||'').slice(0,7);if(j&&j>m)return false;if(active!==false)return true;return !!left&&String(left)>m+'-01'};
 const per59=async(c,id,on)=>{const ref=doc(fs,c,id),d=await getDoc(ref);const x=d.exists()?d.data():{};const j=c==='students'?joinD(x):(x.doj||'');const f0=j||'2000-01-01';let per=Array.isArray(x.per)?x.per.slice():[{f:f0,t:x.leftAt||''}];if(on){if(!per.length||per[per.length-1].t)per.push({f:today(),t:''});await updateDoc(ref,{leftAt:'',per})}else{if(per.length&&!per[per.length-1].t)per[per.length-1].t=today();else per.push({f:today(),t:today()});await updateDoc(ref,{leftAt:today(),per})}};
 const restore59=()=>{try{STU.forEach(s=>{if('_a0' in s){s.active=s._a0;delete s._a0}})}catch(e){}PM59=''};
