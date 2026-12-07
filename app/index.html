@@ -2096,9 +2096,11 @@ navItems=function(){const r=_nv33();if(ME&&ME.role==='owner'&&!r.some(x=>x[0]===
 const num=v=>{v=Number(String(v).replace(/[^\d]/g,''));return v>=0&&v<=10000000?v:0};
 const calcA=async()=>{
  await loadStu();await loadTch();
+ const inM=(j,l,ac,m)=>{const jm=String(j||'').slice(0,7);if(jm&&jm>m)return false;if(ac!==false)return true;return !!l&&String(l)>m+'-01'};
+ try{const uq=await getDocs(collection(fs,'users')),TL=[];uq.forEach(d=>{const x=d.data();if(x.role!=='teacher')return;if(!inM(x.doj,x.leftAt,x.active,AM))return;TL.push({uid:d.id,name:x.name||''})});TCH=TL}catch(e){}
  const q=await getDocs(query(collection(fs,'pay'),where('month','==',AM)));let got=0;q.forEach(d=>got+=Number(d.data().amount)||0);
  let a={};try{const d=await getDoc(doc(fs,'payroll','acct_'+AM));if(d.exists())a=d.data()}catch(e){}
- const act=STU.filter(s=>s.active!==false),exp=act.reduce((x,s)=>x+window.FEEF(s.cls),0);
+ const act=STU.filter(s=>inM(joinD(s),s.leftAt,s.active,AM)),exp=act.reduce((x,s)=>x+window.FEEF(s.cls),0);
  const rent=a.rent!=null?a.rent:8000,water=a.water!=null?a.water:300,elec=a.elec||0,other=Array.isArray(a.other)?a.other:[];
  const sal=TCH.reduce((x,t)=>x+(SAL[t.uid]||0),0),oth=other.reduce((x,o)=>x+(Number(o.a)||0),0);
  const spend=rent+water+elec+sal+oth;CUR={rent,water,elec,other};
