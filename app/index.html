@@ -193,10 +193,10 @@ async function viewLogin(){
  <label>${T('Mobile number','மொபைல் எண்')}</label><input id="ph" inputmode="numeric" maxlength="10" autocomplete="username">
  <label>PIN</label><input id="pn" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password">
  <div id="m"></div><button class="btn" id="go">${T('Sign in','உள்நுழை')}</button>
- <p class="mut c">${T('Forgot PIN? Ask the centre owner.','PIN மறந்துவிட்டதா? உரிமையாளரிடம் கேளுங்கள்.')}</p></div><div id="setup"></div>`);
+ <p class="mut c">${T('Forgot PIN? Ask the centre Academic Director.','PIN மறந்துவிட்டதா? அகாடமிக் டைரக்டரிடம் கேளுங்கள்.')}</p></div><div id="setup"></div>`);
  $('go').onclick=doLogin;$('pn').onkeydown=e=>{if(e.key==='Enter')doLogin()};
  const ex=await ownerExists();
- if(ex===false)$('setup').innerHTML=`<div class="card"><h2>${T('First-time setup','முதல் முறை அமைப்பு')}</h2><p class="mut">${T('The owner account is not created yet.','உரிமையாளர் கணக்கு இன்னும் உருவாக்கப்படவில்லை.')}</p><button class="btn gr" onclick="window.YX.setup()">${T('Set up owner account','உரிமையாளர் கணக்கை உருவாக்கு')}</button></div>`;
+ if(ex===false)$('setup').innerHTML=`<div class="card"><h2>${T('First-time setup','முதல் முறை அமைப்பு')}</h2><p class="mut">${T('The Academic Director account is not created yet.','அகாடமிக் டைரக்டர் கணக்கு இன்னும் உருவாக்கப்படவில்லை.')}</p><button class="btn gr" onclick="window.YX.setup()">${T('Set up Academic Director account','அகாடமிக் டைரக்டர் கணக்கை உருவாக்கு')}</button></div>`;
 }
 async function doLogin(){
  if(busy)return;const ph=$('ph').value.trim(),pn=$('pn').value.trim();
@@ -214,7 +214,7 @@ async function doLogin(){
  busy=false;ME=null;route();
 }
 async function viewSetup(){
- $('app').innerHTML=shell(`<div class="card"><h2>${T('Create owner account','உரிமையாளர் கணக்கு')}</h2>
+ $('app').innerHTML=shell(`<div class="card"><h2>${T('Create Academic Director account','அகாடமிக் டைரக்டர் கணக்கு')}</h2>
  <p class="mut">${T('Mobile number is fixed to the centre number. Choose a 6-digit PIN and remember it.','மொபைல் எண் மையத்தின் எண்ணாக நிலையானது. 6 இலக்க PIN தேர்ந்தெடுத்து நினைவில் வையுங்கள்.')}</p>
  <label>${T('Mobile number','மொபைல் எண்')}</label><input id="ph" value="${OWNER_PHONE}" disabled>
  <label>${T('New 6-digit PIN','புதிய 6 இலக்க PIN')}</label><input id="pn" type="password" inputmode="numeric" maxlength="6">
@@ -222,9 +222,9 @@ async function viewSetup(){
  <div id="m"></div><button class="btn" id="go">${T('Create','உருவாக்கு')}</button><button class="btn gr" onclick="window.YX.route()">${T('Back','பின்')}</button></div>`);
  $('go').onclick=async()=>{
   const a=$('pn').value.trim(),b=$('pn2').value.trim();
-  if(!/^\d{6}$/.test(a))return msg(T('Owner PIN must be exactly 6 digits.','உரிமையாளர் PIN சரியாக 6 இலக்கம்.'));
+  if(!/^\d{6}$/.test(a))return msg(T('Academic Director PIN must be exactly 6 digits.','அகாடமிக் டைரக்டர் PIN சரியாக 6 இலக்கம்.'));
   if(a!==b)return msg(T('The two PINs do not match.','இரு PIN-களும் பொருந்தவில்லை.'));
-  if(await ownerExists()!==false)return msg(T('Owner already exists.','உரிமையாளர் ஏற்கெனவே உள்ளார்.'));
+  if(await ownerExists()!==false)return msg(T('Academic Director already exists.','அகாடமிக் டைரக்டர் ஏற்கெனவே உள்ளார்.'));
   $('go').disabled=true;busy=true;
   try{
    const c=await createUserWithEmailAndPassword(auth,mail(OWNER_PHONE,1),pass(a));
@@ -270,7 +270,7 @@ async function viewHome(){
  $('so').onclick=()=>signOut(auth);
  try{await V[TAB]()}catch(e){$('v').innerHTML=`<div class="msg err">${esc(errText(e))}</div>`}
 }
-const roleName=r=>r==='owner'?T('Owner','உரிமையாளர்'):r==='teacher'?T('Teacher','ஆசிரியர்'):T('Parent','பெற்றோர்');
+const roleName=r=>r==='owner'?T('Academic Director','அகாடமிக் டைரக்டர்'):r==='teacher'?T('Teacher','ஆசிரியர்'):T('Parent','பெற்றோர்');
 const stTag=a=>!a?`<span class="tag">${T('Not marked','குறிக்கவில்லை')}</span>`:a.st==='A'?`<span class="tag off">${T('Absent','வரவில்லை')}</span>`:`<span class="tag ok">${T('Present','வந்தார்')}${a.in?' '+a.in:''}${a.out?' → '+a.out:''}</span>`;
 const fmtD=d=>{const [y,m,dd]=d.split('-');return dd+'-'+m+'-'+y};
 V.home=async()=>{
@@ -416,7 +416,7 @@ async function mkAccount(){
  const name=$('nn').value.trim(),ph=$('np').value.trim(),role=$('rl').value;
  if(!name)return m2(T('Enter the name.','பெயரை உள்ளிடவும்.'));
  if(!okPhone(ph))return m2(T('Enter a valid 10-digit mobile number.','சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.'));
- if(ph===OWNER_PHONE)return m2(T('That is the owner number.','இது உரிமையாளர் எண்.'));
+ if(ph===OWNER_PHONE)return m2(T('That is the Academic Director number.','இது அகாடமிக் டைரக்டர் எண்.'));
  $('mk').disabled=true;m2('');
  try{
   const pin=await mkUser(ph,name,role,1);
@@ -447,7 +447,7 @@ async function reset(id){
 }
 let EXS=[],EXID='',MK={},MKP=[];
 async function loadEx(){const q=await getDocs(collection(fs,'exams'));EXS=[];q.forEach(d=>EXS.push({id:d.id,...d.data()}));EXS.sort((a,b)=>(a.date||'')<(b.date||'')?1:-1)}
-const exTag=e=>e.status==='published'?`<span class="tag ok">${T('Published','வெளியிடப்பட்டது')}</span>`:`<span class="tag">${T('Waiting for owner','உரிமையாளர் ஒப்புதல் காத்திருக்கிறது')}</span>`;
+const exTag=e=>e.status==='published'?`<span class="tag ok">${T('Published','வெளியிடப்பட்டது')}</span>`:`<span class="tag">${T('Waiting for Academic Director','அகாடமிக் டைரக்டர் ஒப்புதல் காத்திருக்கிறது')}</span>`;
 async function exCard(){
  try{await loadEx()}catch(e){return ''}
  const d=EXS.filter(e=>e.status!=='published');if(!d.length)return '';
@@ -486,7 +486,7 @@ async function exView(){
  ${rows.map(s=>{const m=MK[s.id];const v=m?(m.ab?'A':m.m):'';return `<div class="row"><b>${esc(s.name)}</b><input id="mk_${s.id}" style="width:80px" value="${esc(v)}" ${lock?'disabled':''}></div>`}).join('')||`<p class="mut">${T('No students in this class.','இந்த வகுப்பில் மாணவர் இல்லை.')}</p>`}
  ${rows.length&&!lock?`<button class="btn" onclick="window.YX.saveMk()">${T('Save marks','மதிப்பெண்களைச் சேமி')}</button>`:''}
  ${ME.role==='owner'&&e.status!=='published'?`<button class="btn" style="background:var(--acc);color:#16223b" onclick="window.YX.pubEx()">${T('Approve & publish to parents','ஒப்புதல் அளித்து பெற்றோருக்கு வெளியிடு')}</button>`:''}
- ${ME.role!=='owner'&&e.status!=='published'?`<p class="mut">${T('After you save, the owner will approve and publish.','சேமித்த பிறகு உரிமையாளர் ஒப்புதல் அளித்து வெளியிடுவார்.')}</p>`:''}</div>`;
+ ${ME.role!=='owner'&&e.status!=='published'?`<p class="mut">${T('After you save, the Academic Director will approve and publish.','சேமித்த பிறகு அகாடமிக் டைரக்டர் ஒப்புதல் அளித்து வெளியிடுவார்.')}</p>`:''}</div>`;
 }
 async function saveMk(){
  const e=EXS.find(x=>x.id===EXID);if(!e)return;
@@ -580,7 +580,7 @@ const feeHtml=s=>{return '';
 async function loadNot(){try{const q=await getDocs(collection(fs,'notices'));NOT=[];q.forEach(d=>NOT.push({id:d.id,...d.data()}));NOT.sort((a,b)=>(a.date||'')<(b.date||'')?1:-1)}catch(e){NOT=[]}}
 async function ntCard(){
  await loadNot();if(!NOT.length)return '';
- return `<div class="card"><h2>${T('Notices','அறிவிப்புகள்')}</h2>${NOT.slice(0,5).map(n=>`<div class="row" style="display:block"><b>${esc(n.title)}</b> <span class="mut">${fmtD(n.date)}</span> <span class="tag">👤 ${T('Owner','உரிமையாளர்')}</span><br><span style="white-space:pre-wrap">${esc(n.body||'')}</span></div>`).join('')}</div>`;
+ return `<div class="card"><h2>${T('Notices','அறிவிப்புகள்')}</h2>${NOT.slice(0,5).map(n=>`<div class="row" style="display:block"><b>${esc(n.title)}</b> <span class="mut">${fmtD(n.date)}</span> <span class="tag">👤 ${T('Academic Director','அகாடமிக் டைரக்டர்')}</span><br><span style="white-space:pre-wrap">${esc(n.body||'')}</span></div>`).join('')}</div>`;
 }
 V.nt=async()=>{
  await loadNot();
@@ -687,7 +687,7 @@ async function ownerDash(){
  const nAc=(ac.match(/<div class="card"/g)||[]).length;
  const pc=(l,ic,pr,ab,tot,w,oc,k,list,x)=>`<div class="sc pc" onclick="${oc}"><div style="flex:1"><div class="l">${l}</div><div class="v"><span style="color:#1B8F1E">${pr}</span><small style="font-size:18px"> / </small><span style="color:#d64545">${ab}</span></div><div class="pl"><span style="color:#1B8F1E">● ${T('Present','வந்தவர்')}</span><span style="color:#d64545">● ${T('Absent','வராதவர்')}</span></div><div class="s">${T('Total','மொத்தம்')} ${tot} ${w}. ${ab} ${T('absent today','இன்று வரவில்லை')}.${x||''}</div>${ab?`<button class="abtn" onclick="event.stopPropagation();togAbs('${k}')">${ab} ${T('absent — see who','வராதவர் — யார் என்று பார்')} ▾</button><div id="abl_${k}" class="abl" onclick="event.stopPropagation()">${list}</div>`:''}</div><div class="ib tone-b">${ic}</div></div>`;
  let h=`<div class="dtop"><span class="chip b">📅 ${fmtD(td)} (${wk})</span><span class="chip ${hol?'r':'g'}">● ${hol?T('Holiday: ','விடுமுறை: ')+esc(hol.name):T('Working Day','வேலை நாள்')}</span></div>
- <div class="hero2"><div class="hav">${esc((ME.name||'C').trim().charAt(0).toUpperCase())}</div><small>👑 ${T('Owner / Administrator Portal','உரிமையாளர் / நிர்வாகப் பக்கம்')}</small><h1>${T('Welcome, ','வணக்கம், ')}${esc(ME.name||'')} (${T('Founder','நிறுவனர்')})</h1><p>Y Axis Tuition Centre, Melur — ${T('Full Administrative Operations Hub.','முழு நிர்வாகப் பணி மையம்.')}</p></div>
+ <div class="hero2"><div class="hav">${esc((ME.name||'C').trim().charAt(0).toUpperCase())}</div><small>👑 ${T('Academic Director / Administrator Portal','அகாடமிக் டைரக்டர் / நிர்வாகப் பக்கம்')}</small><h1>${T('Welcome, ','வணக்கம், ')}${esc(ME.name||'')} (${T('Founder','நிறுவனர்')})</h1><p>Y Axis Tuition Centre, Melur — ${T('Full Administrative Operations Hub.','முழு நிர்வாகப் பணி மையம்.')}</p></div>
  <div class="dst">
  ${pc(T('Teachers today','இன்றைய ஆசிரியர்கள்'),'🏢',tp,tab,TCH.length,T('teachers','ஆசிரியர்கள்'),"window.YX.tab('att')",'t',tAway.map(t=>`<div class="row"><b>${esc(t.name)}</b><span class="mut">${esc(t.phone)}</span></div>`).join(''),tl?' · '+tl+' '+T('on leave','விடுப்பில்')+'.':'')}
  ${pc(T('Students today','இன்றைய மாணவர்கள்'),'🎓',sp,act.length-sp,act.length,T('students','மாணவர்கள்'),"window.YX.stuAtt()",'s',sAway.map(s=>`<div class="row"><b>${esc(s.name)}<br><span class="mut">${T('Class','வகுப்பு')} ${esc(s.cls)}</span></b></div>`).join(''),'')}
@@ -696,7 +696,7 @@ async function ownerDash(){
  <div class="sc xl"><div><div class="l">${T('Excel & PDF Reports','Excel & PDF அறிக்கைகள்')}</div><input id="rm" type="month" value="${m}" style="margin-top:6px;padding:6px"><button class="btn acc" style="margin-top:8px;padding:8px 12px" onclick="window.YX.rep('x')">⬇ .XLSX ${T('Export','ஏற்றுமதி')}</button><button class="btn bad" style="margin-top:6px;padding:8px 12px" onclick="window.YX.rep('p')">📄 PDF ${T('Report','அறிக்கை')}</button><div class="s" style="margin-top:6px">${T('Overall report of this month','இந்த மாத முழு அறிக்கை')}</div></div></div></div>`;
  if(ac)h+=`<div class="an"><div style="margin-bottom:8px"><span class="tag2">${T('ACTION NEEDED','உங்கள் முடிவு தேவை')} · ${nAc}</span> <b style="color:#6b3fd0">${T('Waiting for your decision','உங்கள் முடிவுக்காகக் காத்திருக்கிறது')}</b></div>${ac}</div>`;
  h+=`<div class="card"><div class="chd">▦ ${T('Quick Actions','விரைவு செயல்கள்')}</div><div class="qa">${[['att','🗓️',T('Attendance','வருகை')],['stu','📝',T('Student Entry','மாணவர் பதிவு')],['lv','🌴',T('Leave','விடுப்பு')],['cal','🎉',T('Calendar','நாட்காட்டி')],['pgrid','📈',T('Progress','முன்னேற்றம்')],['acc','🔑',T('Accounts','கணக்குகள்')]].map(x=>`<button class="qb" onclick="window.YX.tab('${x[0]}')"><span>${x[1]}</span>${x[2]}</button>`).join('')}</div></div>`;
- h+=`<div class="card"><div class="chd sp"><span>💰 ${T('Teacher Salary & Payroll (Owner only)','ஆசிரியர் சம்பளம் & பட்டியல் (உரிமையாளர் மட்டும்)')}</span><span><span class="chip ${p.locked?'g':'o'}">${p.locked?T('STATUS: LOCKED','நிலை: பூட்டப்பட்டது'):prov?T('STATUS: PROVISIONAL','நிலை: தற்காலிகம்'):T('STATUS: REVIEW MODE','நிலை: சரிபார்ப்பு')}</span> <button class="btn sm" ${p.locked||prov?'disabled':''} onclick="window.YX.tab('pay')">${T('Lock Monthly Payroll','மாத சம்பளத்தைப் பூட்டு')}</button></span></div>
+ h+=`<div class="card"><div class="chd sp"><span>💰 ${T('Teacher Salary & Payroll (Academic Director only)','ஆசிரியர் சம்பளம் & பட்டியல் (அகாடமிக் டைரக்டர் மட்டும்)')}</span><span><span class="chip ${p.locked?'g':'o'}">${p.locked?T('STATUS: LOCKED','நிலை: பூட்டப்பட்டது'):prov?T('STATUS: PROVISIONAL','நிலை: தற்காலிகம்'):T('STATUS: REVIEW MODE','நிலை: சரிபார்ப்பு')}</span> <button class="btn sm" ${p.locked||prov?'disabled':''} onclick="window.YX.tab('pay')">${T('Lock Monthly Payroll','மாத சம்பளத்தைப் பூட்டு')}</button></span></div>
  <div class="rule"><b>${T('Salary Rule','சம்பள விதி')}:</b> ${T('Daily Salary = Monthly Basic Salary ÷ divisor. Deduction = Daily Salary × (Unpaid Leave + Unauthorized Absence). Paid leave is not deducted.','ஒரு நாள் சம்பளம் = மாத அடிப்படைச் சம்பளம் ÷ வகுப்பான். கழிவு = ஒரு நாள் சம்பளம் × (ஊதியமற்ற விடுப்பு + அனுமதியற்ற வராமை). ஊதிய விடுப்புக்குக் கழிவு இல்லை.')}</div>
  <div style="overflow-x:auto"><table class="pt"><tr><th>${T('Teacher','ஆசிரியர்')}</th><th>${T('Basic','அடிப்படை')}</th><th>${T('Working days','வேலை நாட்கள்')}</th><th>${T('Paid leave','ஊதிய விடுப்பு')}</th><th>${T('Unpaid / Absent','ஊதியமற்ற / வராமை')}</th><th>${T('Daily','ஒரு நாள்')}</th><th>${T('Deduction','கழிவு')}</th><th>${T('Payable','வழங்க வேண்டியது')}</th></tr>${rows.map(o=>`<tr><td><b>${esc(o.t.name)}</b></td><td>${rs2(o.r.sal)}</td><td>${o.r.div}</td><td>${o.r.pl} / 1</td><td>${o.r.ul+o.r.ua?`<span class="chip r">${o.r.ul+o.r.ua}</span>`:'0'}</td><td>${rs2(o.r.daily)}</td><td style="color:#d64545">${o.r.ded?'− '+rs2(o.r.ded):rs2(0)}</td><td><b style="color:#1B8F1E">${rs2(o.r.pay)}</b></td></tr>`).join('')}</table></div>${prov?`<p class="mut" style="margin:8px 0 0">${T('This month is not over yet — amounts are provisional and can be locked only after month end.','இம்மாதம் இன்னும் முடியவில்லை — தொகைகள் தற்காலிகம்; மாத இறுதிக்குப் பிறகே பூட்டலாம்.')}</p>`:''}</div>`;
  h+=await ntCard();
@@ -836,7 +836,7 @@ V.pgrid=async()=>{
  const avg=s=>{let a=0,n=0;ex.forEach(e=>{const x=mk[e.id+'_'+s.id];if(x&&!x.ab&&Number(x.max||e.max)>0){a+=Number(x.m)/Number(x.max||e.max);n++}});return n?Math.round(a*1000/n)/10:null};
  window.__pg={ex,mk,rows,avg};
  $('v').innerHTML=`<div class="chips">${CLASSES.map(c=>`<button class="${c===PGC?'on':''}" onclick="window.YX.pgc('${c}')">${c}</button>`).join('')}</div>
- <div class="card" style="overflow-x:auto"><h2>${T('Progress Reports','முன்னேற்ற அறிக்கைகள்')} · ${T('Class','வகுப்பு')} ${PGC}</h2>`+(ex.length&&rows.length?`<table class="xt"><tr><th>${T('Student','மாணவர்')}</th>${ex.map(e=>`<th>${esc(e.name)}<br><small>${esc(e.subject||'')} /${e.max}</small></th>`).join('')}<th>${T('Avg %','சராசரி %')}</th></tr>`+rows.map(s=>{const a=avg(s);return `<tr><td>${esc(s.name)}</td>${ex.map(e=>{const x=mk[e.id+'_'+s.id];return `<td>${x?(x.ab?'A':esc(x.m)):'–'}</td>`}).join('')}<td><b>${a==null?'–':a}</b></td></tr>`}).join('')+`</table><div class="ab"><button class="btn sm" onclick="window.YX.pgX()">📗 ${T('Export Excel (.xlsx)','Excel ஏற்றுமதி (.xlsx)')}</button><button class="btn sm gr" onclick="window.YX.pgP()">📄 ${T('Export PDF','PDF ஏற்றுமதி')}</button></div><p class="mut">A = ${T('absent','வரவில்லை')}. ${T('Marks pending the owner\'s approval are visible to staff only.','உரிமையாளர் ஒப்புதல் நிலுவையில் உள்ள மதிப்பெண்கள் ஆசிரியர்களுக்கு மட்டுமே தெரியும்.')}</p>`:`<p class="mut">${T('No exams or students in this class yet. Create exams in the Exams tab.','இந்த வகுப்புக்கு தேர்வுகள் அல்லது மாணவர்கள் இல்லை. தேர்வுகள் பகுதியில் உருவாக்கவும்.')}</p>`)+'</div>';
+ <div class="card" style="overflow-x:auto"><h2>${T('Progress Reports','முன்னேற்ற அறிக்கைகள்')} · ${T('Class','வகுப்பு')} ${PGC}</h2>`+(ex.length&&rows.length?`<table class="xt"><tr><th>${T('Student','மாணவர்')}</th>${ex.map(e=>`<th>${esc(e.name)}<br><small>${esc(e.subject||'')} /${e.max}</small></th>`).join('')}<th>${T('Avg %','சராசரி %')}</th></tr>`+rows.map(s=>{const a=avg(s);return `<tr><td>${esc(s.name)}</td>${ex.map(e=>{const x=mk[e.id+'_'+s.id];return `<td>${x?(x.ab?'A':esc(x.m)):'–'}</td>`}).join('')}<td><b>${a==null?'–':a}</b></td></tr>`}).join('')+`</table><div class="ab"><button class="btn sm" onclick="window.YX.pgX()">📗 ${T('Export Excel (.xlsx)','Excel ஏற்றுமதி (.xlsx)')}</button><button class="btn sm gr" onclick="window.YX.pgP()">📄 ${T('Export PDF','PDF ஏற்றுமதி')}</button></div><p class="mut">A = ${T('absent','வரவில்லை')}. ${T('Marks pending the Academic Director\'s approval are visible to staff only.','அகாடமிக் டைரக்டர் ஒப்புதல் நிலுவையில் உள்ள மதிப்பெண்கள் ஆசிரியர்களுக்கு மட்டுமே தெரியும்.')}</p>`:`<p class="mut">${T('No exams or students in this class yet. Create exams in the Exams tab.','இந்த வகுப்புக்கு தேர்வுகள் அல்லது மாணவர்கள் இல்லை. தேர்வுகள் பகுதியில் உருவாக்கவும்.')}</p>`)+'</div>';
 };
 const pgRows=()=>{const {ex,mk,rows,avg}=window.__pg;return [['Student'].concat(ex.map(e=>e.name+' ('+(e.subject||'')+' /'+e.max+')'),['Avg %'])].concat(rows.map(s=>[s.name].concat(ex.map(e=>{const x=mk[e.id+'_'+s.id];return x?(x.ab?'A':x.m):''}),[avg(s)==null?'':avg(s)])))};
 /* ---- alerts ---- */
@@ -855,7 +855,7 @@ async function parAlerts(){
  try{const q=await getDocs(query(collection(fs,'marks'),where('parentPhone','==',ME.phone),where('pub','==',true)));const mk=[];q.forEach(d=>mk.push(d.data()));mk.sort((a,b)=>(a.date||'')<(b.date||'')?1:-1);
   if(mk.length)h+=`<div class="card"><h2>📝 ${T('Latest results','சமீபத்திய முடிவுகள்')}</h2>${mk.slice(0,6).map(x=>{const s=STU.find(z=>z.id===x.sid);return `<div class="row"><b>${esc(s?s.name:'')}<br><span class="mut">${esc(x.exam||'')} · ${esc(x.subject||'')}</span></b><span class="tag ok">${x.ab?'A':esc(x.m)+'/'+esc(x.max)}</span></div>`}).join('')}</div>`}catch(e){}
  await loadNot();
- h+=NOT.length?`<div class="card"><h2>📢 ${T('Notices','அறிவிப்புகள்')}</h2>${NOT.slice(0,15).map(n=>`<div class="row" style="display:block"><b>${esc(n.title)}</b> <span class="mut">${fmtD(n.date)}</span> <span class="tag">👤 ${T('Owner','உரிமையாளர்')}</span><br><span style="white-space:pre-wrap">${esc(n.body||'')}</span></div>`).join('')}</div>`:'';
+ h+=NOT.length?`<div class="card"><h2>📢 ${T('Notices','அறிவிப்புகள்')}</h2>${NOT.slice(0,15).map(n=>`<div class="row" style="display:block"><b>${esc(n.title)}</b> <span class="mut">${fmtD(n.date)}</span> <span class="tag">👤 ${T('Academic Director','அகாடமிக் டைரக்டர்')}</span><br><span style="white-space:pre-wrap">${esc(n.body||'')}</span></div>`).join('')}</div>`:'';
  $('v').innerHTML=h||alc('✅',T('No alerts right now.','இப்போது அறிவிப்புகள் இல்லை.'));
 }
 /* ---- settings ---- */
@@ -1074,7 +1074,7 @@ V.acc=async()=>{
 async function mkAcc(){
  const ph=$('np').value.trim();m2('');
  if(!okPhone(ph))return m2(T('Enter a valid 10-digit mobile number.','சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.'));
- if(ph===OWNER_PHONE)return m2(T('That is the owner number.','இது உரிமையாளர் எண்.'));
+ if(ph===OWNER_PHONE)return m2(T('That is the Academic Director number.','இது அகாடமிக் டைரக்டர் எண்.'));
  let name,stu=null;
  if(ACAT==='t'){name=$('nn').value.trim();if(!name)return m2(T('Enter the name.','பெயரை உள்ளிடவும்.'))}
  else{const sn=$('sn').value.trim();if(!sn)return m2(T('Enter the student name.','மாணவர் பெயரை உள்ளிடவும்.'));name=$('spn').value.trim()||T('Parent','பெற்றோர்');stu={name:sn,cls:$('sc').value}}
@@ -1145,7 +1145,7 @@ V.acc=async()=>{
 mkAcc=async function(){
  const ph=$('np').value.trim();m2('');
  if(!okPhone(ph))return m2(T('Enter a valid 10-digit mobile number.','சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.'));
- if(ph===OWNER_PHONE)return m2(T('That is the owner number.','இது உரிமையாளர் எண்.'));
+ if(ph===OWNER_PHONE)return m2(T('That is the Academic Director number.','இது அகாடமிக் டைரக்டர் எண்.'));
  let name,rows=[];
  if(ACAT==='t'){name=$('nn').value.trim();if(!name)return m2(T('Enter the name.','பெயரை உள்ளிடவும்.'))}
  else{name=$('spn').value.trim()||T('Parent','பெற்றோர்');
@@ -1211,7 +1211,7 @@ async function stuAdd(){
  try{
   await setDoc(doc(collection(fs,'students')),{name,cls,school,parentName:pn,parentPhone:pp,active:true,by:ME.name,at:serverTimestamp()});
   let msg=T('Student saved.','மாணவர் சேமிக்கப்பட்டது.');
-  if(ME.role==='teacher'){await ensureParentReq(pp,pn,name);msg+=' '+T('The owner will be notified to create the parent login.','பெற்றோர் உள்நுழைவு உருவாக்க உரிமையாளருக்குத் தெரிவிக்கப்படும்.')}
+  if(ME.role==='teacher'){await ensureParentReq(pp,pn,name);msg+=' '+T('The Academic Director will be notified to create the parent login.','பெற்றோர் உள்நுழைவு உருவாக்க அகாடமிக் டைரக்டருக்குத் தெரிவிக்கப்படும்.')}
   await loadStu();await loadAtt(today());rerost();
   $('sn').value='';$('ss').value='';m2(msg,true);$('sadd').disabled=false;
   if(ME.role==='owner'){
@@ -1279,7 +1279,7 @@ async function stuSave(){
   if(ME.role==='teacher')await ensureParentReq(pp,pn,rows.map(r=>r.name).join(', '));
   await loadStu();await loadAtt(today());
   $('sform').innerHTML='';
-  $('sdone').innerHTML=`<div class="msg okm">${T('Saved: ','சேமிக்கப்பட்டது: ')}${esc(rows.map(r=>r.name).join(', '))}.${prev.length?' '+T('This parent number already has: ','இந்த பெற்றோர் எண்ணில் ஏற்கெனவே உள்ளவர்: ')+esc(prev.join(', '))+' — '+T('combined under the same parent.','ஒரே பெற்றோரின் கீழ் இணைக்கப்பட்டது.'):''}${ME.role==='teacher'?' '+T('The owner has been notified to create the parent login.','பெற்றோர் உள்நுழைவு உருவாக்க உரிமையாளருக்குத் தெரிவிக்கப்பட்டது.'):''}</div>`;
+  $('sdone').innerHTML=`<div class="msg okm">${T('Saved: ','சேமிக்கப்பட்டது: ')}${esc(rows.map(r=>r.name).join(', '))}.${prev.length?' '+T('This parent number already has: ','இந்த பெற்றோர் எண்ணில் ஏற்கெனவே உள்ளவர்: ')+esc(prev.join(', '))+' — '+T('combined under the same parent.','ஒரே பெற்றோரின் கீழ் இணைக்கப்பட்டது.'):''}${ME.role==='teacher'?' '+T('The Academic Director has been notified to create the parent login.','பெற்றோர் உள்நுழைவு உருவாக்க அகாடமிக் டைரக்டருக்குத் தெரிவிக்கப்பட்டது.'):''}</div>`;
   rerost();
  }catch(e){m2(errText(e));const b=$('sadd');if(b)b.disabled=false}
 }
@@ -1429,7 +1429,7 @@ function tabTests(s){
  h+=`<button class="btn" style="background:#1B8F1E" onclick="window.YX.pgTab('tests',true)">＋ ${T('Add test marks','தேர்வு மதிப்பெண் சேர்')}</button>`;
  if(PG.tf==='new'){
   h+=`<div class="card"><b>${T('New test — subjects of class ','புதிய தேர்வு — வகுப்பு ')}${esc(s.cls)}</b><div class="two"><div><label>${T('Date','தேதி')}</label><input id="t_d" type="date" value="${today()}" max="${today()}"></div><div><label>${T('Out of','மொத்தம்')}</label><select id="t_x" onchange="window.YX.pgOut('t_x')">${outOpts(50)}</select></div></div>
-  <p class="mut">${T('Enter marks only for subjects written (write A for absent). Empty ones are not counted.','எழுதிய பாடங்களுக்கு மட்டும் மதிப்பெண் உள்ளிடவும் (வரவில்லை எனில் A). காலியாக விட்டவை கணக்கில் சேராது.')}${ME.role==='owner'?' '+T('Marks entered by the owner are published to the parent immediately.','உரிமையாளர் உள்ளிடும் மதிப்பெண்கள் உடனே பெற்றோருக்கு வெளியிடப்படும்.'):' '+T('After saving, the owner will approve and publish.','சேமித்த பிறகு உரிமையாளர் ஒப்புதல் அளித்து வெளியிடுவார்.')}</p>
+  <p class="mut">${T('Enter marks only for subjects written (write A for absent). Empty ones are not counted.','எழுதிய பாடங்களுக்கு மட்டும் மதிப்பெண் உள்ளிடவும் (வரவில்லை எனில் A). காலியாக விட்டவை கணக்கில் சேராது.')}${ME.role==='owner'?' '+T('Marks entered by the Academic Director are published to the parent immediately.','அகாடமிக் டைரக்டர் உள்ளிடும் மதிப்பெண்கள் உடனே பெற்றோருக்கு வெளியிடப்படும்.'):' '+T('After saving, the Academic Director will approve and publish.','சேமித்த பிறகு அகாடமிக் டைரக்டர் ஒப்புதல் அளித்து வெளியிடுவார்.')}</p>
   ${SUBJ(s.cls).map((z,i)=>`<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="flex:1">${esc(subN(z))}</span><select id="tm_${i}" class="mk" data-o="t_x" style="width:110px">${mkOpts(50,'')}</select></div>`).join('')}<div id="xs"></div><button class="btn sm gr" style="margin-top:8px" onclick="window.YX.pgAddSub()">＋ ${T('Add subject','பாடம் சேர்')}</button>
   <div id="m2"></div><div class="two" style="margin-top:10px"><button class="btn" onclick="window.YX.pgSaveTests()">${T('Save','சேமி')}</button><button class="btn gr" onclick="window.YX.pgTab('tests',false)">${T('Cancel','ரத்து')}</button></div></div>`;
  }
@@ -1437,14 +1437,14 @@ function tabTests(s){
  l.forEach(x=>{
   if(PG.tf===x.id){h+=`<tr><td colspan="4"><div style="background:#f3f6fc;border-radius:10px;padding:8px"><b>${fmtD(x.date)} · ${esc(subN(x.subject))}</b><div class="two"><div><label>${T('Marks (A = absent)','மதிப்பெண் (A = வரவில்லை)')}</label><select id="e_m" class="mk" data-o="e_x">${mkOpts(Number(x.max),x.ab?'A':x.m)}</select></div><div><label>${T('Out of','மொத்தம்')}</label><select id="e_x" onchange="window.YX.pgOut('e_x')">${outOpts(Number(x.max))}</select></div></div><div id="m2"></div><div class="two"><button class="btn" onclick="window.YX.pgSaveEdit('${x.id}')">${T('Save','சேமி')}</button><button class="btn gr" onclick="window.YX.pgTab('tests',false)">${T('Cancel','ரத்து')}</button></div></div></td></tr>`;return}
   const can=ME.role==='owner'||(!x.pub&&x.date>=pAddD(today(),-7));
-  h+=`<tr><td>${fmtD(x.date)}</td><td>${esc(subN(x.subject))}</td><td>${x.ab?T('Absent','வரவில்லை'):x.m+'/'+x.max+' ('+rnd(pcn(x))+'%)'}<br><span class="tag ${x.pub?'ok':''}">${x.pub?T('Published','வெளியிடப்பட்டது'):T('Waiting for owner','உரிமையாளர் ஒப்புதல்')}</span></td><td style="white-space:nowrap">${can?`<button class="btn sm gr" onclick="window.YX.pgEdit('${x.id}')">✎</button>`:`<span class="mut">🔒</span>`}${ME.role==='owner'?` <button class="btn sm gr" onclick="window.YX.pgDel('${x.id}')">🗑</button>`:''}</td></tr>`});
+  h+=`<tr><td>${fmtD(x.date)}</td><td>${esc(subN(x.subject))}</td><td>${x.ab?T('Absent','வரவில்லை'):x.m+'/'+x.max+' ('+rnd(pcn(x))+'%)'}<br><span class="tag ${x.pub?'ok':''}">${x.pub?T('Published','வெளியிடப்பட்டது'):T('Waiting for Academic Director','அகாடமிக் டைரக்டர் ஒப்புதல்')}</span></td><td style="white-space:nowrap">${can?`<button class="btn sm gr" onclick="window.YX.pgEdit('${x.id}')">✎</button>`:`<span class="mut">🔒</span>`}${ME.role==='owner'?` <button class="btn sm gr" onclick="window.YX.pgDel('${x.id}')">🗑</button>`:''}</td></tr>`});
  if(!l.length)h+=`<tr><td colspan="4" class="mut">${T('No tests yet.','தேர்வுகள் இல்லை.')}</td></tr>`;
  return h+'</table></div>';
 }
 function tabDet(s){
  const r=(a,b)=>`<tr><th>${a}</th><td>${b==null||b===''?'—':esc(b)}</td></tr>`;
  if(PG.ed&&ME.role==='owner')return `<div class="card"><label>${T('Student name','மாணவர் பெயர்')}</label><input id="d_n" value="${esc(s.name||'')}"><label>${T('Class','வகுப்பு')}</label><select id="d_c">${CLASSES.map(c=>`<option ${c===s.cls?'selected':''}>${c}</option>`).join('')}</select><label>${T('School','பள்ளி')}</label><input id="d_s" value="${esc(s.school||'')}"><label>${T('Parent name','பெற்றோர் பெயர்')}</label><input id="d_p" value="${esc(s.parentName||'')}"><div id="m2"></div><div class="two"><button class="btn" onclick="window.YX.pgDetSave()">${T('Save','சேமி')}</button><button class="btn gr" onclick="window.YX.pgDetEdit(false)">${T('Cancel','ரத்து')}</button></div></div>`;
- return `<div class="card">${pgBox()}<table class="xt">${r(T('Name','பெயர்'),s.name)}${r(T('School','பள்ளி'),s.school)}${r(T('Class','வகுப்பு'),s.cls)}${r(T('Parent name','பெற்றோர் பெயர்'),s.parentName)}<tr><th>${T('Parent mobile','பெற்றோர் மொபைல்')}</th><td>${s.parentPhone?`<a href="tel:${esc(s.parentPhone)}" style="color:var(--pri);font-weight:700">📞 ${esc(s.parentPhone)}</a>`:'—'}</td></tr>${r(T('Joining date','சேர்ந்த தேதி'),fdy(joinD(s)))}</table>${ME.role==='owner'?`<button class="btn gr" style="margin-top:10px" onclick="window.YX.pgDetEdit(true)">✎ ${T('Edit details','விவரம் திருத்து')}</button>`:`<p class="mut">${T('Only the owner can change details.','உரிமையாளர் மட்டுமே விவரங்களை மாற்ற முடியும்.')}</p>`}</div>`;
+ return `<div class="card">${pgBox()}<table class="xt">${r(T('Name','பெயர்'),s.name)}${r(T('School','பள்ளி'),s.school)}${r(T('Class','வகுப்பு'),s.cls)}${r(T('Parent name','பெற்றோர் பெயர்'),s.parentName)}<tr><th>${T('Parent mobile','பெற்றோர் மொபைல்')}</th><td>${s.parentPhone?`<a href="tel:${esc(s.parentPhone)}" style="color:var(--pri);font-weight:700">📞 ${esc(s.parentPhone)}</a>`:'—'}</td></tr>${r(T('Joining date','சேர்ந்த தேதி'),fdy(joinD(s)))}</table>${ME.role==='owner'?`<button class="btn gr" style="margin-top:10px" onclick="window.YX.pgDetEdit(true)">✎ ${T('Edit details','விவரம் திருத்து')}</button>`:`<p class="mut">${T('Only the Academic Director can change details.','அகாடமிக் டைரக்டர் மட்டுமே விவரங்களை மாற்ற முடியும்.')}</p>`}</div>`;
 }
 function pgStudent(s){
  const par=ME.role==='parent';
@@ -1473,19 +1473,19 @@ async function pgSaveTests(){
  const s=STU.find(x=>x.id===PG.sid);if(!s)return;const g=i=>$(i).value.trim();const d=g('t_d'),mx=Number(g('t_x'));
  if(!d||!(mx>0))return m2(T('Enter date and total marks.','தேதி, மொத்த மதிப்பெண் உள்ளிடவும்.'));
  if(d>today())return m2(T('Date cannot be in the future.','எதிர்கால தேதி கூடாது.'));
- if(ME.role==='teacher'&&d<pAddD(today(),-7))return m2(T('This date is older than 1 week — locked. Ask the owner.','இந்த தேதி 1 வாரத்துக்கு மேல் பழையது — பூட்டப்பட்டது. உரிமையாளரிடம் கேட்கவும்.'));
+ if(ME.role==='teacher'&&d<pAddD(today(),-7))return m2(T('This date is older than 1 week — locked. Ask the Academic Director.','இந்த தேதி 1 வாரத்துக்கு மேல் பழையது — பூட்டப்பட்டது. அகாடமிக் டைரக்டரிடம் கேட்கவும்.'));
  const add=[];let bad=false;
  SUBJ(s.cls).forEach((z,i)=>{const v=g('tm_'+i);if(v==='')return;if(/^a$/i.test(v)){add.push({z,m:null,ab:true});return}const n=Number(v);if(!(n>=0&&n<=mx))bad=true;add.push({z,m:n,ab:false})});
  document.querySelectorAll('#xs .xr').forEach(r=>{const z=r.querySelector('.xn').value.trim(),v=r.querySelector('.xv').value.trim();if(!z||v==='')return;if(/^a$/i.test(v)){add.push({z,m:null,ab:true});return}const n=Number(v);if(!(n>=0&&n<=mx))bad=true;add.push({z,m:n,ab:false})});
  if(bad||!add.length)return m2(T('Enter valid marks for at least one subject.','குறைந்தது ஒரு பாடத்துக்கு சரியான மதிப்பெண் உள்ளிடவும்.'));
  try{
   for(const a of add)await setDoc(doc(fs,'marks',s.id+'_'+d+'_'+(a.z.replace(/[^A-Za-z0-9\u0B80-\u0BFF]/g,'')||('S'+a.z.length))),{sid:s.id,cls:s.cls,parentPhone:s.parentPhone,subject:a.z,max:mx,m:a.m,ab:a.ab,date:d,exam:'Test',pub:ME.role==='owner',by:ME.name,at:serverTimestamp()});
-  PG.tf=null;PG.msg=T(add.length+' subject marks saved.',add.length+' பாட மதிப்பெண்கள் சேமிக்கப்பட்டன.')+(ME.role==='teacher'?' '+T('The owner has been notified to approve.','உரிமையாளருக்கு ஒப்புதலுக்காகத் தெரிவிக்கப்பட்டது.'):'');
+  PG.tf=null;PG.msg=T(add.length+' subject marks saved.',add.length+' பாட மதிப்பெண்கள் சேமிக்கப்பட்டன.')+(ME.role==='teacher'?' '+T('The Academic Director has been notified to approve.','அகாடமிக் டைரக்டருக்கு ஒப்புதலுக்காகத் தெரிவிக்கப்பட்டது.'):'');
   await V.pgrid();
- }catch(e){m2(String(e&&e.code||'').includes('permission')?T('These marks are already published. Only the owner can change them.','இந்த மதிப்பெண்கள் ஏற்கெனவே வெளியிடப்பட்டவை. உரிமையாளர் மட்டுமே மாற்ற முடியும்.'):errText(e))}
+ }catch(e){m2(String(e&&e.code||'').includes('permission')?T('These marks are already published. Only the Academic Director can change them.','இந்த மதிப்பெண்கள் ஏற்கெனவே வெளியிடப்பட்டவை. அகாடமிக் டைரக்டர் மட்டுமே மாற்ற முடியும்.'):errText(e))}
 }
 async function pgSaveEdit(id){
- const mk0=PD.marks.find(z=>z.id===id);if(ME.role==='teacher'&&mk0&&mk0.date<pAddD(today(),-7))return m2(T('This mark is older than 1 week — locked. Ask the owner.','இந்த மதிப்பெண் 1 வாரத்துக்கு மேல் பழையது — பூட்டப்பட்டது. உரிமையாளரிடம் கேட்கவும்.'));
+ const mk0=PD.marks.find(z=>z.id===id);if(ME.role==='teacher'&&mk0&&mk0.date<pAddD(today(),-7))return m2(T('This mark is older than 1 week — locked. Ask the Academic Director.','இந்த மதிப்பெண் 1 வாரத்துக்கு மேல் பழையது — பூட்டப்பட்டது. அகாடமிக் டைரக்டரிடம் கேட்கவும்.'));
  const v=$('e_m').value.trim(),mx=Number($('e_x').value),ab=/^a$/i.test(v),n=Number(v);
  if(!(mx>0)||(!ab&&(v===''||!(n>=0&&n<=mx))))return m2(T('Enter valid marks.','சரியான மதிப்பெண்களை உள்ளிடவும்.'));
  try{await updateDoc(doc(fs,'marks',id),{m:ab?null:n,max:mx,ab});PG.tf=null;PG.msg=T('Saved.','சேமிக்கப்பட்டது.');await V.pgrid()}catch(e){m2(errText(e))}
@@ -1639,7 +1639,7 @@ viewHome=async function(){
 };
 async function geoGate(act){
  await loadCen();
- if(!CEN)throw {msg:T('The owner has not set the centre location yet, so '+act[0]+' is not possible. Please ask the owner to set it in Settings.','மையத்தின் இருப்பிடத்தை உரிமையாளர் இன்னும் அமைக்கவில்லை, அதனால் '+act[1]+' செய்ய முடியாது. அமைப்புகளில் அமைக்கச் சொல்லுங்கள்.')};
+ if(!CEN)throw {msg:T('The Academic Director has not set the centre location yet, so '+act[0]+' is not possible. Please ask the Academic Director to set it in Settings.','மையத்தின் இருப்பிடத்தை அகாடமிக் டைரக்டர் இன்னும் அமைக்கவில்லை, அதனால் '+act[1]+' செய்ய முடியாது. அமைப்புகளில் அமைக்கச் சொல்லுங்கள்.')};
  const p=await getPos(),d=Math.round(dist(CEN.lat,CEN.lng,p.latitude,p.longitude)),rad=CEN.radius||250;
  if(d>rad)throw {msg:T('You are not at the tuition centre right now (you are outside the centre area). Please reach the centre and then '+act[0]+'.','நீங்கள் இப்போது டியூஷன் மையத்தில் இல்லை (மையத்துக்கு வெளியே இருக்கிறீர்கள்). மையத்துக்குச் சென்ற பிறகு '+act[1]+' செய்யுங்கள்.')};
  return {p,d};
@@ -1691,7 +1691,7 @@ async function saEditSave(d){
  if(o&&hmMin(o)<hmMin(i))return m3(T('Out-time must be after in-time.','புறப்பாடு நேரம் வருகைக்குப் பின் இருக்க வேண்டும்.'));
  try{
   const s=await getDoc(doc(fs,'satt',d+'_'+uid));const r=s.exists()?s.data():null;
-  if(!r||!canEditAtt(r))return m3(T('This record is older than 24 hours and is locked. Ask the owner.','இந்தப் பதிவு 24 மணி நேரத்துக்கு மேல் பழையது — பூட்டப்பட்டது. உரிமையாளரிடம் கேட்கவும்.'));
+  if(!r||!canEditAtt(r))return m3(T('This record is older than 24 hours and is locked. Ask the Academic Director.','இந்தப் பதிவு 24 மணி நேரத்துக்கு மேல் பழையது — பூட்டப்பட்டது. அகாடமிக் டைரக்டரிடம் கேட்கவும்.'));
   await setDoc(doc(fs,'satt',d+'_'+uid),{uid,name:ME.name,date:d,in:i,out:o||null,lat:r.lat==null?null:r.lat,lng:r.lng==null?null:r.lng,dist:r.dist==null?null:r.dist,edited:true});
   SAE='';await V.sa();
  }catch(e){m3(errText(e))}
@@ -1748,7 +1748,7 @@ async function route(){
  const u=auth.currentUser;
  if(!u){TAB='home';CLS='';STU=[];ATT={};EXID='';return viewLogin()}
  if(!ME){ME=await loadMe(u)}
- if(!ME||ME.active!==true){const bad=ME;await signOut(auth);ME=null;await viewLogin();msg(bad?T('This account is switched off. Contact the owner.','இந்த கணக்கு நிறுத்தப்பட்டுள்ளது. உரிமையாளரைத் தொடர்புகொள்ளவும்.'):T('Account not found.','கணக்கு கிடைக்கவில்லை.'));return}
+ if(!ME||ME.active!==true){const bad=ME;await signOut(auth);ME=null;await viewLogin();msg(bad?T('This account is switched off. Contact the Academic Director.','இந்த கணக்கு நிறுத்தப்பட்டுள்ளது. அகாடமிக் டைரக்டரைத் தொடர்புகொள்ளவும்.'):T('Account not found.','கணக்கு கிடைக்கவில்லை.'));return}
  if(!navItems().some(x=>x[0]===TAB)&&TAB!=='more')TAB='home';
  viewHome();
 }
@@ -1851,7 +1851,7 @@ async function tchRep(){
   <div style="overflow-x:auto"><table class="xt" style="width:100%"><tr><th>${T('Teacher','ஆசிரியர்')}</th><th>${T('Status','நிலை')}</th><th>${T('In','வருகை')}</th><th>${T('Out','புறப்பாடு')}</th><th>${T('Hours','மணி')}</th></tr>${(()=>{const dr=[['Teacher','Status','In','Out','Hours']];const h=TCH.map(t=>{const r=R.find(x=>x.uid===t.uid),l=LV.find(x=>x.uid===t.uid&&x.date===D&&x.status==='approved');
    const Lr=(window.__L66||{})[t.uid],st=Lr&&D>=Lr?'R':r?'P':l?(l.type==='paid'?'PL':'UL'):ho?'H':D>td?'':'A',sn=st?T(stN(st)[0],stN(st)[1]):'–',hh=r&&r.in&&r.out?mm(mins(r.in,r.out)):'–';dr.push([t.name,sn,r&&r.in||'–',r&&r.out||'–',hh]);
    return `<tr onclick="window.YX.tchOpen('${t.uid}')" style="cursor:pointer"><td style="text-align:left"><span style="display:inline-flex;align-items:center;gap:6px">${av(t.photo,t.name,24)}${esc(t.name)}</span></td><td>${st?`<span class="tag ${stN(st)[2]}">${sn}</span>`:'–'}</td><td>${r&&r.in||'–'}</td><td>${r&&r.out||'–'}</td><td>${hh}</td></tr>`}).join('');TDR={D,rows:dr};return h||`<tr><td colspan="5" class="mut">${T('No teachers yet. Create them in Manage Accounts.','ஆசிரியர் இல்லை. கணக்குகளில் உருவாக்கவும்.')}</td></tr>`})()}</table></div>
-  <p class="mut">✎ ${T('Owner: tap any day / row to correct attendance (status, in & out time).','உரிமையாளர்: எந்த நாளையும் / வரிசையையும் தொட்டு வருகையைத் திருத்தலாம் (நிலை, வருகை & புறப்பாடு நேரம்).')}</p>
+  <p class="mut">✎ ${T('Academic Director: tap any day / row to correct attendance (status, in & out time).','அகாடமிக் டைரக்டர்: எந்த நாளையும் / வரிசையையும் தொட்டு வருகையைத் திருத்தலாம் (நிலை, வருகை & புறப்பாடு நேரம்).')}</p>
   <div class="ab"><button class="btn sm gr" onclick="window.YX.tchDP()">📄 ${T('Export PDF','PDF ஏற்றுமதி')}</button></div></div>`;
   return}
  const n=dim(m),hs=new Set(HOL.map(x=>x.date)),P={},LM={};
@@ -1870,7 +1870,7 @@ async function tchRep(){
  <div class="card"><h2>${mLab(m)} — ${T('Teacher attendance','ஆசிரியர் வருகை')}</h2><p class="mut">P = ${T('Present','வந்தார்')} · A = ${T('Absent','வரவில்லை')} · H = ${T('Holiday','விடுமுறை')} · PL = ${T('Paid leave','ஊதிய விடுப்பு')} · UL = ${T('Unpaid leave','ஊதியமற்ற விடுப்பு')} · ${T('blank = not joined / future','வெறுமை = சேரவில்லை / எதிர்காலம்')}</p>
  <div class="ag"><table><tr><th class="n">${T('Teacher','ஆசிரியர்')}</th>${Array.from({length:n},(_,i)=>`<th>${i+1}</th>`).join('')}<th class="s">${T('Present','வந்தது')}</th><th class="s">${T('Paid leave','ஊதிய விடுப்பு')}</th><th class="s">${T('Unpaid','ஊதியமற்றது')}</th><th class="s">${T('Absent','வரவில்லை')}</th><th class="s">${T('Hours','மணி')}</th></tr>${body}</table></div>
  <div class="ab"><button class="btn sm" onclick="window.YX.tchX()">📗 ${T('Export Excel (.xlsx)','Excel ஏற்றுமதி (.xlsx)')}</button><button class="btn sm gr" onclick="window.YX.tchP()">📄 ${T('Export PDF','PDF ஏற்றுமதி')}</button></div>
- <p class="mut">✎ ${T('Owner: tap a teacher’s name or any day to see full details, salary, classes and to correct attendance (status, in & out time).','உரிமையாளர்: ஆசிரியர் பெயர் அல்லது நாளைத் தொட்டால் முழு விவரம், சம்பளம், வகுப்புகள் தெரியும்; வருகையையும் (நிலை, வருகை/புறப்பாடு நேரம்) திருத்தலாம்.')}</p></div>`;
+ <p class="mut">✎ ${T('Academic Director: tap a teacher’s name or any day to see full details, salary, classes and to correct attendance (status, in & out time).','அகாடமிக் டைரக்டர்: ஆசிரியர் பெயர் அல்லது நாளைத் தொட்டால் முழு விவரம், சம்பளம், வகுப்புகள் தெரியும்; வருகையையும் (நிலை, வருகை/புறப்பாடு நேரம்) திருத்தலாம்.')}</p></div>`;
  setTimeout(()=>{const g=document.querySelector('.ag');if(g&&m===cur)g.scrollLeft=Math.max(0,(+td.slice(8)-8)*28)},50);
 }
 window.togAbs=togAbs;
@@ -1907,7 +1907,7 @@ const getPaid=async m=>{try{const d=await getDoc(ppath(m));return d.exists()?(d.
 document.head.insertAdjacentHTML('beforeend','<style>header .av{cursor:pointer}.pb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pb button{flex:1;min-width:120px}.pdt{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px}.pdt.ok{background:#e3f6e4;color:#1B8F1E}.pdt.no{background:#fff1d6;color:#b86a10}</style>');
 const pickPh=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{cb(await readPh(f))}catch(e){alert(errText(e))}};i.click()};
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#app header .av');if(!a||!ME)return;e.stopPropagation();if(ME.role!=='owner'){window.YX.tab('prof');return}
- pickPh(async p=>{try{await updateDoc(doc(fs,'users',auth.currentUser.uid),{photo:p});ME.photo=p;viewHome()}catch(err){alert(T('Could not save the photo here. Please ask the owner to add it from Accounts → Profiles (📷).','புகைப்படத்தைச் சேமிக்க முடியவில்லை. உரிமையாளரிடம் கணக்குகள் → சுயவிவரங்கள் (📷) மூலம் சேர்க்கச் சொல்லுங்கள்.'))}})},true);
+ pickPh(async p=>{try{await updateDoc(doc(fs,'users',auth.currentUser.uid),{photo:p});ME.photo=p;viewHome()}catch(err){alert(T('Could not save the photo here. Please ask the Academic Director to add it from Accounts → Profiles (📷).','புகைப்படத்தைச் சேமிக்க முடியவில்லை. அகாடமிக் டைரக்டரிடம் கணக்குகள் → சுயவிவரங்கள் (📷) மூலம் சேர்க்கச் சொல்லுங்கள்.'))}})},true);
 const _s27=sheet;
 sheet=async function(){
  await _s27();if(!SHEET)return;const t=TCH.find(x=>x.uid===SHEET.uid);if(!t)return;
@@ -1944,7 +1944,7 @@ setTimeout(()=>Object.assign(window.YX,{
 window.readPh=window.readPh||(f=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(f)}));
 document.head.insertAdjacentHTML('beforeend','<style>.hero2{padding-right:128px!important}.hero2 .hav{width:92px!important;height:92px!important;font-size:38px!important;cursor:pointer;overflow:visible!important}.hero2 .hav img{width:100%;height:100%;border-radius:50%;object-fit:cover}.cam{position:absolute;right:-2px;bottom:-2px;background:#fff;color:#12306b;border-radius:50%;width:28px;height:28px;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px rgba(0,0,0,.35)}.pps{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:flex-end;justify-content:center}.pps>div{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px 26px;text-align:center;animation:ppu .25s ease-out}.pps .pn{font-size:44px;font-weight:800;letter-spacing:8px;color:#12306b;margin:10px 0}@keyframes ppu{from{transform:translateY(60px);opacity:0}}</style>');
 const pick=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{await cb(await window.readPh(f))}catch(e){alert(errText(e))}};i.click()};
-const ownPh=()=>pick(async p=>{try{await updateDoc(doc(fs,'users',auth.currentUser.uid),{photo:p});ME.photo=p;viewHome()}catch(err){alert(T('Could not save the photo here. Please ask the owner to add it from Accounts → Profiles (📷).','புகைப்படத்தைச் சேமிக்க முடியவில்லை. உரிமையாளரிடம் கணக்குகள் → சுயவிவரங்கள் (📷) மூலம் சேர்க்கச் சொல்லுங்கள்.'))}});
+const ownPh=()=>pick(async p=>{try{await updateDoc(doc(fs,'users',auth.currentUser.uid),{photo:p});ME.photo=p;viewHome()}catch(err){alert(T('Could not save the photo here. Please ask the Academic Director to add it from Accounts → Profiles (📷).','புகைப்படத்தைச் சேமிக்க முடியவில்லை. அகாடமிக் டைரக்டரிடம் கணக்குகள் → சுயவிவரங்கள் (📷) மூலம் சேர்க்கச் சொல்லுங்கள்.'))}});
 const deco=()=>{document.querySelectorAll('.hero2 .hav:not([data-ph])').forEach(h=>{h.dataset.ph='1';if(ME&&ME.photo)h.innerHTML='<img src="'+ME.photo+'" alt="">';h.insertAdjacentHTML('beforeend','<span class="cam">📷</span>');h.title=T('Tap to change photo','புகைப்படத்தை மாற்ற தொடவும்');h.onclick=e=>{e.stopPropagation();if(ME&&ME.role!=='owner')window.YX.tab('prof');else ownPh()}})};
 const ap=document.getElementById('app');if(ap)new MutationObserver(deco).observe(ap,{childList:true,subtree:true});
 const showPin=(u,pin)=>{const old=document.getElementById('pps');if(old)old.remove();
@@ -2338,7 +2338,7 @@ function openPop(td){
  const r=td.getBoundingClientRect(),lk=lockT(d);
  const p=document.createElement('div');p.id='apop';
  p.style.cssText=`position:fixed;z-index:9999;left:${Math.max(8,Math.min(innerWidth-236,r.left-100))}px;top:${Math.min(innerHeight-170,r.bottom+6)}px;width:228px;background:#fff;color:#1a2540;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28);padding:12px;font-size:13px`;
- p.innerHTML=`<div style="font-weight:700;margin-bottom:2px">${esc(s.name)}</div><div class="mut" style="margin-bottom:8px">${fmtD(d)}</div>`+(lk?`<div style="color:#b42323">🔒 ${T('Older than 3 days — locked. Ask the owner.','3 நாட்களுக்கு மேல் பழையது — பூட்டப்பட்டது. உரிமையாளரிடம் கேட்கவும்.')}</div>`:`<div style="display:flex;gap:6px"><button class="btn sm" style="flex:1;background:#1f9d55" onclick="window.YX.cellSet('${sid}','${d}','P')">✔ ${T('Present','வந்தார்')}</button><button class="btn sm" style="flex:1;background:#d64545" onclick="window.YX.cellSet('${sid}','${d}','A')">✖ ${T('Absent','வரவில்லை')}</button></div>${ME.role==='owner'?`<button class="btn sm gr" style="width:100%;margin-top:6px" onclick="window.YX.cellSet('${sid}','${d}','')">⌫ ${T('Clear','அழி')}</button>`:''}`)+`<button class="btn sm gr" style="width:100%;margin-top:6px" onclick="window.YX.cellClose()">${T('Close','மூடு')}</button>`;
+ p.innerHTML=`<div style="font-weight:700;margin-bottom:2px">${esc(s.name)}</div><div class="mut" style="margin-bottom:8px">${fmtD(d)}</div>`+(lk?`<div style="color:#b42323">🔒 ${T('Older than 3 days — locked. Ask the Academic Director.','3 நாட்களுக்கு மேல் பழையது — பூட்டப்பட்டது. அகாடமிக் டைரக்டரிடம் கேட்கவும்.')}</div>`:`<div style="display:flex;gap:6px"><button class="btn sm" style="flex:1;background:#1f9d55" onclick="window.YX.cellSet('${sid}','${d}','P')">✔ ${T('Present','வந்தார்')}</button><button class="btn sm" style="flex:1;background:#d64545" onclick="window.YX.cellSet('${sid}','${d}','A')">✖ ${T('Absent','வரவில்லை')}</button></div>${ME.role==='owner'?`<button class="btn sm gr" style="width:100%;margin-top:6px" onclick="window.YX.cellSet('${sid}','${d}','')">⌫ ${T('Clear','அழி')}</button>`:''}`)+`<button class="btn sm gr" style="width:100%;margin-top:6px" onclick="window.YX.cellClose()">${T('Close','மூடு')}</button>`;
  document.body.appendChild(p);POP=p;
 }
 document.addEventListener('click',e=>{
@@ -2372,7 +2372,7 @@ const badge=(u)=>!u?`<span style="color:#7a869f">○ ${T('No account','கணக
 function eaRender(){
  const w=document.getElementById('eaw');if(!w)return;
  const chip=(k,l)=>`<button class="${EF===k?'on':''}" onclick="window.YX.eaF('${k}')">${l}</button>`;
- let h=`<div class="tabs">${chip('o','👑 '+T('Owner','உரிமையாளர்'))}${chip('t','🧑‍🏫 '+T('Teachers','ஆசிரியர்கள்'))}${chip('p','👨‍👩‍👧 '+T('Parents / Students','பெற்றோர் / மாணவர்'))}</div>`;
+ let h=`<div class="tabs">${chip('o','👑 '+T('Academic Director','அகாடமிக் டைரக்டர்'))}${chip('t','🧑‍🏫 '+T('Teachers','ஆசிரியர்கள்'))}${chip('p','👨‍👩‍👧 '+T('Parents / Students','பெற்றோர் / மாணவர்'))}</div>`;
  if(EF==='o'){
   const o=USR.filter(u=>u.role==='owner');
   h+=`<div class="card" style="padding:8px"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="${th}">${T('Name','பெயர்')}</th><th style="${th}">${T('Mobile','மொபைல்')}</th><th style="${th}">${T('Status','நிலை')}</th></tr></thead><tbody>${(o.length?o:[{name:ME.name,phone:ME.phone,active:true}]).map(u=>`<tr><td style="${td}"><b>${esc(u.name||'')}</b></td><td style="${td}">${esc(u.phone||'')}</td><td style="${td}">${badge({active:u.active!==false})}</td></tr>`).join('')}</tbody></table></div>`;
@@ -2835,7 +2835,7 @@ const fix=async()=>{
   if(mode!=='o'){if(b)b.remove();return}
   const o=await own();if(!o)return;
   if(!b){b=document.createElement('div');b.id='own50';il.insertAdjacentElement('beforebegin',b)}
-  const html=`<h2 style="font-size:16px">${T('Owner profile — photo, details, ID','உரிமையாளர் சுயவிவரம் — புகைப்படம், விவரங்கள், ID')}</h2><div class="row">${avh(o.photo,o.name)}<b>${esc(o.name||'')}<br><span class="mut">${esc(o.phone||'')} · owner${o.alt?' · '+T('Alt','மாற்று')+': '+esc(o.alt):''}${o.addr?'<br>'+esc(o.addr):''}${o.qual?'<br>'+esc(o.qual):''}</span></b><button class="btn sm gr" onclick="window.YX.xPh('u','${o.id}')">📷</button><button class="btn sm gr" onclick="window.YX.xId('${esc(o.phone)}')">🪪</button></div><div id="xi_${esc(o.phone)}"></div>`;
+  const html=`<h2 style="font-size:16px">${T('Academic Director profile — photo, details, ID','அகாடமிக் டைரக்டர் சுயவிவரம் — புகைப்படம், விவரங்கள், ID')}</h2><div class="row">${avh(o.photo,o.name)}<b>${esc(o.name||'')}<br><span class="mut">${esc(o.phone||'')} · Academic Director${o.alt?' · '+T('Alt','மாற்று')+': '+esc(o.alt):''}${o.addr?'<br>'+esc(o.addr):''}${o.qual?'<br>'+esc(o.qual):''}</span></b><button class="btn sm gr" onclick="window.YX.xPh('u','${o.id}')">📷</button><button class="btn sm gr" onclick="window.YX.xId('${esc(o.phone)}')">🪪</button></div><div id="xi_${esc(o.phone)}"></div>`;
   if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html}
  }catch(e){}finally{busy=false}
 };
@@ -3522,7 +3522,7 @@ const pushSub=async ask=>{
  const r=await post('sub',{sub:s.toJSON()});
  return r.ok?'ok':'err:'+(r.error||'');
 };
-const notify=async(ph,title,body)=>{try{ph=[...new Set((ph||[]).filter(Boolean))].filter(p=>p!==ME.phone);const who=ME.role==='owner'?'உரிமையாளர்':ME.role==='teacher'?'ஆசிரியர் '+ME.name:ME.name;if(ph.length)await post('send',{to:ph,title:title+' · '+who,body})}catch(e){}};window.__notify=notify;
+const notify=async(ph,title,body)=>{try{ph=[...new Set((ph||[]).filter(Boolean))].filter(p=>p!==ME.phone);const who=ME.role==='owner'?'அகாடமிக் டைரக்டர்':ME.role==='teacher'?'ஆசிரியர் '+ME.name:ME.name;if(ph.length)await post('send',{to:ph,title:title+' · '+who,body})}catch(e){}};window.__notify=notify;
 const bar=()=>{
  const old=$('pnb');if(old)old.remove();
  const m=document.querySelector('#app .content main');if(!m||!ME)return;
