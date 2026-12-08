@@ -1320,9 +1320,9 @@ async function pgLoad(s){
 const attS=(s,from,to)=>{const r=PD.att.filter(x=>x.date>=from&&x.date<=to);const p=r.filter(x=>x.st==='P').length,a=r.filter(x=>x.st==='A').length;return {p,a,cd:p+a,pct:p+a?rnd(p*100/(p+a)):null}};
 function pData(s,pm){
  const t0=today(),j=joinD(s);let from,to,label;
- if(pm==='all'){from=j;to=t0;label=T('Overall — since joining','ஓவரால் — சேர்ந்தது முதல்')}
+ if(pm==='all'){from=j;{const md=PD.marks.reduce((q,x)=>x.date&&(!q||x.date<q)?x.date:q,'');if(md&&md<from)from=md}to=t0;label=T('Overall — since joining','ஓவரால் — சேர்ந்தது முதல்')}
  else{from=pm+'-01';to=mEnd(pm)<t0?mEnd(pm):t0;if(from<j)from=j;label=mLab(pm)}
- const tests=PD.marks.filter(x=>!x.ab&&x.m!=null&&x.date>=from&&x.date<=to);
+ const mf=pm==='all'?from:pm+'-01';const tests=PD.marks.filter(x=>!x.ab&&x.m!=null&&x.date>=mf&&x.date<=to);
  const subs=ALLS.filter(z=>tests.some(y=>y.subject===z)).map(z=>{const a=tests.filter(y=>y.subject===z).map(pcn);return {sub:z,avg:avg(a),n:a.length}});
  return {from,to,label,tests,subs,overall:subs.length?avg(subs.map(x=>x.avg)):null,att:attS(s,from,to)};
 }
