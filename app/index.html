@@ -3692,27 +3692,27 @@ async function newsSend(i,aud){
 }
 setTimeout(()=>{try{Object.assign(window.YX,{newsSend})}catch(e){}},170);
 }
-/* ===== Stage 73: Applications -> Teachers / Students. Students list reads 'students' (read-only); an add-only permanent copy is kept in 'studentApps' (never deleted) ===== */
+/* ===== Stage 74: Applications -> Teachers / Students. Students list only READS 'students' (no writes) ===== */
 {
-let AM='',SC='all',SLST=[],BK='';
-const KEYS=['name','cls','school','medium','syllabus','parentName','parentPhone','parentAlt','address','gender','joined','status'];
+let AM='',SC='all',SLST=[];
+
 const medT=m=>m==='Tamil'?T('Tamil','தமிழ்'):m==='English'?T('English','ஆங்கிலம்'):(m||'');
 const stat=s=>s.archived?'archived':(s.active===false?'inactive':'active');
 const joinS=s=>{try{return s.join||s.doj||(s.at&&s.at.toDate?s.at.toDate().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}):'')}catch(e){return ''}};
 const snap=s=>({name:s.name||'',cls:String(s.cls==null?'':s.cls),school:s.school||'',medium:s.medium||'',syllabus:s.syllabus||'',parentName:s.parentName||'',parentPhone:s.parentPhone||'',parentAlt:s.parentAlt||'',address:s.address||'',gender:s.gender||'',joined:joinS(s),status:stat(s)});
-const pk=o=>{const r={};KEYS.forEach(k=>{r[k]=o[k]==null?'':String(o[k])});return r};
+
 const ldS=async()=>{
  const A=[];(await getDocs(collection(fs,'students'))).forEach(d=>A.push(Object.assign({id:d.id},d.data())));
- const C={};let cok=true;try{(await getDocs(collection(fs,'studentApps'))).forEach(d=>{C[d.id]=d.data()})}catch(e){cok=false}
- const seen={};const L=A.map(s=>{seen[s.id]=1;return Object.assign({id:s.id,gone:false},snap(s))});
- Object.keys(C).forEach(id=>{if(!seen[id])L.push(Object.assign({id:id,gone:true},pk(C[id])))});
- BK=cok?'ok':'err';
- if(cok){(async()=>{try{for(const s of A){const r=snap(s),o=C[s.id],up={};KEYS.forEach(k=>{if(r[k]!==''||!o||o[k]==null)up[k]=r[k]});
-  if(!o||KEYS.some(k=>k in up&&String(o[k]==null?'':o[k])!==up[k])){up.copiedAt=Date.now();await setDoc(doc(fs,'studentApps',s.id),up,{merge:true})}}}catch(e){BK='err';rBK()}})()}
+ const L=A.map(s=>Object.assign({id:s.id,gone:false},snap(s)));
+
+
+
+
+
  L.sort((a,b)=>(CLASSES.indexOf(a.cls)-CLASSES.indexOf(b.cls))||(a.name||'').localeCompare(b.name||''));
  return L;
 };
-const rBK=()=>{const e=$('sbk');if(!e)return;e.innerHTML=BK==='err'?'<span style="color:#d64545">'+T('Permanent backup copy could not be saved (Firebase rule needed).','நிரந்தரப் பிரதியைச் சேமிக்க முடியவில்லை (Firebase விதி தேவை).')+'</span>':''};
+
 const fil=()=>SC==='all'?SLST:SLST.filter(s=>s.cls===SC);
 const tag=s=>s.gone?' ['+T('removed','நீக்கப்பட்டது')+']':(s.status==='archived'?' ['+T('archived','காப்பகம்')+']':(s.status==='inactive'?' ['+T('left','விலகினார்')+']':''));
 const HD=()=>['#',T('Name','பெயர்'),T('Class','வகுப்பு'),T('Medium','மீடியம்'),T('Syllabus','பாடத்திட்டம்'),T('School','பள்ளி'),T('Parent','பெற்றோர்'),T('Parent mobile','பெற்றோர் மொபைல்'),T('Alt. mobile','மாற்று மொபைல்'),T('Place / Address','ஊர் / முகவரி')];
@@ -3721,9 +3721,9 @@ const tbl=(L,sz)=>{const th='padding:6px 7px;border:1px solid #999;text-align:le
 const rS=()=>{
  const L=fil(),cnt=c=>SLST.filter(s=>s.cls===c).length;
  const btn=(k,lab)=>`<button class="btn sm${SC===k?'':' gr'}" style="margin:3px" onclick="window.YX.stSel('${k}')">${lab}</button>`;
- $('v').innerHTML=`<button class="btn sm gr" onclick="window.YX.apCh()">‹ ${T('Applications','விண்ணப்பங்கள்')}</button><div class="card" style="margin-top:10px"><b>${T('Student applications','மாணவர் விண்ணப்பங்கள்')} (${SLST.length})</b><div class="mut" style="margin:4px 0 8px">${T('A student appears here automatically when an account is created. Records are kept permanently.','கணக்கு உருவாக்கப்பட்டதும் மாணவர் தானாக இங்கே வருவார். பதிவுகள் நிரந்தரமாக வைக்கப்படும்.')}</div><div id="sbk"></div><div style="margin:6px 0">${btn('all',T('All','அனைவரும்')+' ('+SLST.length+')')}${CLASSES.map(c=>btn(c,c+' ('+cnt(c)+')')).join('')}</div>`+
+ $('v').innerHTML=`<button class="btn sm gr" onclick="window.YX.apCh()">‹ ${T('Applications','விண்ணப்பங்கள்')}</button><div class="card" style="margin-top:10px"><b>${T('Student applications','மாணவர் விண்ணப்பங்கள்')} (${SLST.length})</b><div class="mut" style="margin:4px 0 8px">${T('A student appears here automatically when an account is created.','கணக்கு உருவாக்கப்பட்டதும் மாணவர் தானாக இங்கே வருவார்.')}</div><div style="margin:6px 0">${btn('all',T('All','அனைவரும்')+' ('+SLST.length+')')}${CLASSES.map(c=>btn(c,c+' ('+cnt(c)+')')).join('')}</div>`+
  (L.length?`<div style="margin:6px 0"><button class="btn sm" onclick="window.YX.stPdf()">📄 PDF</button> <button class="btn sm" style="margin-left:6px" onclick="window.YX.stXls()">📗 Excel</button></div><div style="overflow-x:auto">${tbl(L,12.5)}</div>`:`<p class="mut">${T('No students in this list.','இந்த பட்டியலில் மாணவர்கள் இல்லை.')}</p>`)+'</div>';
- rBK();
+ 
 };
 const stuPg=async()=>{
  $('v').innerHTML='<div class="card"><div class="mut">…</div></div>';
