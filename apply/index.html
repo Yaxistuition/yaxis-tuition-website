@@ -58,6 +58,11 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .pop h2{margin:8px 0;color:#0a2560;font-size:21px}
 .pop p{margin:6px 0 0;color:#4a5a78;font-size:15.5px}
 .pop button{margin-top:18px;border:0;background:#1b4fb8;color:#fff;border-radius:12px;padding:12px 28px;font:inherit;font-weight:700;font-size:16px}
+.tmo{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid #cfd9ec;background:#fff;border-radius:12px;padding:12px 13px;margin:8px 0 0;font:inherit;font-size:15.5px;color:#14213d;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tmo .bx{flex:none;width:22px;height:22px;border:2px solid #9db3dd;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;line-height:1}
+.tmo.on{border-color:#1b4fb8;background:#e7f0ff}.tmo.on .bx{background:#1b4fb8;border-color:#1b4fb8}
+.tmo small{display:block;color:#6b7a96;font-size:13px}
+.dob.tm{white-space:normal;line-height:1.5}
 </style>
 </head>
 <body>
@@ -88,6 +93,8 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 <input id="sl" type="number" inputmode="numeric" min="0" max="500000" placeholder="e.g. 4000">
 <label for="jn">When can you join?</label>
 <select id="jn"><option value="">Select</option><option>Immediately</option><option>Within 1 week</option><option>Within 15 days</option><option>Within 1 month</option><option>After 1 month</option></select>
+<label>Available timing <small>(you can choose more than one)</small></label>
+<button type="button" class="dob tm" id="tmb">Tap to select</button>
 <label for="ab">About you <small>(optional – anything you would like to tell us)</small></label>
 <textarea id="ab" maxlength="1000" placeholder="Write a few lines about yourself, your teaching style or anything else you want us to know"></textarea>
 <label>Attach your CV <small>(PDF or photo)</small></label>
@@ -98,6 +105,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 </form>
 </div>
 
+<div class="sheetbg" id="tmbg"><div class="sheet"><div class="sh"><b>Available timing</b><button type="button" id="tmok">Done</button></div><div id="tml"></div></div></div>
 <div class="sheetbg" id="sbg"><div class="sheet"><div class="sh"><button type="button" id="dcl">Cancel</button><b>Date of birth</b><button type="button" id="dok">Done</button></div><div class="wheels"><div class="col" id="cd"></div><div class="col" id="cm"></div><div class="col" id="cy"></div></div></div></div>
 <div class="popbg" id="pbg"><div class="pop"><div class="em">🎉</div><h2>Congratulations!</h2><p>Your application has been sent to the owner.</p><p><b>Y Axis Tuition</b> will contact you very soon.</p><p>Best wishes!</p><button type="button" id="pok">OK</button></div></div>
 
@@ -130,6 +138,14 @@ $('cv').onchange=function(){cv=null;var f=this.files[0];$('er').textContent='';i
   var r=new FileReader();r.onload=function(){cv={name:f.name,type:'application/pdf',data:b64(r.result)};$('cvn').textContent='✔ '+f.name};r.readAsArrayBuffer(f)}
  else if(/^image\//.test(f.type)){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=.7,u=c.toDataURL('image/jpeg',q);while(u.length>800000&&q>.25){q-=.1;u=c.toDataURL('image/jpeg',q)}cv={name:f.name,type:'image/jpeg',data:u.split(',')[1]};$('cvn').textContent='✔ '+f.name};im.onerror=function(){$('cvn').textContent='Could not read this image. Please try another.'};im.src=fr.result};fr.readAsDataURL(f)}
  else{$('cvn').textContent='Please attach a PDF or an image.';this.value=''}};
+/* ---- available timing: one button, pop-up with options (can pick more than one) ---- */
+var TMO=[['Full time','10 AM to 4 PM'],['Tuition timing','4:30 PM to 7:30 PM'],['Online','']],tm={};
+function tmList(){return TMO.filter(function(o){return tm[o[0]]}).map(function(o){return o[1]?o[0]+' ('+o[1]+')':o[0]}).join(', ')}
+function tmShow(){var s=TMO.filter(function(o){return tm[o[0]]}).map(function(o){return o[1]?o[0]+' ('+o[1]+')':o[0]});$('tmb').textContent=s.length?s.join('\n'):'Tap to select';$('tmb').style.whiteSpace=s.length?'pre-line':'normal';$('tmb').classList[s.length?'add':'remove']('has')}
+TMO.forEach(function(o){var b=document.createElement('button');b.type='button';b.className='tmo';b.innerHTML='<span class="bx"></span><span>'+o[0]+(o[1]?'<small>'+o[1]+'</small>':'')+'</span>';b.onclick=function(){if(tm[o[0]]){delete tm[o[0]];b.classList.remove('on');b.firstChild.textContent=''}else{tm[o[0]]=1;b.classList.add('on');b.firstChild.textContent='\u2713'}};$('tml').appendChild(b)});
+$('tmb').onclick=function(){$('tmbg').classList.add('show')};
+$('tmok').onclick=function(){$('tmbg').classList.remove('show');tmShow()};
+function post(f){var go=function(x){return fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:x})})};return go(f).then(function(r){if(r.ok||!f.timing)return r;var g={};for(var k in f)if(k!=='timing')g[k]=f[k];g.about=S((f.about?f.about.stringValue+'\n\n':'')+'Available timing: '+f.timing.stringValue);return go(g)})}
 /* ---- submit ---- */
 function S(v){return{stringValue:String(v)}}
 function err(t){$('er').textContent=t}
@@ -147,13 +163,14 @@ $('fm').onsubmit=function(e){e.preventDefault();err('');
  var a=$('ad').value.trim();if(a)f.address=S(a);
  var sl=$('sl').value.trim();if(sl)f.salary=S(sl);
  if($('jn').value)f.joinWhen=S($('jn').value);
+ var tms=tmList();if(tms)f.timing=S(tms);
  var ab=$('ab').value.trim();if(ab)f.about=S(ab);
  if(cv){f.cvName=S(cv.name);f.cvType=S(cv.type);f.cvData=S(cv.data)}
  var btn=$('sb');btn.disabled=true;btn.textContent='Sending…';
- fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})}).then(function(r){
+ post(f).then(function(r){
   if(!r.ok)throw new Error('send');
   try{fetch('/push/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(function(){})}catch(x){}
-  $('pbg').classList.add('show');$('fm').reset();dob=null;cv=null;sel={subj:{},cls:{}};document.querySelectorAll('.chip.on').forEach(function(x){x.classList.remove('on')});$('dobb').textContent='Tap to select';$('dobb').classList.remove('has');$('age').textContent='Age: –';$('cvn').textContent='PDF up to 600 KB, or a clear photo of your CV.';
+  $('pbg').classList.add('show');$('fm').reset();tm={};document.querySelectorAll('.tmo.on').forEach(function(x){x.classList.remove('on');x.firstChild.textContent=''});tmShow();dob=null;cv=null;sel={subj:{},cls:{}};document.querySelectorAll('.chip.on').forEach(function(x){x.classList.remove('on')});$('dobb').textContent='Tap to select';$('dobb').classList.remove('has');$('age').textContent='Age: –';$('cvn').textContent='PDF up to 600 KB, or a clear photo of your CV.';
  }).catch(function(){err('Could not send. Please check your internet and try again. If the CV is large, try a smaller file.')}).then(function(){btn.disabled=false;btn.textContent='Submit application'})};
 $('pok').onclick=function(){$('pbg').classList.remove('show')};
 })();
