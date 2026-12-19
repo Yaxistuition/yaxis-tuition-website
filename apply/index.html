@@ -93,7 +93,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 <input id="sl" type="number" inputmode="numeric" min="0" max="500000" placeholder="e.g. 4000">
 <label for="jn">When can you join?</label>
 <select id="jn"><option value="">Select</option><option>Immediately</option><option>Within 1 week</option><option>Within 15 days</option><option>Within 1 month</option><option>After 1 month</option></select>
-<label>Available timing <small>(you can choose more than one)</small></label>
+<label>Your preferred working time <small>(you can choose more than one)</small></label>
 <button type="button" class="dob tm" id="tmb">Tap to select</button>
 <label for="ab">About you <small>(optional – anything you would like to tell us)</small></label>
 <textarea id="ab" maxlength="1000" placeholder="Write a few lines about yourself, your teaching style or anything else you want us to know"></textarea>
@@ -105,7 +105,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 </form>
 </div>
 
-<div class="sheetbg" id="tmbg"><div class="sheet"><div class="sh"><b>Available timing</b><button type="button" id="tmok">Done</button></div><div id="tml"></div></div></div>
+<div class="sheetbg" id="tmbg"><div class="sheet"><div class="sh"><b>Preferred working time</b><button type="button" id="tmok">Done</button></div><div id="tml"></div></div></div>
 <div class="sheetbg" id="sbg"><div class="sheet"><div class="sh"><button type="button" id="dcl">Cancel</button><b>Date of birth</b><button type="button" id="dok">Done</button></div><div class="wheels"><div class="col" id="cd"></div><div class="col" id="cm"></div><div class="col" id="cy"></div></div></div></div>
 <div class="popbg" id="pbg"><div class="pop"><div class="em">🎉</div><h2>Congratulations!</h2><p>Your application has been sent to the owner.</p><p><b>Y Axis Tuition</b> will contact you very soon.</p><p>Best wishes!</p><button type="button" id="pok">OK</button></div></div>
 
@@ -140,12 +140,15 @@ $('cv').onchange=function(){cv=null;var f=this.files[0];$('er').textContent='';i
  else{$('cvn').textContent='Please attach a PDF or an image.';this.value=''}};
 /* ---- available timing: one button, pop-up with options (can pick more than one) ---- */
 var TMO=[['Full time','10 AM to 4 PM'],['Tuition timing','4:30 PM to 7:30 PM'],['Online','']],tm={};
-function tmList(){return TMO.filter(function(o){return tm[o[0]]}).map(function(o){return o[1]?o[0]+' ('+o[1]+')':o[0]}).join(', ')}
-function tmShow(){var s=TMO.filter(function(o){return tm[o[0]]}).map(function(o){return o[1]?o[0]+' ('+o[1]+')':o[0]});$('tmb').textContent=s.length?s.join('\n'):'Tap to select';$('tmb').style.whiteSpace=s.length?'pre-line':'normal';$('tmb').classList[s.length?'add':'remove']('has')}
-TMO.forEach(function(o){var b=document.createElement('button');b.type='button';b.className='tmo';b.innerHTML='<span class="bx"></span><span>'+o[0]+(o[1]?'<small>'+o[1]+'</small>':'')+'</span>';b.onclick=function(){if(tm[o[0]]){delete tm[o[0]];b.classList.remove('on');b.firstChild.textContent=''}else{tm[o[0]]=1;b.classList.add('on');b.firstChild.textContent='\u2713'}};$('tml').appendChild(b)});
-$('tmb').onclick=function(){$('tmbg').classList.add('show')};
+function tmList(){tmClean();return TMO.filter(function(o){return tm[o[0]]}).map(function(o){return o[1]?o[0]+' ('+o[1]+')':o[0]}).join(', ')}
+function tmShow(){tmClean();var s=TMO.filter(function(o){return tm[o[0]]}).map(function(o){return o[1]?o[0]+' ('+o[1]+')':o[0]});$('tmb').textContent=s.length?s.join('\n'):'Tap to select';$('tmb').style.whiteSpace=s.length?'pre-line':'normal';$('tmb').classList[s.length?'add':'remove']('has')}
+function tmElig(){return [10,11,12].some(function(c){return sel.cls[c]})}
+function tmClean(){if(!tmElig())delete tm['Full time']}
+function tmRender(){var l=$('tml');l.innerHTML='';TMO.forEach(function(o){if(o[0]==='Full time'&&!tmElig())return;var b=document.createElement('button');b.type='button';b.className='tmo'+(tm[o[0]]?' on':'');b.innerHTML='<span class="bx">'+(tm[o[0]]?'\u2713':'')+'</span><span>'+o[0]+(o[1]?'<small>'+o[1]+'</small>':'')+'</span>';b.onclick=function(){if(tm[o[0]]){delete tm[o[0]];b.classList.remove('on');b.firstChild.textContent=''}else{tm[o[0]]=1;b.classList.add('on');b.firstChild.textContent='\u2713'}};l.appendChild(b)})}
+$('cls').addEventListener('click',function(){setTimeout(function(){tmClean();tmShow()},0)});
+$('tmb').onclick=function(){tmClean();tmRender();$('tmbg').classList.add('show')};
 $('tmok').onclick=function(){$('tmbg').classList.remove('show');tmShow()};
-function post(f){var go=function(x){return fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:x})})};return go(f).then(function(r){if(r.ok||!f.timing)return r;var g={};for(var k in f)if(k!=='timing')g[k]=f[k];g.about=S((f.about?f.about.stringValue+'\n\n':'')+'Available timing: '+f.timing.stringValue);return go(g)})}
+function post(f){var go=function(x){return fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:x})})};return go(f).then(function(r){if(r.ok||!f.timing)return r;var g={};for(var k in f)if(k!=='timing')g[k]=f[k];g.about=S((f.about?f.about.stringValue+'\n\n':'')+'Preferred working time: '+f.timing.stringValue);return go(g)})}
 /* ---- submit ---- */
 function S(v){return{stringValue:String(v)}}
 function err(t){$('er').textContent=t}
