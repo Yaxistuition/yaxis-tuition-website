@@ -63,6 +63,9 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .tmo.on{border-color:#1b4fb8;background:#e7f0ff}.tmo.on .bx{background:#1b4fb8;border-color:#1b4fb8}
 .tmo small{display:block;color:#6b7a96;font-size:13px}
 .dob.tm{white-space:normal;line-height:1.5}
+.bsr{display:flex;gap:8px;align-items:center;margin-bottom:8px}.bsr select{flex:1}
+.bsx{flex:none;width:44px;height:46px;border:1.5px solid #cfd9ec;background:#fff;border-radius:12px;font-size:22px;color:#d64545;cursor:pointer}
+.addb{border:1.5px dashed #9db3dd;background:#f7faff;color:#1b4fb8;border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -85,6 +88,9 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 <div class="chips cls" id="cls"></div>
 <label>Subjects you can teach</label>
 <div class="chips" id="subj"></div>
+<label>Your strongest subject <small>(the subject you feel most qualified and confident to teach)</small></label>
+<div id="bsw"></div>
+<button type="button" class="addb" id="bsa">+ Add another subject</button>
 <label for="ex">Experience</label>
 <select id="ex"><option value="">Select</option><option>Fresher</option><option>Less than 1 year</option><option>1–2 years</option><option>2–5 years</option><option>5–10 years</option><option>More than 10 years</option></select>
 <label for="ad">Address <small>(area / town)</small></label>
@@ -114,7 +120,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 var $=function(i){return document.getElementById(i)};
 var PROJ='yaxis-tuition-staging',URL_='https://firestore.googleapis.com/v1/projects/'+PROJ+'/databases/(default)/documents/applications';
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-var SUBJ=['All subjects','Tamil','English','Maths','Science','Social Science','Physics','Chemistry','Biology','Commerce','Computer','Other'];
+var SUBJ=['All subjects','Tamil','English','Hindi','Maths','Science','Social Science','Physics','Chemistry','Biology','Commerce','Computer','Other'];
 var sel={subj:{},cls:{}},dob=null,cv=null;
 function chips(id,list,key,label){var b=$(id);list.forEach(function(v){var c=document.createElement('button');c.type='button';c.className='chip';c.textContent=label?label(v):v;c.onclick=function(){if(sel[key][v]){delete sel[key][v];c.classList.remove('on')}else{sel[key][v]=1;c.classList.add('on');if(key==='subj'){[].forEach.call(b.children,function(o){var t=o.textContent;if((v==='All subjects'&&t!==v)||(v!=='All subjects'&&t==='All subjects')){delete sel[key][t];o.classList.remove('on')}})}}};b.appendChild(c)})}
 chips('subj',SUBJ,'subj');
@@ -138,6 +144,12 @@ $('cv').onchange=function(){cv=null;var f=this.files[0];$('er').textContent='';i
   var r=new FileReader();r.onload=function(){cv={name:f.name,type:'application/pdf',data:b64(r.result)};$('cvn').textContent='✔ '+f.name};r.readAsArrayBuffer(f)}
  else if(/^image\//.test(f.type)){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=.7,u=c.toDataURL('image/jpeg',q);while(u.length>800000&&q>.25){q-=.1;u=c.toDataURL('image/jpeg',q)}cv={name:f.name,type:'image/jpeg',data:u.split(',')[1]};$('cvn').textContent='✔ '+f.name};im.onerror=function(){$('cvn').textContent='Could not read this image. Please try another.'};im.src=fr.result};fr.readAsDataURL(f)}
  else{$('cvn').textContent='Please attach a PDF or an image.';this.value=''}};
+/* ---- strongest subjects: pick from a list, + to add more ---- */
+var ALLS=['Tamil','English','Hindi','Sanskrit','Maths','Science','Environmental Science (EVS)','Social Science','Physics','Chemistry','Biology','Botany','Zoology','Computer Science','Computer Applications','Commerce','Accountancy','Economics','Business Maths & Statistics','History','Geography','Political Science','Other'];
+function bsBtn(){$('bsa').style.display=$('bsw').children.length>=5?'none':'inline-block'}
+function bsRow(){var w=$('bsw'),r=document.createElement('div');r.className='bsr';var s=document.createElement('select');s.innerHTML='<option value="">Select subject</option>'+ALLS.map(function(x){return '<option>'+x+'</option>'}).join('');r.appendChild(s);if(w.children.length){var x=document.createElement('button');x.type='button';x.className='bsx';x.textContent='\u00d7';x.onclick=function(){w.removeChild(r);bsBtn()};r.appendChild(x)}w.appendChild(r);bsBtn()}
+function bsList(){var seen={},out=[];[].forEach.call($('bsw').querySelectorAll('select'),function(s){if(s.value&&!seen[s.value]){seen[s.value]=1;out.push(s.value)}});return out.join(', ')}
+$('bsa').onclick=bsRow;bsRow();
 /* ---- available timing: one button, pop-up with options (can pick more than one) ---- */
 var TMO=[['Full time','10 AM to 4 PM'],['Tuition timing','4:30 PM to 7:30 PM'],['Online','']],tm={};
 function tmList(){tmClean();return TMO.filter(function(o){return tm[o[0]]}).map(function(o){return o[1]?o[0]+' ('+o[1]+')':o[0]}).join(', ')}
@@ -148,7 +160,7 @@ function tmRender(){var l=$('tml');l.innerHTML='';TMO.forEach(function(o){if(o[0
 $('cls').addEventListener('click',function(){setTimeout(function(){tmClean();tmShow()},0)});
 $('tmb').onclick=function(){tmClean();tmRender();$('tmbg').classList.add('show')};
 $('tmok').onclick=function(){$('tmbg').classList.remove('show');tmShow()};
-function post(f){var go=function(x){return fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:x})})};return go(f).then(function(r){if(r.ok||!f.timing)return r;var g={};for(var k in f)if(k!=='timing')g[k]=f[k];g.about=S((f.about?f.about.stringValue+'\n\n':'')+'Preferred working time: '+f.timing.stringValue);return go(g)})}
+function post(f){var go=function(x){return fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:x})})};return go(f).then(function(r){if(r.ok||!(f.timing||f.bestSubjects))return r;var g={},x=[];for(var k in f)if(k!=='timing'&&k!=='bestSubjects')g[k]=f[k];if(f.bestSubjects)x.push('Strongest subjects: '+f.bestSubjects.stringValue);if(f.timing)x.push('Preferred working time: '+f.timing.stringValue);g.about=S((f.about?f.about.stringValue+'\n\n':'')+x.join('\n'));return go(g)})}
 /* ---- submit ---- */
 function S(v){return{stringValue:String(v)}}
 function err(t){$('er').textContent=t}
@@ -167,13 +179,14 @@ $('fm').onsubmit=function(e){e.preventDefault();err('');
  var sl=$('sl').value.trim();if(sl)f.salary=S(sl);
  if($('jn').value)f.joinWhen=S($('jn').value);
  var tms=tmList();if(tms)f.timing=S(tms);
+ var bs=bsList();if(bs)f.bestSubjects=S(bs);
  var ab=$('ab').value.trim();if(ab)f.about=S(ab);
  if(cv){f.cvName=S(cv.name);f.cvType=S(cv.type);f.cvData=S(cv.data)}
  var btn=$('sb');btn.disabled=true;btn.textContent='Sending…';
  post(f).then(function(r){
   if(!r.ok)throw new Error('send');
   try{fetch('/push/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(function(){})}catch(x){}
-  $('pbg').classList.add('show');$('fm').reset();tm={};document.querySelectorAll('.tmo.on').forEach(function(x){x.classList.remove('on');x.firstChild.textContent=''});tmShow();dob=null;cv=null;sel={subj:{},cls:{}};document.querySelectorAll('.chip.on').forEach(function(x){x.classList.remove('on')});$('dobb').textContent='Tap to select';$('dobb').classList.remove('has');$('age').textContent='Age: –';$('cvn').textContent='PDF up to 600 KB, or a clear photo of your CV.';
+  $('pbg').classList.add('show');$('fm').reset();tm={};document.querySelectorAll('.tmo.on').forEach(function(x){x.classList.remove('on');x.firstChild.textContent=''});tmShow();$('bsw').innerHTML='';bsRow();dob=null;cv=null;sel={subj:{},cls:{}};document.querySelectorAll('.chip.on').forEach(function(x){x.classList.remove('on')});$('dobb').textContent='Tap to select';$('dobb').classList.remove('has');$('age').textContent='Age: –';$('cvn').textContent='PDF up to 600 KB, or a clear photo of your CV.';
  }).catch(function(){err('Could not send. Please check your internet and try again. If the CV is large, try a smaller file.')}).then(function(){btn.disabled=false;btn.textContent='Submit application'})};
 $('pok').onclick=function(){$('pbg').classList.remove('show')};
 })();
