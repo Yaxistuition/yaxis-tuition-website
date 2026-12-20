@@ -3724,12 +3724,12 @@ const fil=()=>SC==='all'?SLST:SLST.filter(s=>s.cls===SC);
 const tag=s=>s.gone?' ['+T('removed','நீக்கப்பட்டது')+']':(s.status==='archived'?' ['+T('archived','காப்பகம்')+']':(s.status==='inactive'?' ['+T('left','விலகினார்')+']':''));
 const HD=()=>['#',T('Name','பெயர்'),T('Class','வகுப்பு'),T('Medium','மீடியம்'),T('Syllabus','பாடத்திட்டம்'),T('School','பள்ளி'),T('Parent','பெற்றோர்'),T('Parent mobile','பெற்றோர் மொபைல்'),T('Alt. mobile','மாற்று மொபைல்'),T('Place / Address','ஊர் / முகவரி'),T('Joined','சேர்ந்த நாள்')];
 const tbl=(L,sz)=>{const th='padding:6px 7px;border:1px solid #999;text-align:left;font-size:'+sz+'px;background:#eef2fa;white-space:nowrap',td='padding:6px 7px;border:1px solid #ccc;font-size:'+sz+'px;vertical-align:top';
- return '<table style="border-collapse:collapse;width:100%;min-width:'+(sz>12?'900':'0')+'px"><thead><tr>'+HD().map(x=>'<th style="'+th+'">'+x+'</th>').join('')+'</tr></thead><tbody>'+L.map((s,i)=>'<tr>'+[i+1,(s.name||'')+tag(s),s.cls,medT(s.medium),s.syllabus,s.school,s.parentName,s.parentPhone,s.parentAlt,s.address,(/^\d{4}-\d{2}-\d{2}$/.test(s.joined)?s.joined.split('-').reverse().join('-'):s.joined)].map(x=>'<td style="'+td+'">'+esc(x==null?'':String(x))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'};
+ return '<table style="border-collapse:collapse;width:100%;min-width:'+(sz>12?'900':'0')+'px"><thead><tr>'+HD().map(x=>'<th style="'+th+'">'+x+'</th>').join('')+'</tr></thead><tbody>'+L.map((s,i)=>'<tr'+(sz>12?' style="cursor:pointer" onclick="window.YX.stOpen(\''+s.id+'\')"':'')+'>'+[i+1,(s.name||'')+tag(s),s.cls,medT(s.medium),s.syllabus,s.school,s.parentName,s.parentPhone,s.parentAlt,s.address,(/^\d{4}-\d{2}-\d{2}$/.test(s.joined)?s.joined.split('-').reverse().join('-'):s.joined)].map(x=>'<td style="'+td+'">'+esc(x==null?'':String(x))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'};
 const rS=()=>{
  const L=fil(),cnt=c=>SLST.filter(s=>s.cls===c).length;
  const btn=(k,lab)=>`<button class="btn sm${SC===k?'':' gr'}" style="margin:3px" onclick="window.YX.stSel('${k}')">${lab}</button>`;
  $('v').innerHTML=`<button class="btn sm gr" onclick="window.YX.apCh()">‹ ${T('Applications','விண்ணப்பங்கள்')}</button><div class="card" style="margin-top:10px"><b>${T('Student applications','மாணவர் விண்ணப்பங்கள்')} (${SLST.length})</b><div class="mut" style="margin:4px 0 8px">${T('A student appears here automatically when an account is created.','கணக்கு உருவாக்கப்பட்டதும் மாணவர் தானாக இங்கே வருவார்.')}</div><div style="margin:6px 0">${btn('all',T('All','அனைவரும்')+' ('+SLST.length+')')}${CLASSES.map(c=>btn(c,c+' ('+cnt(c)+')')).join('')}</div>`+
- (L.length?`<div style="margin:6px 0"><button class="btn sm" onclick="window.YX.stPdf()">📄 PDF</button> <button class="btn sm" style="margin-left:6px" onclick="window.YX.stXls()">📗 Excel</button></div><div style="overflow-x:auto">${tbl(L,12.5)}</div>`:`<p class="mut">${T('No students in this list.','இந்த பட்டியலில் மாணவர்கள் இல்லை.')}</p>`)+'</div>';
+ `<div style="margin:6px 0"><button class="btn sm" onclick="window.YX.stPdf()">📄 PDF</button> <button class="btn sm" style="margin-left:6px" onclick="window.YX.stXls()">📗 Excel</button></div>`+(L.length?`<div class="mut" style="font-size:12px;margin-bottom:4px">${T('Tap a student to see full details','முழு விவரம் பார்க்க மாணவரை தொடவும்')}</div><div style="overflow-x:auto">${tbl(L,12.5)}</div>`:`<p class="mut">${T('No students in this list.','இந்த பட்டியலில் மாணவர்கள் இல்லை.')}</p>`)+'</div>';
  
 };
 const stuPg=async()=>{
@@ -3738,11 +3738,15 @@ const stuPg=async()=>{
  rS();
 };
 const lab=()=>SC==='all'?T('All students','அனைத்து மாணவர்கள்'):T('Class','வகுப்பு')+' '+SC;
-const stPdf=()=>{const L=fil();if(!L.length)return;prHtml(T('Student applications','மாணவர் விண்ணப்பங்கள்')+' – '+lab(),'<p style="font-size:12px;margin:4px 0">'+T('Total','மொத்தம்')+': '+L.length+'</p>'+tbl(L,10.5))};
-const stXls=async()=>{const L=fil();if(!L.length)return;
+const stPdf=()=>{const L=fil();if(!L.length){alert(T('No students to export.','ஏற்றுமதி செய்ய மாணவர்கள் இல்லை.'));return}prHtml(T('Student applications','மாணவர் விண்ணப்பங்கள்')+' – '+lab(),'<p style="font-size:12px;margin:4px 0">'+T('Total','மொத்தம்')+': '+L.length+'</p>'+tbl(L,10.5))};
+const stXls=async()=>{const L=fil();if(!L.length){alert(T('No students to export.','ஏற்றுமதி செய்ய மாணவர்கள் இல்லை.'));return}
  const rows=[HD().slice(1).concat([T('Status','நிலை')])].concat(L.map(s=>[s.name||'',s.cls,medT(s.medium),s.syllabus,s.school,s.parentName,String(s.parentPhone||''),String(s.parentAlt||''),s.address,(/^\d{4}-\d{2}-\d{2}$/.test(s.joined)?s.joined.split('-').reverse().join('-'):s.joined),s.gone?'removed':s.status]));
  const nm='YAxis_Students_'+(SC==='all'?'All':'Class'+SC)+'_'+today();
  try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const ws=XLSX.utils.aoa_to_sheet(rows);ws['!autofilter']={ref:ws['!ref']};ws['!cols']=[22,8,10,11,22,22,14,14,34,12,10].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Students');XLSX.writeFile(wb,nm+'.xlsx')}catch(e){try{await dlX([{name:'Students',rows}],nm)}catch(x){alert(errText(x))}}};
+const dtl=s=>{const J=/^\d{4}-\d{2}-\d{2}$/.test(s.joined)?s.joined.split('-').reverse().join('-'):s.joined;let fe='';try{fe=window.FEEF?window.FEEF(s.cls):''}catch(e){}const stt=s.status==='archived'?T('Archived','காப்பகம்'):s.status==='inactive'?T('Left','விலகினார்'):T('Active','செயலில்');
+ return [[T('Name','பெயர்'),s.name],[T('Class','வகுப்பு'),s.cls],[T('Medium','மீடியம்'),medT(s.medium)],[T('Syllabus','பாடத்திட்டம்'),s.syllabus],[T('School','பள்ளி'),s.school],[T('Gender','பாலினம்'),s.gender],[T('Parent','பெற்றோர்'),s.parentName],[T('Parent mobile','பெற்றோர் மொபைல்'),s.parentPhone],[T('Alt. mobile','மாற்று மொபைல்'),s.parentAlt],[T('Place / Address','ஊர் / முகவரி'),s.address],[T('Joined','சேர்ந்த நாள்'),J],[T('Status','நிலை'),stt],[T('Monthly fee','மாதக் கட்டணம்'),fe?'₹'+fe:'']]};
+const stOpen=id=>{const s=SLST.find(x=>x.id===id);if(!s)return;$('v').innerHTML='<button class="btn sm gr" onclick="window.YX.stBk()">‹ '+T('Back','பின்செல்')+'</button><div class="card" style="margin-top:10px"><h2 style="margin:0 0 8px">'+esc(s.name)+'</h2>'+dtl(s).map(r=>'<div class="row"><b style="flex:none;width:42%;font-weight:600">'+r[0]+'</b><span style="flex:1;min-width:0;word-break:break-word">'+esc(r[1]||'—')+'</span></div>').join('')+'<button class="btn" onclick="window.YX.stOne(\''+id+'\')">📄 PDF</button></div>'};
+const stOne=id=>{const s=SLST.find(x=>x.id===id);if(!s)return;prHtml(T('Student details','மாணவர் விவரம்')+' – '+s.name,'<table style="border-collapse:collapse;width:100%">'+dtl(s).map(r=>'<tr><td style="padding:7px 9px;border:1px solid #ccc;background:#eef2fa;width:38%;font-size:13px;font-weight:700">'+r[0]+'</td><td style="padding:7px 9px;border:1px solid #ccc;font-size:13px">'+esc(r[1]||'—')+'</td></tr>').join('')+'</table>')};
 const chooser=async()=>{
  let tn=0,sn=0;try{const q=await getDocs(collection(fs,'applications'));tn=q.size}catch(e){}try{const q=await getDocs(collection(fs,'students'));sn=q.size}catch(e){}
  $('v').innerHTML=`<div class="card"><b>${T('Applications','விண்ணப்பங்கள்')}</b><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" style="flex:1;min-width:140px;padding:18px 10px;font-size:17px" onclick="window.YX.apT()">🧑‍🏫 ${T('Teachers','ஆசிரியர்கள்')}<br><span style="font-size:13px;font-weight:500">${tn}</span></button><button class="btn" style="flex:1;min-width:140px;padding:18px 10px;font-size:17px" onclick="window.YX.apS()">🎓 ${T('Students','மாணவர்கள்')}<br><span style="font-size:13px;font-weight:500">${sn}</span></button></div></div>`;
@@ -3755,7 +3759,7 @@ V.apps=async()=>{
  return chooser();
 };
 const _vh=viewHome;viewHome=async function(){if(TAB!=='apps')AM='';return _vh.apply(this,arguments)};
-setTimeout(()=>Object.assign(window.YX,{apT:()=>{AM='t';V.apps()},apS:()=>{AM='s';SC='all';V.apps()},apCh:()=>{AM='';V.apps()},stSel:k=>{SC=k;rS()},stPdf,stXls}),260);
+setTimeout(()=>Object.assign(window.YX,{apT:()=>{AM='t';V.apps()},apS:()=>{AM='s';SC='all';V.apps()},apCh:()=>{AM='';V.apps()},stSel:k=>{SC=k;rS()},stPdf,stXls,stOpen,stOne,stBk:()=>rS()}),260);
 }
 
 /* ===== Stage 75: student screen look (colours/layout only; scoped to the student screen) ===== */
