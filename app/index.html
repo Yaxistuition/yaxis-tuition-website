@@ -3829,6 +3829,29 @@ Object.assign(window.YX,{exEd,exSv,exCx:()=>V.exl()});
 }
 /* ===== Stage 78: Header tidy (CSS only). No logic, no data, no handlers changed ===== */
 (()=>{const s=document.createElement('style');s.id='p78';s.textContent="header{padding:8px 12px 6px;row-gap:6px;gap:6px}header .hl{height:44px}header>span[style*=\"border-left\"]{order:20;margin:0 0 0 auto!important;padding:0!important;border:0!important;gap:6px!important}header>span[style*=\"border-left\"] a{width:30px!important;height:30px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 0 0 1px var(--line)}header>span[style*=\"border-left\"] a svg{width:17px!important;height:17px!important}header .ttl{flex:1 1 auto;font-size:15px;font-weight:700;min-width:50px}header button{min-width:40px;height:38px;padding:0 11px;border-radius:12px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}header #thm,header button[title=\"Alerts\"]{font-size:19px;padding:0 10px}header .sbtn svg{width:21px;height:21px}header .nvb{min-width:0;height:auto}header .hl{mix-blend-mode:multiply}html[data-theme=dark] header .hl,html[data-theme=night] header .hl,html[data-theme=dusk] header .hl{mix-blend-mode:normal;border-radius:10px;padding:2px 5px;background:#fff}@media(max-width:430px){header{column-gap:4px}header .av{padding:2px 8px 2px 3px!important;font-size:11.5px!important;gap:4px!important;height:34px}header .av i{width:24px!important;height:24px!important}header button{padding:0 7px}header>span[style*=\"border-left\"]{gap:3px!important}header>span[style*=\"border-left\"] a{width:26px!important;height:26px!important}header>span[style*=\"border-left\"] a svg{width:15px!important;height:15px!important}}";document.head.appendChild(s)})();
+/* ===== Stage 81: Account-created popup. Display only: watches the existing success message; mkUser / PIN / login code untouched ===== */
+(()=>{
+const seen=new WeakSet();let copied=false;
+const roleNow=()=>{const t=document.getElementById('ct_t');return t&&t.className==='on'?'teacher':'parent'};
+const close=()=>{const o=document.getElementById('ok81');if(o)o.remove()};
+function show(m,viaPnl){
+ const pin=m.querySelector('.pin');if(!pin)return;
+ const a=m.querySelector('a[href*="wa.me/91"]');const mm=a&&(a.getAttribute('href').match(/wa\.me\/91(\d{10})/)||[])[1];
+ const ph=mm||'';const role=viaPnl?'parent':roleNow();copied=false;
+ close();
+ const o=document.createElement('div');o.id='ok81';
+ o.style.cssText='position:fixed;inset:0;z-index:10001;background:rgba(15,25,50,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+ o.innerHTML='<div style="background:#fff;color:#1a2540;border-radius:18px;max-width:380px;width:100%;max-height:90vh;overflow:auto;padding:18px"><div style="font-weight:800;font-size:18px;margin-bottom:6px">✅ '+T('Account created and saved','கணக்கு உருவாக்கப்பட்டு சேமிக்கப்பட்டது')+'</div>'+(ph?'<div class="mut" style="margin-bottom:6px">'+T('Login mobile','உள்நுழைவு மொபைல்')+': <b>'+ph+'</b></div>':'')+'<div id="ok81b">'+m.innerHTML+'</div><div class="mut" style="margin:8px 0;color:#b45309">⚠ '+T('Copy or share the PIN before closing. It is shown only once.','மூடுவதற்கு முன் PIN-ஐ நகலெடுக்கவும் அல்லது பகிரவும். இது ஒருமுறை மட்டுமே காட்டப்படும்.')+'</div><div style="display:flex;gap:8px;margin-top:8px">'+(ph?'<button class="btn gr" id="ok81e" style="flex:1;margin:0">✏️ '+T('Edit','திருத்து')+'</button>':'')+'<button class="btn" id="ok81c" style="flex:1;margin:0">'+T('Close','மூடு')+'</button></div></div>';
+ document.body.appendChild(o);
+ o.querySelectorAll('#ok81b a,#ok81b button').forEach(x=>x.addEventListener('click',()=>{copied=true}));
+ document.getElementById('ok81c').onclick=()=>{if(!copied&&!confirm(T('Close without copying or sharing the PIN? It will not be shown again.','PIN-ஐ நகலெடுக்காமல் அல்லது பகிராமல் மூடவா? இது மீண்டும் காட்டப்படாது.')))return;close()};
+ const e=document.getElementById('ok81e');if(e)e.onclick=()=>{if(!copied&&!confirm(T('Open edit without copying the PIN? It will not be shown again.','PIN-ஐ நகலெடுக்காமல் திருத்தவா? இது மீண்டும் காட்டப்படாது.')))return;close();try{window.YX.edOpen(ph,role)}catch(x){}};
+ m.style.display='none';
+ if(!viaPnl){const f=(document.getElementById('mk')||{}).closest&&document.getElementById('mk').closest('.card');if(f)f.querySelectorAll('input').forEach(i=>{if(!['hidden','checkbox','radio','file','button','submit'].includes(i.type)&&!i.readOnly)i.value=''})}
+}
+const scan=()=>{for(const [sel,p] of [['#out',false],['#pnl',true]]){const b=document.querySelector(sel);if(!b)continue;const m=b.querySelector('.msg.okm');if(m&&!seen.has(m)&&m.querySelector('.pin')){seen.add(m);show(m,p)}}};
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+})();
 onAuthStateChanged(auth,async u=>{CK();if(busy)return;ME=null;route()});
 </script><div style="position:fixed;left:0;bottom:0;z-index:99999;background:#d64545;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-top-right-radius:6px;pointer-events:none">STAGING</div>
 </body></html>
