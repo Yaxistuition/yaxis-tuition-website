@@ -3874,6 +3874,8 @@ const scan=()=>{const b=document.getElementById('sdone');if(!b)return;const m=b.
 };
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 })();
+/* ===== Stage 83: Manage Accounts page. Display only: when one section (Create / Edit) is open, the other section is hidden ===== */
+(()=>{const s=document.createElement('style');s.id='p83';s.textContent='#v:has(details.acd#cra[open]) details.acd:not(#cra){display:none}#v:has(details.acd:not(#cra)[open]) details.acd#cra{display:none}';document.head.appendChild(s)})();
 onAuthStateChanged(auth,async u=>{CK();if(busy)return;ME=null;route()});
 </script>
 </body></html>
