@@ -3763,7 +3763,7 @@ document.head.appendChild(st75);
 }
 /* ===== Stage 76: Themes (Dark / Medium / Light). Look only: CSS filter + a localStorage choice (yx_theme). No data written, no logic changed ===== */
 (()=>{
-const TH=['light','mid','dark','fun','ocean','forest','sunset','rose'];
+const TH=['light','mid','dark','fun','ocean','forest','sunset','violet'];
 const get=()=>{try{const v=localStorage.getItem('yx_theme');return TH.includes(v)?v:'light'}catch(e){return 'light'}};
 const css=document.createElement('style');css.id='th76';
 css.textContent='html[data-theme=dark]{filter:invert(.82) hue-rotate(180deg);background:#fff}'
@@ -3773,16 +3773,16 @@ css.textContent='html[data-theme=dark]{filter:invert(.82) hue-rotate(180deg);bac
 +'@media print{html[data-theme]{filter:none!important;background:#fff!important}html[data-theme] img,html[data-theme] canvas{filter:none!important}}'
 +'#thm{padding:8px 9px!important}#thc{margin-top:14px}'
 +'.thb{display:flex;flex-wrap:wrap;gap:10px 8px;margin-top:10px}.thb button.sw{flex:0 0 22%;width:22%;margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font-size:11px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}.thb button.sw i{display:block;width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.25)}.thb button.sw.on i{box-shadow:0 0 0 3px #12a36b}.thb button.sw.on{font-weight:700}';
-const NT={ocean:['#e6f4f8','#fff','#0b6e99','#0891b2','#d4edf5','#ffffff','#e0f2fe'],forest:['#e9f4ea','#fff','#1f7a3a','#65a30d','#d8edd9','#ffffff','#dcfce7'],sunset:['#fff1e6','#fffaf5','#c2410c','#e11d48','#ffe2cc','#fff7ed','#ffedd5'],rose:['#fdeef4','#fffafc','#be185d','#9333ea','#fbd5e5','#fff1f7','#fce7f3']};
+const NT={ocean:['#e6f4f8','#fff','#0b6e99','#0891b2','#d4edf5','#ffffff','#e0f2fe'],forest:['#e9f4ea','#fff','#1f7a3a','#65a30d','#d8edd9','#ffffff','#dcfce7'],sunset:['#fff1e6','#fffaf5','#c2410c','#e11d48','#ffe2cc','#fff7ed','#ffedd5'],violet:['#f1ecfd','#fdfcff','#6d28d9','#c026d3','#ddd2f7','#f7f3ff','#ede4fd']};
 for(const k in NT){const a=NT[k];css.textContent+='html[data-theme='+k+']{--bg:'+a[0]+';--card:'+a[1]+';--pri:'+a[2]+';--pri2:'+a[3]+';--line:'+a[4]+'}html[data-theme='+k+'] body{background:linear-gradient(160deg,'+a[5]+','+a[0]+' 55%,'+a[6]+')}html[data-theme='+k+'] header{background:linear-gradient(90deg,'+a[6]+','+a[0]+')}html[data-theme='+k+'] .card{border-top:3px solid '+a[2]+';box-shadow:0 3px 14px rgba(0,0,0,.08)}'}
 document.head.appendChild(css);
-const ic={light:'☀️',mid:'🌤️',dark:'🌙',fun:'🌈',ocean:'🌊',forest:'🌿',sunset:'🌅',rose:'🌸'};
-const sw={light:'linear-gradient(135deg,#fff 50%,#12306B 50%)',mid:'linear-gradient(135deg,#d9dee8 50%,#6b7a99 50%)',dark:'linear-gradient(135deg,#1c2433 50%,#e8edf7 50%)',fun:'linear-gradient(135deg,#ff7ab8,#7c3aed 50%,#38bdf8)',ocean:'linear-gradient(135deg,#e6f4f8 50%,#0b6e99 50%)',forest:'linear-gradient(135deg,#e9f4ea 50%,#1f7a3a 50%)',sunset:'linear-gradient(135deg,#fff1e6 50%,#c2410c 50%)',rose:'linear-gradient(135deg,#fdeef4 50%,#be185d 50%)'};
-const nm=()=>({light:T('Light','லைட்'),mid:T('Medium','மீடியம்'),dark:T('Dark','டார்க்'),fun:T('Colourful','கலர்ஃபுல்'),ocean:T('Ocean','ஓஷன்'),forest:T('Forest','ஃபாரஸ்ட்'),sunset:T('Sunset','சன்செட்'),rose:T('Rose','ரோஸ்')});
+const ic={light:'☀️',mid:'🌤️',dark:'🌙',fun:'🌈',ocean:'🌊',forest:'🌿',sunset:'🌅',violet:'🔮'};
+const sw={light:'linear-gradient(135deg,#fff 45%,#12306B 45%)',mid:'linear-gradient(135deg,#cbd2df,#6b7a99)',dark:'linear-gradient(135deg,#4b5563,#0b1220)',fun:'linear-gradient(135deg,#ff7ab8,#7c3aed 50%,#38bdf8)',ocean:'linear-gradient(135deg,#38bdf8,#0b6e99)',forest:'linear-gradient(135deg,#4ade80,#15803d)',sunset:'linear-gradient(135deg,#fbbf24,#ea580c 55%,#e11d48)',violet:'linear-gradient(135deg,#a78bfa,#6d28d9)'};
+const nm=()=>({light:T('Light','லைட்'),mid:T('Medium','மீடியம்'),dark:T('Dark','டார்க்'),fun:T('Colourful','கலர்ஃபுல்'),ocean:T('Ocean','ஓஷன்'),forest:T('Forest','ஃபாரஸ்ட்'),sunset:T('Sunset','சன்செட்'),violet:T('Violet','வயலட்')});
 function apply(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('yx_theme',t)}catch(e){}
  const b=document.getElementById('thm');if(b){b.textContent=ic[t];b.title=nm()[t]}
  document.querySelectorAll('.thb button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
- const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t==='dark'?'#0b1220':t==='mid'?'#9aa6bd':({ocean:'#0b6e99',forest:'#1f7a3a',sunset:'#c2410c',rose:'#be185d'})[t]||'#12306B')}
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t==='dark'?'#0b1220':t==='mid'?'#9aa6bd':({ocean:'#0b6e99',forest:'#1f7a3a',sunset:'#c2410c',violet:'#6d28d9'})[t]||'#12306B')}
 apply(get());
 window.YX=window.YX||{};window.YX.theme=apply;
 window.YX.themeNext=()=>apply(TH[(TH.indexOf(get())+1)%8]);
