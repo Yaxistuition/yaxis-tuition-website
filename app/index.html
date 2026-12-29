@@ -3749,19 +3749,45 @@ const stSv=async id=>{const g=i=>document.getElementById(i).value.trim();const n
  if(!n){m.innerHTML='<div class="msg err">'+T('Enter the name.','பெயரை உள்ளிடவும்.')+'</div>';return}
  const fv=g('se_f');if(fv&&!/^\d{1,6}$/.test(fv)){m.innerHTML='<div class="msg err">'+T('Enter a valid fee.','சரியான கட்டணத்தை உள்ளிடவும்.')+'</div>';return}const a=g('se_a');if(a&&!/^\d{10}$/.test(a)){m.innerHTML='<div class="msg err">'+T('Alternative mobile must be 10 digits.','மாற்று மொபைல் 10 இலக்கமாக இருக்க வேண்டும்.')+'</div>';return}
  try{await updateDoc(doc(fs,'students',id),{name:n,cls:document.getElementById('se_c').value,medium:g('se_m'),syllabus:g('se_y'),school:g('se_s'),gender:g('se_g'),parentName:g('se_p'),parentAlt:a,address:g('se_d'),feeCustom:fv?Number(fv):null});SLST=await ldS();stOpen(id)}catch(e){m.innerHTML='<div class="msg err">'+esc(errText(e))+'</div>'}};
+let TM='',RET=false;
+const LT=async()=>{const g={};(await getDocs(collection(fs,'users'))).forEach(d=>{const x=d.data();if(x.role==='teacher'&&x.phone)(g[x.phone]=g[x.phone]||[]).push(Object.assign({id:d.id},x))});
+ const out=[];for(const ph in g){const a=g[ph].sort((p,q)=>(q.v||1)-(p.v||1));const act=a.filter(u=>u.active&&!u.archived);const base=Object.assign({},...a.slice().reverse());base.phone=ph;base.name=a[0].name||base.name||'';base.ids=act.map(u=>u.id);base.rel=!act.length;base.purged=a.some(u=>u.purged);base.archived=a.some(u=>u.archived);base.leftAt=a.map(u=>u.leftAt).filter(Boolean).sort().pop()||'';out.push(base)}
+ out.sort((p,q)=>String(p.name).localeCompare(String(q.name)));return out};
+let TL=[];
+const dm=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')?x.split('-').reverse().join('-'):(x||'');
+const tHD=r=>['#',T('Name','பெயர்'),T('Mobile','மொபைல்'),T('Alt. mobile','மாற்று மொபைல்'),T('Subjects','பாடங்கள்'),T('Classes','வகுப்புகள்'),T('Joined','சேர்ந்த நாள்')].concat(r?[T('Relieved on','விடுவிக்கப்பட்ட நாள்')]:[]);
+const tRow=(x,r)=>[x.name||'',x.phone,x.alt||'',x.subj||'',(x.cf&&x.ct)?x.cf+' – '+x.ct:'',dm(x.doj)].concat(r?[dm(x.leftAt)]:[]);
+const ttbl=(L,r,sz,btns)=>{const th='padding:6px 7px;border:1px solid #999;text-align:left;font-size:'+sz+'px;background:#eef2fa;white-space:nowrap',td='padding:6px 7px;border:1px solid #ccc;font-size:'+sz+'px;vertical-align:top';
+ return '<table style="border-collapse:collapse;width:100%;min-width:'+(btns?'760':'0')+'px"><thead><tr>'+tHD(r).map(h=>'<th style="'+th+'">'+h+'</th>').join('')+'</tr></thead><tbody>'+L.map((x,i)=>'<tr><td style="'+td+'">'+(i+1)+(btns?'<div style="margin-top:4px;white-space:nowrap">'+btns(x)+'</div>':'')+'</td>'+tRow(x,r).map(c=>'<td style="'+td+'">'+esc(String(c==null?'':c))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'};
+const bAct=x=>'<button class="btn sm" style="padding:3px 7px" onclick="window.YX.tpEd(\''+x.phone+'\')">✏️</button> <button class="btn sm" style="padding:3px 7px;background:#c0392b;color:#fff" onclick="window.YX.tpOff(\''+x.phone+'\')">🗑</button>';
+const bRel=x=>'<button class="btn sm gr" style="padding:3px 7px" onclick="window.YX.rel65v(\''+x.phone+'\')">👁</button> <button class="btn sm" style="padding:3px 7px" onclick="window.YX.tpEd(\''+x.phone+'\')">✏️</button>'+(x.purged?' <span style="font-size:11px">'+T('Erased','அழிக்கப்பட்டது')+'</span>':' <button class="btn sm" style="padding:3px 7px;background:#c0392b;color:#fff" onclick="window.YX.tpErase(\''+x.phone+'\')">🗑</button>');
+const tFil=()=>TL.filter(x=>TM==='r'?x.rel:!x.rel);
+const tHub=async()=>{
+ $('v').innerHTML='<div class="card"><div class="mut">…</div></div>';
+ let an=0;try{TL=await LT();an=(await getDocs(collection(fs,'applications'))).size}catch(e){$('v').innerHTML='<div class="card"><div class="msg err">'+esc(errText(e))+'</div></div>';return}
+ const nA=TL.filter(x=>!x.rel).length,nR=TL.length-nA,L=tFil();
+ const mb=(k,lab,n)=>'<button class="btn sm'+(TM===k?'':' gr')+'" onclick="window.YX.tpMode(\''+k+'\')">'+lab+' ('+n+') '+(TM===k?'▴':'▾')+'</button>';
+ $('v').innerHTML='<button class="btn sm gr" onclick="window.YX.apCh()">‹ '+T('Applications','விண்ணப்பங்கள்')+'</button><div class="card" style="margin-top:10px"><b>'+T('Teachers','ஆசிரியர்கள்')+'</b><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">'+mb('a',T('Active teachers','தற்போதைய ஆசிரியர்கள்'),nA)+'<button class="btn sm gr" onclick="window.YX.tpApp()">'+T('Interview applications','நேர்காணல் விண்ணப்பங்கள்')+' ('+an+') ›</button>'+mb('r',T('Relieved teachers','விடுவிக்கப்பட்ட ஆசிரியர்கள்'),nR)+'</div>'+((TM==='a'||TM==='r')?'<div style="display:flex;gap:8px;margin:6px 0"><button class="btn sm" onclick="window.YX.tpPdf()">📄 PDF</button><button class="btn sm" onclick="window.YX.tpXls()">📗 Excel</button></div>'+(L.length?'<div style="overflow-x:auto">'+ttbl(L,TM==='r',12.5,TM==='r'?bRel:bAct)+'</div>':'<p class="mut">'+T('No teachers in this list.','இந்த பட்டியலில் ஆசிரியர்கள் இல்லை.')+'</p>'):'')+'</div>';
+};
+const tpPdf=()=>{const L=tFil();if(!L.length){alert(T('Nothing to export.','ஏற்றுமதி செய்ய எதுவும் இல்லை.'));return}prHtml((TM==='r'?T('Relieved teachers','விடுவிக்கப்பட்ட ஆசிரியர்கள்'):T('Active teachers','தற்போதைய ஆசிரியர்கள்')),'<p style="font-size:12px;margin:4px 0">'+T('Total','மொத்தம்')+': '+L.length+'</p>'+ttbl(L,TM==='r',10.5,null))};
+const tpXls=async()=>{const L=tFil();if(!L.length){alert(T('Nothing to export.','ஏற்றுமதி செய்ய எதுவும் இல்லை.'));return}const rows=[tHD(TM==='r').slice(1)].concat(L.map(x=>tRow(x,TM==='r').map(c=>String(c==null?'':c))));try{await dlX([{name:'Teachers',rows}],'YAxis_'+(TM==='r'?'RelievedTeachers_':'ActiveTeachers_')+today())}catch(e){alert(errText(e))}};
+const tpEd=async ph=>{RET=true;try{await window.YX.edOpen(ph,'teacher')}catch(e){RET=false}};
+const tpOff=async ph=>{const x=TL.find(z=>z.phone===ph);if(!x||!x.ids.length)return;if(!confirm(T('Relieve this teacher? Login stops. Profile and attendance records are KEPT in Relieved teachers.','இந்த ஆசிரியரை விடுவிக்கவா? உள்நுழைவு நிற்கும். விவரங்களும் வருகையும் "விடுவிக்கப்பட்ட ஆசிரியர்கள்" பட்டியலில் இருக்கும்; அழியாது.')))return;try{for(const id of x.ids)await window.YX.eaDo('off',id)}catch(e){alert(errText(e))}AM='t';V.apps()};
+const tpErase=async ph=>{try{if(window.YX.rel65e)await window.YX.rel65e(ph)}catch(e){}AM='t';V.apps()};
 const chooser=async()=>{
- let tn=0,sn=0;try{const q=await getDocs(collection(fs,'applications'));tn=q.size}catch(e){}try{const q=await getDocs(collection(fs,'students'));sn=q.size}catch(e){}
- $('v').innerHTML=`<div class="card"><b>${T('Applications','விண்ணப்பங்கள்')}</b><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" style="flex:1;min-width:140px;padding:18px 10px;font-size:17px" onclick="window.YX.apT()">🧑‍🏫 ${T('Teachers','ஆசிரியர்கள்')}<br><span style="font-size:13px;font-weight:500">${tn}</span></button><button class="btn" style="flex:1;min-width:140px;padding:18px 10px;font-size:17px" onclick="window.YX.apS()">🎓 ${T('Students','மாணவர்கள்')}<br><span style="font-size:13px;font-weight:500">${sn}</span></button></div></div>`;
+ let tn=0,sn=0;try{const g={};(await getDocs(collection(fs,'users'))).forEach(d=>{const x=d.data();if(x.role==='teacher'&&x.phone&&x.active&&!x.archived)g[x.phone]=1});tn=Object.keys(g).length}catch(e){}try{const q=await getDocs(collection(fs,'students'));q.forEach(d=>{const z=d.data();if(z.active!==false&&!z.archived)sn++})}catch(e){}
+ $('v').innerHTML='<div class="card"><b>'+T('Applications','விண்ணப்பங்கள்')+'</b><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" style="flex:1;min-width:140px;padding:18px 10px;font-size:17px" onclick="window.YX.apT()">🧑‍🏫 '+T('Teachers','ஆசிரியர்கள்')+'<br><span style="font-size:13px;font-weight:500">'+tn+'</span></button><button class="btn" style="flex:1;min-width:140px;padding:18px 10px;font-size:17px" onclick="window.YX.apS()">🎓 '+T('Students','மாணவர்கள்')+'<br><span style="font-size:13px;font-weight:500">'+sn+'</span></button></div></div>';
 };
 const vT=V.apps;
 V.apps=async()=>{
  if(!ME||ME.role!=='owner'){$('v').innerHTML='';return}
  if(AM==='s')return stuPg();
- if(AM==='t'){await vT();const v=$('v'),f=v&&v.firstElementChild;if(f&&f.classList.contains('card'))f.insertAdjacentHTML('beforebegin',`<button class="btn sm gr" style="margin-bottom:10px" onclick="window.YX.apCh()">‹ ${T('Applications','விண்ணப்பங்கள்')}</button>`);return}
+ if(AM==='t'&&TM!=='p')return tHub(); if(AM==='t'){await vT();const v=$('v'),f=v&&v.firstElementChild;if(f&&f.classList.contains('card'))f.insertAdjacentHTML('beforebegin',`<button class="btn sm gr" style="margin-bottom:10px" onclick="window.YX.tpHub()">‹ ${T('Teachers','ஆசிரியர்கள்')}</button>`);return}
  return chooser();
 };
 const _vh=viewHome;viewHome=async function(){if(TAB!=='apps')AM='';return _vh.apply(this,arguments)};
-setTimeout(()=>Object.assign(window.YX,{apT:()=>{AM='t';V.apps()},apS:()=>{AM='s';SC='all';SO='';V.apps()},apCh:()=>{AM='';V.apps()},stSel:k=>{SC=k;rS()},stMode:k=>{SO=(SO===k?'':k);rS()},stDel,stEd,stSv,stPdf,stXls,stOpen,stOne,stBk:()=>rS()}),260);
+setTimeout(()=>Object.assign(window.YX,{apT:()=>{AM='t';TM='';V.apps()},tpMode:k=>{TM=(TM===k?'':k);V.apps()},tpApp:()=>{TM='p';V.apps()},tpHub:()=>{TM='';V.apps()},tpEd,tpOff,tpErase,tpPdf,tpXls,apS:()=>{AM='s';SC='all';SO='';V.apps()},apCh:()=>{AM='';V.apps()},stSel:k=>{SC=k;rS()},stMode:k=>{SO=(SO===k?'':k);rS()},stDel,stEd,stSv,stPdf,stXls,stOpen,stOne,stBk:()=>rS()}),260);
+setTimeout(()=>{const o=window.YX.edSave;if(!o)return;window.YX.edSave=async function(){const ret=RET&&!!document.querySelector('#v [onclick*="tpEd"]');const r=await o.apply(this,arguments);if(ret&&!document.getElementById('ed47')){RET=false;AM='t';try{await V.apps()}catch(e){}}else if(!document.getElementById('ed47'))RET=false;return r}},1500);
 }
 
 /* ===== Stage 75: student screen look (colours/layout only; scoped to the student screen) ===== */
