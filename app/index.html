@@ -851,7 +851,7 @@ async function parAlerts(){
  await loadStu();await loadPar();let h='';const mon=today().slice(0,7);
  try{const q=await getDocs(query(collection(fs,'att'),where('parentPhone','==',ME.phone)));const all=[];q.forEach(d=>all.push(d.data()));
   STU.forEach(s=>{const r=all.find(x=>x.sid===s.id&&x.date===today());if(r&&r.st==='A')h+=alc('⚠️',`${esc(s.name)} ${T('is absent today.','இன்று வரவில்லை.')}`)})}catch(e){}
- STU.forEach(s=>{const fee=window.FEEF?window.FEEF(s.cls):0,jm=String(joinD(s)).slice(0,7),paid=PAYP.filter(p=>p.sid===s.id&&p.month===mon).reduce((a,p)=>a+p.amount,0);if(fee>0&&paid<fee&&mon>jm&&today().slice(8,10)>='03')h+=alc('💰',`${esc(s.name)}: ${T('This month tuition fee is still not paid. Please pay at the centre.','இந்த மாத டியூஷன் கட்டணம் இன்னும் செலுத்தப்படவில்லை. தயவுசெய்து செலுத்தவும்.')}`)});
+ STU.forEach(s=>{const fee=window.FEEF?window.FEEF(s.cls,s):0,jm=String(joinD(s)).slice(0,7),paid=PAYP.filter(p=>p.sid===s.id&&p.month===mon).reduce((a,p)=>a+p.amount,0);if(fee>0&&paid<fee&&mon>jm&&today().slice(8,10)>='03')h+=alc('💰',`${esc(s.name)}: ${T('This month tuition fee is still not paid. Please pay at the centre.','இந்த மாத டியூஷன் கட்டணம் இன்னும் செலுத்தப்படவில்லை. தயவுசெய்து செலுத்தவும்.')}`)});
  try{const q=await getDocs(query(collection(fs,'marks'),where('parentPhone','==',ME.phone),where('pub','==',true)));const mk=[];q.forEach(d=>mk.push(d.data()));mk.sort((a,b)=>(a.date||'')<(b.date||'')?1:-1);
   if(mk.length)h+=`<div class="card"><h2>📝 ${T('Latest results','சமீபத்திய முடிவுகள்')}</h2>${mk.slice(0,6).map(x=>{const s=STU.find(z=>z.id===x.sid);return `<div class="row"><b>${esc(s?s.name:'')}<br><span class="mut">${esc(x.exam||'')} · ${esc(x.subject||'')}</span></b><span class="tag ok">${x.ab?'A':esc(x.m)+'/'+esc(x.max)}</span></div>`}).join('')}</div>`}catch(e){}
  await loadNot();
@@ -877,7 +877,7 @@ async function backup(){
  try{const m=today().slice(0,7),s=await repData(m);
   const us=await getDocs(collection(fs,'users')),u=[['Name','Role','Mobile','Active']];us.forEach(d=>{const x=d.data();u.push([x.name||'',x.role||'',x.phone||'',x.active===false?'No':'Yes'])});
   const ps=await getDocs(collection(fs,'pay')),p=[['Student','Class','Month','Amount','Date']];ps.forEach(d=>{const x=d.data();p.push([x.name||'',x.cls||'',x.month||'',x.amount||0,x.date||''])});
-  const st=[['Student','Class','Parent','Parent mobile','Monthly fee','Active']];STU.forEach(x=>st.push([x.name,x.cls,x.parentName||'',x.parentPhone||'',(window.FEEF?window.FEEF(x.cls):''),x.active===false?'No':'Yes']));
+  const st=[['Student','Class','Parent','Parent mobile','Monthly fee','Active']];STU.forEach(x=>st.push([x.name,x.cls,x.parentName||'',x.parentPhone||'',(window.FEEF?window.FEEF(x.cls,x):''),x.active===false?'No':'Yes']));
   await dlX([{name:'Accounts',rows:u},{name:'Students',rows:st},{name:'Fee payments',rows:p}].concat(s),'YAxis_Backup_'+today())}catch(e){alert(errText(e))}
 }
 /* ---- stage 10: prototype look for all pages ---- */
@@ -2023,16 +2023,16 @@ setTimeout(()=>{
 }
 /* ===== Stage 30: class-based fees (owner only) ===== */
 {
-const FEE=c=>{c=+c;return c>=1&&c<=5?1000:c>=6&&c<=8?1500:c===9||c===10?1800:c===11||c===12?2000:0};
+const FEE=(c,z)=>{if(z&&z.feeCustom!=null&&z.feeCustom!==''&&+z.feeCustom>=0)return +z.feeCustom;c=+c;return c>=1&&c<=5?1000:c>=6&&c<=8?1500:c===9||c===10?1800:c===11||c===12?2000:0};
 window.FEEF=FEE;let FF='all';
 const _td=tabDet;
-tabDet=function(s){let h=_td(s);if(ME&&ME.role==='owner'){const f=FEE(s.cls);h=h.replace('</table>',`<tr><th>${T('Monthly fee','மாத கட்டணம்')}</th><td><b>${f?rs(f):'—'}</b></td></tr></table>`)}return h};
+tabDet=function(s){let h=_td(s);if(ME&&ME.role==='owner'){const f=FEE(s.cls,s);h=h.replace('</table>',`<tr><th>${T('Monthly fee','மாத கட்டணம்')}</th><td><b>${f?rs(f):'—'}</b></td></tr></table>`)}return h};
 V.fee=async()=>{
  if(!ME||ME.role!=='owner'){$('v').innerHTML='';return}
  if(!MON)MON=today().slice(0,7);
  await loadStu();await loadPay();
  const act=STU.filter(s=>s.active!==false),pd=s=>PAYS.filter(p=>p.sid===s.id).reduce((a,p)=>a+p.amount,0);
- const rows=act.map(s=>{const f=FEE(s.cls),p=pd(s);return{s,f,p,ok:f>0&&p>=f,bal:Math.max(0,f-p)}});
+ const rows=act.map(s=>{const f=FEE(s.cls,s),p=pd(s);return{s,f,p,ok:f>0&&p>=f,bal:Math.max(0,f-p)}});
  const exp=rows.reduce((a,x)=>a+x.f,0),got=rows.reduce((a,x)=>a+Math.min(x.p,x.f||x.p),0),pend=rows.reduce((a,x)=>a+x.bal,0);
  const np=rows.filter(x=>x.ok).length,nu=rows.length-np;
  const list=rows.filter(x=>FF==='all'||(FF==='paid'?x.ok:!x.ok));
@@ -2047,7 +2047,7 @@ V.fee=async()=>{
 };
 async function feeFull(id){
  const s=STU.find(x=>x.id===id);if(!s||ME.role!=='owner')return;
- const f=FEE(s.cls),p=PAYS.filter(x=>x.sid===id).reduce((a,x)=>a+x.amount,0),n=f-p;if(!(n>0))return;
+ const f=FEE(s.cls,s),p=PAYS.filter(x=>x.sid===id).reduce((a,x)=>a+x.amount,0),n=f-p;if(!(n>0))return;
  try{await setDoc(doc(collection(fs,'pay')),{sid:id,parentPhone:s.parentPhone,name:s.name,cls:s.cls,month:MON,amount:n,date:today(),by:ME.name,at:serverTimestamp()});await V.fee();m2(T('Payment recorded.','பதிவு செய்யப்பட்டது.'),true)}catch(e){m2(errText(e))}
 }
 setTimeout(()=>{window.YX.feeFull=feeFull;window.YX.feeFlt=k=>{FF=k;V.fee()}},140);
@@ -2056,7 +2056,7 @@ setTimeout(()=>{window.YX.feeFull=feeFull;window.YX.feeFlt=k=>{FF=k;V.fee()}},14
 {
 let FF2='all';
 const calc=()=>{const FEE=window.FEEF,act=STU.filter(s=>s.active!==false).sort((a,b)=>(+a.cls||0)-(+b.cls||0)||String(a.name).localeCompare(b.name));
- const rows=act.map(s=>{const f=FEE(s.cls),p=PAYS.filter(x=>x.sid===s.id).reduce((a,x)=>a+x.amount,0);return{s,f,p,ok:f>0&&p>=f,bal:Math.max(0,f-p)}});
+ const rows=act.map(s=>{const f=FEE(s.cls,s),p=PAYS.filter(x=>x.sid===s.id).reduce((a,x)=>a+x.amount,0);return{s,f,p,ok:f>0&&p>=f,bal:Math.max(0,f-p)}});
  const exp=rows.reduce((a,x)=>a+x.f,0),got=rows.reduce((a,x)=>a+Math.min(x.p,x.f),0),pend=rows.reduce((a,x)=>a+x.bal,0);
  return{rows,exp,got,pend,np:rows.filter(x=>x.ok).length,pct:exp?Math.round(got*100/exp):0}};
 const pick=(rows)=>rows.filter(x=>FF2==='all'||(FF2==='paid'?x.ok:!x.ok));
@@ -2100,7 +2100,7 @@ const calcA=async()=>{
  try{const uq=await getDocs(collection(fs,'users')),TL=[];uq.forEach(d=>{const x=d.data();if(x.role!=='teacher')return;if(!inM(x.doj,x.leftAt,x.active,AM,x.per))return;TL.push({uid:d.id,name:x.name||''})});TCH=TL}catch(e){}
  const q=await getDocs(query(collection(fs,'pay'),where('month','==',AM)));let got=0;q.forEach(d=>got+=Number(d.data().amount)||0);
  let a={};try{const d=await getDoc(doc(fs,'payroll','acct_'+AM));if(d.exists())a=d.data()}catch(e){}
- const act=STU.filter(s=>inM(joinD(s),s.leftAt,s.active,AM,s.per)),exp=act.reduce((x,s)=>x+window.FEEF(s.cls),0);
+ const act=STU.filter(s=>inM(joinD(s),s.leftAt,s.active,AM,s.per)),exp=act.reduce((x,s)=>x+window.FEEF(s.cls,s),0);
  const rent=a.rent!=null?a.rent:8000,water=a.water!=null?a.water:300,elec=a.elec||0,other=Array.isArray(a.other)?a.other:[];
  const sal=TCH.reduce((x,t)=>x+(SAL[t.uid]||0),0),oth=other.reduce((x,o)=>x+(Number(o.a)||0),0);
  const spend=rent+water+elec+sal+oth;CUR={rent,water,elec,other};
@@ -2227,7 +2227,7 @@ prGo=function(p){p.querySelectorAll('.pf').forEach(x=>x.remove());const pf=docum
 /* ===== Stage 37: fees sheet by class ===== */
 {
 const calc=()=>{const FEE=window.FEEF,act=STU.filter(s=>s.active!==false).sort((a,b)=>(+a.cls||0)-(+b.cls||0)||String(a.name).localeCompare(b.name,undefined,{numeric:true}));
- const rows=act.map(s=>{const f=FEE(s.cls),p=PAYS.filter(x=>x.sid===s.id).reduce((a,x)=>a+x.amount,0);return{s,f,p,ok:f>0&&p>=f,bal:Math.max(0,f-p)}});
+ const rows=act.map(s=>{const f=FEE(s.cls,s),p=PAYS.filter(x=>x.sid===s.id).reduce((a,x)=>a+x.amount,0);return{s,f,p,ok:f>0&&p>=f,bal:Math.max(0,f-p)}});
  const exp=rows.reduce((a,x)=>a+x.f,0),got=rows.reduce((a,x)=>a+Math.min(x.p,x.f),0),pend=rows.reduce((a,x)=>a+x.bal,0);
  const by={};rows.forEach(x=>{(by[x.s.cls]=by[x.s.cls]||[]).push(x)});
  return{rows,by,cls:Object.keys(by).sort((a,b)=>a-b),exp,got,pend,np:rows.filter(x=>x.ok).length,pct:exp?Math.round(got*100/exp):0}};
@@ -2496,7 +2496,7 @@ V.fee=async function(){
 function feeXls(){
  const act=STU.filter(s=>s.active!==false).sort((a,b)=>(+a.cls||0)-(+b.cls||0)||String(a.name).localeCompare(b.name,undefined,{numeric:true}));
  const rows=[['Class','Student','Parent','Parent mobile','Fee','Paid','Balance','Status']];
- act.forEach(s=>{const f=window.FEEF?window.FEEF(s.cls):0,p=PAYS.filter(x=>x.sid===s.id).reduce((a,x)=>a+x.amount,0);rows.push([s.cls,s.name,s.parentName||'',s.parentPhone||'',f,p,Math.max(0,f-p),f>0&&p>=f?'Paid':'Not paid'])});
+ act.forEach(s=>{const f=window.FEEF?window.FEEF(s.cls,s):0,p=PAYS.filter(x=>x.sid===s.id).reduce((a,x)=>a+x.amount,0);rows.push([s.cls,s.name,s.parentName||'',s.parentPhone||'',f,p,Math.max(0,f-p),f>0&&p>=f?'Paid':'Not paid'])});
  dlX([{name:'Fees '+MON,rows}],'YAxis_Fees_'+MON);
 }
 /* Edit Accounts: PDF / Excel directory (no PINs) */
@@ -2804,7 +2804,7 @@ async function auto49(){
  const act=STU.filter(s=>s.active!==false&&s.parentPhone);
  /* fee reminder snapshot: the server schedule (3rd, 10:00 IST) reads this list */
  const paid={};try{const q=await getDocs(query(collection(fs,'pay'),where('month','==',mon)));q.forEach(d=>{const x=d.data();paid[x.sid]=(paid[x.sid]||0)+(+x.amount||0)})}catch(e){return}
- const items=[];for(const s of act){const fee=window.FEEF?window.FEEF(s.cls):0,jm=String(joinD(s)).slice(0,7);if(fee>0&&mon>jm&&(paid[s.id]||0)<fee)items.push({p:s.parentPhone,n:s.name})}
+ const items=[];for(const s of act){const fee=window.FEEF?window.FEEF(s.cls,s):0,jm=String(joinD(s)).slice(0,7);if(fee>0&&mon>jm&&(paid[s.id]||0)<fee)items.push({p:s.parentPhone,n:s.name})}
  const tk=await auth.currentUser.getIdToken();
  await fetch('https://yaxis-push.yaxistuitioncentre.workers.dev/snap',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:tk,month:mon,items})});
 }
@@ -3706,7 +3706,7 @@ let AM='',SC='all',SLST=[];
 const medT=m=>m==='Tamil'?T('Tamil','தமிழ்'):m==='English'?T('English','ஆங்கிலம்'):(m||'');
 const stat=s=>s.archived?'archived':(s.active===false?'inactive':'active');
 const joinS=s=>{try{return s.join||s.doj||(s.at&&s.at.toDate?s.at.toDate().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}):'')}catch(e){return ''}};
-const snap=s=>({name:s.name||'',cls:String(s.cls==null?'':s.cls),school:s.school||'',medium:s.medium||'',syllabus:s.syllabus||'',parentName:s.parentName||'',parentPhone:s.parentPhone||'',parentAlt:s.parentAlt||'',address:s.address||'',gender:s.gender||'',joined:joinS(s),status:stat(s)});
+const snap=s=>({name:s.name||'',cls:String(s.cls==null?'':s.cls),school:s.school||'',medium:s.medium||'',syllabus:s.syllabus||'',parentName:s.parentName||'',parentPhone:s.parentPhone||'',parentAlt:s.parentAlt||'',address:s.address||'',gender:s.gender||'',feeCustom:(s.feeCustom==null||s.feeCustom==='')?'':Number(s.feeCustom),joined:joinS(s),status:stat(s)});
 
 const ldS=async()=>{
  const A=[];(await getDocs(collection(fs,'students'))).forEach(d=>A.push(Object.assign({id:d.id},d.data())));
@@ -3741,19 +3741,19 @@ const stXls=async()=>{const L=fil();if(!L.length){alert(T('No students to export
  const rows=[HD().slice(1).concat([T('Status','நிலை')])].concat(L.map(s=>[s.name||'',s.cls,medT(s.medium),s.syllabus,s.school,s.parentName,String(s.parentPhone||''),String(s.parentAlt||''),s.address,(/^\d{4}-\d{2}-\d{2}$/.test(s.joined)?s.joined.split('-').reverse().join('-'):s.joined),s.gone?'removed':s.status]));
  const nm='YAxis_Students_'+(SC==='all'?'All':'Class'+SC)+'_'+today();
  try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const ws=XLSX.utils.aoa_to_sheet(rows);ws['!autofilter']={ref:ws['!ref']};ws['!cols']=[22,8,10,11,22,22,14,14,34,12,10].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Students');XLSX.writeFile(wb,nm+'.xlsx')}catch(e){try{await dlX([{name:'Students',rows}],nm)}catch(x){alert(errText(x))}}};
-const dtl=s=>{const J=/^\d{4}-\d{2}-\d{2}$/.test(s.joined)?s.joined.split('-').reverse().join('-'):s.joined;let fe='';try{fe=window.FEEF?window.FEEF(s.cls):''}catch(e){}const stt=s.status==='archived'?T('Archived','காப்பகம்'):s.status==='inactive'?T('Left','விலகினார்'):T('Active','செயலில்');
- return [[T('Name','பெயர்'),s.name],[T('Class','வகுப்பு'),s.cls],[T('Medium','மீடியம்'),medT(s.medium)],[T('Syllabus','பாடத்திட்டம்'),s.syllabus],[T('School','பள்ளி'),s.school],[T('Gender','பாலினம்'),s.gender],[T('Parent','பெற்றோர்'),s.parentName],[T('Parent mobile','பெற்றோர் மொபைல்'),s.parentPhone],[T('Alt. mobile','மாற்று மொபைல்'),s.parentAlt],[T('Place / Address','ஊர் / முகவரி'),s.address],[T('Joined','சேர்ந்த நாள்'),J],[T('Status','நிலை'),stt],[T('Monthly fee','மாதக் கட்டணம்'),fe?'₹'+fe:'']]};
+const dtl=s=>{const J=/^\d{4}-\d{2}-\d{2}$/.test(s.joined)?s.joined.split('-').reverse().join('-'):s.joined;let fe='';try{fe=s.feeCustom!==''?s.feeCustom:(window.FEEF?window.FEEF(s.cls):'')}catch(e){}const stt=s.status==='archived'?T('Archived','காப்பகம்'):s.status==='inactive'?T('Left','விலகினார்'):T('Active','செயலில்');
+ return [[T('Name','பெயர்'),s.name],[T('Class','வகுப்பு'),s.cls],[T('Medium','மீடியம்'),medT(s.medium)],[T('Syllabus','பாடத்திட்டம்'),s.syllabus],[T('School','பள்ளி'),s.school],[T('Gender','பாலினம்'),s.gender],[T('Parent','பெற்றோர்'),s.parentName],[T('Parent mobile','பெற்றோர் மொபைல்'),s.parentPhone],[T('Alt. mobile','மாற்று மொபைல்'),s.parentAlt],[T('Place / Address','ஊர் / முகவரி'),s.address],[T('Joined','சேர்ந்த நாள்'),J],[T('Status','நிலை'),stt],[T('Monthly fee','மாதக் கட்டணம்')+(s.feeCustom!==''?' ('+T('custom','தனிப்பட்டது')+')':''),fe?'₹'+fe:'']]};
 const stOpen=id=>{const s=SLST.find(x=>x.id===id);if(!s)return;$('v').innerHTML='<button class="btn sm gr" onclick="window.YX.stBk()">‹ '+T('Back','பின்செல்')+'</button><div class="card" style="margin-top:10px"><h2 style="margin:0 0 8px">'+esc(s.name)+'</h2>'+dtl(s).map(r=>'<div class="row"><b style="flex:none;width:42%;font-weight:600">'+r[0]+'</b><span style="flex:1;min-width:0;word-break:break-word">'+esc(r[1]||'—')+'</span></div>').join('')+'<button class="btn gr" onclick="window.YX.stEd(\''+id+'\')">✏️ '+T('Edit','திருத்து')+'</button> <button class="btn" onclick="window.YX.stOne(\''+id+'\')">📄 PDF</button></div>'};
 const stOne=id=>{const s=SLST.find(x=>x.id===id);if(!s)return;prHtml(T('Student details','மாணவர் விவரம்')+' – '+s.name,'<table style="border-collapse:collapse;width:100%">'+dtl(s).map(r=>'<tr><td style="padding:7px 9px;border:1px solid #ccc;background:#eef2fa;width:38%;font-size:13px;font-weight:700">'+r[0]+'</td><td style="padding:7px 9px;border:1px solid #ccc;font-size:13px">'+esc(r[1]||'—')+'</td></tr>').join('')+'</table>')};
 const uniq=k=>[...new Set(SLST.map(x=>x[k]).filter(Boolean))];
 const stEd=id=>{const s=SLST.find(x=>x.id===id);if(!s)return;
  const dl=(n,k)=>'<datalist id="'+n+'">'+uniq(k).map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>';
  const fld=(lab,i,val,extra)=>'<label>'+lab+'</label><input id="'+i+'" value="'+esc(val||'')+'" '+(extra||'')+'>';
- $('v').innerHTML='<button class="btn sm gr" onclick="window.YX.stOpen(\''+id+'\')">‹ '+T('Back','பின்செல்')+'</button><div class="card" style="margin-top:10px"><h2 style="margin:0 0 8px">✏️ '+T('Edit student','மாணவரைத் திருத்து')+'</h2>'+fld(T('Name','பெயர்'),'se_n',s.name)+'<label>'+T('Class','வகுப்பு')+'</label><select id="se_c">'+(CLASSES.includes(s.cls)?CLASSES:CLASSES.concat([s.cls])).map(c=>'<option'+(c===s.cls?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select>'+fld(T('Medium','மீடியம்'),'se_m',s.medium,'list="dl_m"')+dl('dl_m','medium')+fld(T('Syllabus','பாடத்திட்டம்'),'se_y',s.syllabus,'list="dl_y"')+dl('dl_y','syllabus')+fld(T('School','பள்ளி'),'se_s',s.school)+fld(T('Gender','பாலினம்'),'se_g',s.gender,'list="dl_g"')+dl('dl_g','gender')+fld(T('Parent','பெற்றோர்'),'se_p',s.parentName)+'<label>'+T('Parent mobile','பெற்றோர் மொபைல்')+'</label><input value="'+esc(s.parentPhone||'')+'" disabled><div class="mut" style="font-size:12px">'+T('Parent mobile number cannot be changed here.','பெற்றோர் மொபைல் எண்ணை இங்கே மாற்ற முடியாது.')+'</div>'+fld(T('Alt. mobile','மாற்று மொபைல்'),'se_a',s.parentAlt,'inputmode="numeric" maxlength="10"')+fld(T('Place / Address','ஊர் / முகவரி'),'se_d',s.address)+'<div id="se_m2"></div><button class="btn" style="margin-top:10px" onclick="window.YX.stSv(\''+id+'\')">'+T('Save','சேமி')+'</button> <button class="btn gr" onclick="window.YX.stOpen(\''+id+'\')">'+T('Cancel','ரத்து')+'</button></div>'};
+ $('v').innerHTML='<button class="btn sm gr" onclick="window.YX.stOpen(\''+id+'\')">‹ '+T('Back','பின்செல்')+'</button><div class="card" style="margin-top:10px"><h2 style="margin:0 0 8px">✏️ '+T('Edit student','மாணவரைத் திருத்து')+'</h2>'+fld(T('Name','பெயர்'),'se_n',s.name)+'<label>'+T('Class','வகுப்பு')+'</label><select id="se_c">'+(CLASSES.includes(s.cls)?CLASSES:CLASSES.concat([s.cls])).map(c=>'<option'+(c===s.cls?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select>'+fld(T('Medium','மீடியம்'),'se_m',s.medium,'list="dl_m"')+dl('dl_m','medium')+fld(T('Syllabus','பாடத்திட்டம்'),'se_y',s.syllabus,'list="dl_y"')+dl('dl_y','syllabus')+fld(T('School','பள்ளி'),'se_s',s.school)+fld(T('Gender','பாலினம்'),'se_g',s.gender,'list="dl_g"')+dl('dl_g','gender')+fld(T('Parent','பெற்றோர்'),'se_p',s.parentName)+'<label>'+T('Parent mobile','பெற்றோர் மொபைல்')+'</label><input value="'+esc(s.parentPhone||'')+'" disabled><div class="mut" style="font-size:12px">'+T('Parent mobile number cannot be changed here.','பெற்றோர் மொபைல் எண்ணை இங்கே மாற்ற முடியாது.')+'</div>'+fld(T('Alt. mobile','மாற்று மொபைல்'),'se_a',s.parentAlt,'inputmode="numeric" maxlength="10"')+fld(T('Place / Address','ஊர் / முகவரி'),'se_d',s.address)+fld(T('Monthly fee (leave empty = class fee)','மாதக் கட்டணம் (காலியாக விட்டால் வகுப்பு கட்டணம்)'),'se_f',s.feeCustom===''?'':String(s.feeCustom),'inputmode="numeric" maxlength="6" placeholder="'+(window.FEEF?window.FEEF(s.cls):'')+'"')+'<div id="se_m2"></div><button class="btn" style="margin-top:10px" onclick="window.YX.stSv(\''+id+'\')">'+T('Save','சேமி')+'</button> <button class="btn gr" onclick="window.YX.stOpen(\''+id+'\')">'+T('Cancel','ரத்து')+'</button></div>'};
 const stSv=async id=>{const g=i=>document.getElementById(i).value.trim();const n=g('se_n');const m=document.getElementById('se_m2');
  if(!n){m.innerHTML='<div class="msg err">'+T('Enter the name.','பெயரை உள்ளிடவும்.')+'</div>';return}
- const a=g('se_a');if(a&&!/^\d{10}$/.test(a)){m.innerHTML='<div class="msg err">'+T('Alternative mobile must be 10 digits.','மாற்று மொபைல் 10 இலக்கமாக இருக்க வேண்டும்.')+'</div>';return}
- try{await updateDoc(doc(fs,'students',id),{name:n,cls:document.getElementById('se_c').value,medium:g('se_m'),syllabus:g('se_y'),school:g('se_s'),gender:g('se_g'),parentName:g('se_p'),parentAlt:a,address:g('se_d')});SLST=await ldS();stOpen(id)}catch(e){m.innerHTML='<div class="msg err">'+esc(errText(e))+'</div>'}};
+ const fv=g('se_f');if(fv&&!/^\d{1,6}$/.test(fv)){m.innerHTML='<div class="msg err">'+T('Enter a valid fee.','சரியான கட்டணத்தை உள்ளிடவும்.')+'</div>';return}const a=g('se_a');if(a&&!/^\d{10}$/.test(a)){m.innerHTML='<div class="msg err">'+T('Alternative mobile must be 10 digits.','மாற்று மொபைல் 10 இலக்கமாக இருக்க வேண்டும்.')+'</div>';return}
+ try{await updateDoc(doc(fs,'students',id),{name:n,cls:document.getElementById('se_c').value,medium:g('se_m'),syllabus:g('se_y'),school:g('se_s'),gender:g('se_g'),parentName:g('se_p'),parentAlt:a,address:g('se_d'),feeCustom:fv?Number(fv):null});SLST=await ldS();stOpen(id)}catch(e){m.innerHTML='<div class="msg err">'+esc(errText(e))+'</div>'}};
 const chooser=async()=>{
  let tn=0,sn=0;try{const q=await getDocs(collection(fs,'applications'));tn=q.size}catch(e){}try{const q=await getDocs(collection(fs,'students'));sn=q.size}catch(e){}
  $('v').innerHTML=`<div class="card"><b>${T('Applications','விண்ணப்பங்கள்')}</b><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" style="flex:1;min-width:140px;padding:18px 10px;font-size:17px" onclick="window.YX.apT()">🧑‍🏫 ${T('Teachers','ஆசிரியர்கள்')}<br><span style="font-size:13px;font-weight:500">${tn}</span></button><button class="btn" style="flex:1;min-width:140px;padding:18px 10px;font-size:17px" onclick="window.YX.apS()">🎓 ${T('Students','மாணவர்கள்')}<br><span style="font-size:13px;font-weight:500">${sn}</span></button></div></div>`;
